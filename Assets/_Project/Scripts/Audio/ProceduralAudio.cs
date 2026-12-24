@@ -1,0 +1,286 @@
+using System;
+using UnityEngine;
+
+namespace Nachtschicht
+{
+    /// <summary>
+    /// Platzhalter-Sounds aus Code. Echte Aufnahmen können im AudioManager unter "Overrides"
+    /// mit derselben ID eingetragen werden.
+    /// </summary>
+    public static class ProceduralAudio
+    {
+        const int Rate = 44100;
+
+        public static AudioClip Create(string id)
+        {
+            var rng = new System.Random(id.GetHashCode());
+            // Schritte und Dielen in Varianten ("step0" ..., "knarz0" ...), damit nichts stur wiederholt.
+            if (id.StartsWith("knarz")) return Clip(id, Board(rng));
+            if (id.StartsWith("step") && id != "steps_hall") return Clip(id, Footfall(rng));
+            switch (id)
+            {
+                case "rain": return Loop(id, Rain(rng, 6f));
+                case "fan": return Loop(id, Fan(rng, 4f));
+                case "drone": return Loop(id, Drone(rng, 8f));
+                case "vibrate": return Clip(id, Vibrate(rng));
+                case "notify": return Clip(id, Tones(0.45f, (880f, 0f), (1318f, 0.11f)));
+                case "mail": return Clip(id, Tones(0.6f, (660f, 0f), (990f, 0.14f)));
+                case "knock": return Clip(id, Knock(rng));
+                case "steps_hall": return Clip(id, HallSteps(rng));
+                case "door_lock": return Clip(id, Clicks(rng, 0.45f, 0f, 0.16f));
+                case "switch": return Clip(id, Clicks(rng, 0.1f, 0f));
+                case "click": return Clip(id, Clicks(rng, 0.05f, 0f), 0.4f);
+                case "key": return Clip(id, Step(rng, 0.045f, 0.5f), 0.5f);
+                case "creak": return Clip(id, Creak(rng, 0.6f, 55f, 120f, 0.8f));
+                case "sting": return Clip(id, Sting(rng));
+                case "error": return Clip(id, Tones(0.35f, (220f, 0f), (185f, 0.1f)));
+                default:
+                    Debug.LogWarning($"Unbekannter Sound '{id}'.");
+                    return null;
+            }
+        }
+
+        static float Noise(System.Random r) => (float)(r.NextDouble() * 2.0 - 1.0);
+
+        static AudioClip Clip(string id, float[] data, float gain = 1f)
+        {
+            float peak = 0.0001f;
+            foreach (var s in data) peak = Mathf.Max(peak, Mathf.Abs(s));
+            for (int i = 0; i < data.Length; i++) data[i] = data[i] / peak * 0.85f * gain;
+            var clip = AudioClip.Create(id, data.Length, 1, Rate, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+
+        /// <summary>Blendet das Ende in den Anfang, damit die Schleife nicht knackt.</summary>
+        static AudioClip Loop(string id, float[] data)
+        {
+            int fade = Rate / 2;
+            var result = new float[data.Length - fade];
+            Array.Copy(data, result, result.Length);
+            for (int i = 0; i < fade; i++)
+            {
+                float k = i / (float)fade;
+                result[i] = data[i] * k + data[result.Length + i] * (1f - k);
+            }
+            return Clip(id, result);
+        }
+
+        static float[] Buffer(float seconds) => new float[(int)(seconds * Rate)];
+
+        static float[] Rain(System.Random r, float seconds)
+        {
+            var d = Buffer(seconds);
+            float low = 0, soft = 0, drop = 0, dropFreq = 0;
+            for (int i = 0; i < d.Length; i++)
+            {
+                float n = Noise(r);
+                low += 0.18f * (n - low);
+                soft += 0.02f * (n - soft);
+                if (r.NextDouble() < 0.0009) { drop = (float)r.NextDouble() * 0.5f; dropFreq = 900f + r.Next(2200); }
+                drop *= 0.992f;
+                d[i] = low * 0.55f + soft * 0.9f + Mathf.Sin(i * dropFreq * 2 * Mathf.PI / Rate) * drop * 0.18f;
+            }
+            return d;
+        }
+
+        static float[] Fan(System.Random r, float seconds)
+        {
+            var d = Buffer(seconds);
+            float brown = 0;
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)Rate;
+                brown = Mathf.Clamp(brown * 0.995f + Noise(r) * 0.03f, -1, 1);
+                d[i] = brown * 0.8f + Mathf.Sin(2 * Mathf.PI * 100 * t) * 0.07f + Mathf.Sin(2 * Mathf.PI * 213 * t) * 0.025f;
+            }
+            return d;
+        }
+
+        static float[] Drone(System.Random r, float seconds)
+        {
+            var d = Buffer(seconds);
+            float brown = 0;
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)Rate;
+                brown = Mathf.Clamp(brown * 0.997f + Noise(r) * 0.015f, -1, 1);
+                d[i] = Mathf.Sin(2 * Mathf.PI * 55f * t) * 0.5f + Mathf.Sin(2 * Mathf.PI * 58.25f * t) * 0.4f
+                       + Mathf.Sin(2 * Mathf.PI * 164.5f * t) * 0.08f * (0.5f + 0.5f * Mathf.Sin(2 * Mathf.PI * 0.25f * t))
+                       + brown * 0.3f;
+            }
+            return d;
+        }
+
+        static float[] Vibrate(System.Random r)
+        {
+            var d = Buffer(0.95f);
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)Rate;
+                bool on = t < 0.35f || (t > 0.55f && t < 0.9f);
+                if (!on) continue;
+                float square = Mathf.Sin(2 * Mathf.PI * 165 * t) > 0 ? 1 : -1;
+                d[i] = square * 0.35f + Mathf.Sin(2 * Mathf.PI * 82 * t) * 0.5f + Noise(r) * 0.15f;
+            }
+            return d;
+        }
+
+        static float[] Tones(float seconds, params (float freq, float start)[] notes)
+        {
+            var d = Buffer(seconds);
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)Rate;
+                foreach (var (freq, start) in notes)
+                {
+                    if (t < start) continue;
+                    float local = t - start;
+                    d[i] += Mathf.Sin(2 * Mathf.PI * freq * local) * Mathf.Exp(-local * 11f);
+                }
+            }
+            return d;
+        }
+
+        static float[] Knock(System.Random r)
+        {
+            var d = Buffer(1.3f);
+            float[] hits = { 0f, 0.34f, 0.66f };
+            float low = 0;
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)Rate;
+                low += 0.12f * (Noise(r) - low);
+                foreach (var h in hits)
+                {
+                    if (t < h) continue;
+                    float local = t - h;
+                    float env = Mathf.Exp(-local * 22f);
+                    d[i] += (Mathf.Sin(2 * Mathf.PI * 92 * local) + Mathf.Sin(2 * Mathf.PI * 187 * local) * 0.4f + low * 2.2f) * env;
+                }
+            }
+            return d;
+        }
+
+        static float[] Step(System.Random r, float seconds, float brightness)
+        {
+            var d = Buffer(seconds);
+            float low = 0;
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)Rate;
+                low += brightness * (Noise(r) - low);
+                d[i] = low * Mathf.Exp(-t * 4f / seconds) * Mathf.Clamp01(t * 400f);
+            }
+            return d;
+        }
+
+        static float[] HallSteps(System.Random r)
+        {
+            var d = Buffer(3.6f);
+            var step = Step(r, 0.28f, 0.05f);
+            var board = Creak(r, 0.4f, 70f, 130f, 0.75f);
+            float loudest = 0.0001f;
+            foreach (var v in board) loudest = Mathf.Max(loudest, Mathf.Abs(v));
+            for (int s = 0; s < 6; s++)
+            {
+                int offset = (int)(s * 0.56f * Rate);
+                float gain = 0.35f + s * 0.13f; // kommt näher
+                for (int i = 0; i < step.Length && offset + i < d.Length; i++) d[offset + i] += step[i] * gain;
+                if (s % 2 == 0) continue;
+                for (int i = 0; i < board.Length && offset + i < d.Length; i++)
+                    d[offset + i] += board[i] / loudest * 0.09f * gain; // eine Diele gibt nach
+            }
+            return d;
+        }
+
+        static float[] Clicks(System.Random r, float seconds, params float[] times)
+        {
+            var d = Buffer(seconds);
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)Rate;
+                foreach (var c in times)
+                {
+                    if (t < c) continue;
+                    float local = t - c;
+                    d[i] += (Noise(r) * 0.6f + Mathf.Sin(2 * Mathf.PI * 2100 * local) * 0.4f) * Mathf.Exp(-local * 140f);
+                }
+            }
+            return d;
+        }
+
+        /// <summary>Gedämpftes Aufsetzen auf Socken: tief und weich, kein Klacken.</summary>
+        static float[] Footfall(System.Random r)
+        {
+            var d = Buffer(0.2f);
+            float low = 0, lower = 0, pitch = 55f + r.Next(20);
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)Rate;
+                low += 0.035f * (Noise(r) - low);
+                lower += 0.035f * (low - lower);
+                float attack = Mathf.SmoothStep(0, 1, t / 0.025f);
+                d[i] = (lower * 4f + Mathf.Sin(2 * Mathf.PI * pitch * t) * 0.12f) * attack * Mathf.Exp(-t * 26f);
+            }
+            return d;
+        }
+
+        /// <summary>Eine alte Diele unter Gewicht.</summary>
+        static float[] Board(System.Random r)
+        {
+            float seconds = 0.24f + (float)r.NextDouble() * 0.3f;
+            float from = 45f + r.Next(60), to = from * (0.6f + (float)r.NextDouble() * 1.2f);
+            return Creak(r, seconds, from, to, 0.8f + (float)r.NextDouble() * 0.5f);
+        }
+
+        /// <summary>
+        /// Knarren von Holz entsteht durch Haften und Rutschen: eine Folge unregelmäßiger Stöße
+        /// ("from" bis "to" je Sekunde) regt ein paar Resonanzen des Holzes an.
+        /// </summary>
+        static float[] Creak(System.Random r, float seconds, float from, float to, float tone)
+        {
+            var d = Buffer(seconds);
+            var pulses = new float[d.Length];
+            for (int i = 0; i < pulses.Length;)
+            {
+                float k = i / (float)pulses.Length;
+                pulses[i] = Mathf.Sin(Mathf.PI * k) * (0.5f + 0.5f * (float)r.NextDouble());
+                float rate = Mathf.Lerp(from, to, k) * (1f + Noise(r) * 0.18f);
+                i += Mathf.Max(1, (int)(Rate / rate));
+            }
+
+            foreach (var (freq, width, gain) in new[] { (290f, 45f, 1f), (640f, 80f, 0.6f), (1180f, 160f, 0.25f) })
+            {
+                float radius = Mathf.Exp(-Mathf.PI * width / Rate);
+                float a1 = 2f * radius * Mathf.Cos(2f * Mathf.PI * freq * tone / Rate), a2 = -radius * radius;
+                float y1 = 0, y2 = 0;
+                for (int i = 0; i < d.Length; i++)
+                {
+                    float y = pulses[i] + a1 * y1 + a2 * y2;
+                    y2 = y1;
+                    y1 = y;
+                    d[i] += y * gain * (1f - radius) * 20f;
+                }
+            }
+            // Ende weich auslaufen lassen
+            int tail = Mathf.Min(d.Length, Rate / 25);
+            for (int i = 0; i < tail; i++) d[d.Length - 1 - i] *= i / (float)tail;
+            return d;
+        }
+
+        static float[] Sting(System.Random r)
+        {
+            var d = Buffer(2.6f);
+            float[] freqs = { 311f, 329.6f, 466f, 493.9f, 987f };
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)Rate;
+                float env = Mathf.Clamp01(t * 6f) * Mathf.Exp(-t * 1.6f);
+                foreach (var f in freqs) d[i] += Mathf.Sin(2 * Mathf.PI * f * t + Mathf.Sin(t * 31f) * 0.6f) * env * 0.18f;
+                d[i] += Mathf.Sin(2 * Mathf.PI * 41f * t) * env * 0.6f + Noise(r) * env * 0.04f;
+            }
+            return d;
+        }
+    }
+}

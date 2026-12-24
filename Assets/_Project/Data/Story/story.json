@@ -1,0 +1,243 @@
+{
+  "startTime": "00:00",
+  "gameMinutesPerSecond": 0.1,
+  "events": [
+    {
+      "id": "intro",
+      "on": "gameStart",
+      "actions": [
+        { "type": "wait", "value": 2.5 },
+        { "type": "thought", "text": "Mitternacht. Die erste Schicht für Tiefenspeicher. Der Rechner läuft schon." },
+        { "type": "wait", "value": 3 },
+        { "type": "objective", "text": "Setz dich an den PC." },
+        { "type": "mail", "id": "chef_auftrag" }
+      ]
+    },
+    {
+      "id": "erstes_hinsetzen",
+      "on": "sat",
+      "conditions": [ "!taskStarted" ],
+      "actions": [
+        { "type": "wait", "value": 0.5 },
+        { "type": "objective", "text": "Lies die E-Mail von Kessler." }
+      ]
+    },
+    {
+      "id": "auftrag_gelesen",
+      "on": "mailOpened",
+      "target": "chef_auftrag",
+      "actions": [
+        { "type": "setFlag", "id": "taskStarted" },
+        { "type": "objective", "text": "Archiv_04: Sieh dir alle 6 Dateien an und stufe sie im Aktenportal ein." },
+        { "type": "checkpoint" },
+        { "type": "wait", "value": 14 },
+        { "type": "chat", "id": "tobi_start" }
+      ]
+    },
+    {
+      "id": "gesperrter_ordner",
+      "on": "folderLocked",
+      "target": "system_backup",
+      "actions": [
+        { "type": "thought", "text": "Passwortgeschützt. Davon stand nichts im Auftrag." }
+      ]
+    },
+    {
+      "id": "notiz_gelesen",
+      "on": "fileOpened",
+      "target": "notiz_rw",
+      "actions": [
+        { "type": "setFlag", "id": "readNote" },
+        { "type": "wait", "value": 6 },
+        { "type": "thought", "text": "Wer auch immer R. W. war ... hoffentlich nur ein schlechter Scherz." }
+      ]
+    },
+    {
+      "id": "strassenfoto",
+      "on": "fileOpened",
+      "target": "strasse",
+      "actions": [
+        { "type": "loop", "id": "drone", "value": 0.15 },
+        { "type": "wait", "value": 3 },
+        { "type": "thought", "text": "Gestern Abend aufgenommen. Die Straßenlaterne sieht aus wie unsere." },
+        { "type": "wait", "value": 8 },
+        { "type": "loop", "id": "drone", "value": 0 }
+      ]
+    },
+    {
+      "id": "zwischenstand",
+      "on": "markedCount",
+      "target": "3",
+      "actions": [
+        { "type": "checkpoint" },
+        { "type": "wait", "value": 4 },
+        { "type": "mail", "id": "system_zwischenstand" }
+      ]
+    },
+    {
+      "id": "klopfen",
+      "on": "markedCount",
+      "target": "4",
+      "actions": [
+        { "type": "wait", "value": 5 },
+        { "type": "flicker", "id": "desk", "value": 1.4 },
+        { "type": "wait", "value": 3 },
+        { "type": "vibrate" },
+        { "type": "wait", "value": 2 },
+        { "type": "thought", "text": "Das Handy hat vibriert. Keine Nachricht." },
+        { "type": "wait", "value": 5 },
+        { "type": "sound", "id": "steps_hall", "text": "hallway" },
+        { "type": "wait", "value": 4.5 },
+        { "type": "sound", "id": "knock", "text": "door" },
+        { "type": "setFlag", "id": "knocked" },
+        { "type": "loop", "id": "drone", "value": 0.45 },
+        { "type": "wait", "value": 1.5 },
+        { "type": "thought", "text": "Hat da gerade jemand geklopft? Um diese Uhrzeit?" },
+        { "type": "objective", "text": "Sieh an der Wohnungstür nach." },
+        { "type": "checkpoint" }
+      ]
+    },
+    {
+      "id": "spion_nachgesehen",
+      "on": "peephole",
+      "conditions": [ "knocked", "!checkedDoor" ],
+      "actions": [
+        { "type": "setFlag", "id": "checkedDoor" },
+        { "type": "wait", "value": 2.5 },
+        { "type": "thought", "text": "Niemand. Nur die Treppe. Das Licht im Treppenhaus ist aus." }
+      ]
+    },
+    {
+      "id": "tuer_abgeschlossen",
+      "on": "doorLocked",
+      "conditions": [ "knocked", "!checkedDoor" ],
+      "actions": [
+        { "type": "setFlag", "id": "checkedDoor" }
+      ]
+    },
+    {
+      "id": "zurueck_zum_platz",
+      "on": "flag",
+      "target": "checkedDoor",
+      "actions": [
+        { "type": "loop", "id": "drone", "value": 0 },
+        { "type": "wait", "value": 4 },
+        { "type": "objective", "text": "Geh zurück an den PC." },
+        { "type": "checkpoint" }
+      ]
+    },
+    {
+      "id": "chef_fragt",
+      "on": "sat",
+      "conditions": [ "checkedDoor" ],
+      "actions": [
+        { "type": "objective", "text": "Arbeite den Stapel ab." },
+        { "type": "wait", "value": 4 },
+        { "type": "chat", "id": "chef_absence" },
+        { "type": "objective", "text": "Kessler hat geschrieben. Antworte ihm am Handy [Tab]." }
+      ]
+    },
+    {
+      "id": "chef_beantwortet_offen",
+      "on": "chatFinished",
+      "target": "chef_absence",
+      "conditions": [ "!batchDone" ],
+      "actions": [ { "type": "objective", "text": "Stufe die restlichen Akten ein und lade sie hoch." } ]
+    },
+    {
+      "id": "chef_beantwortet_fertig",
+      "on": "chatFinished",
+      "target": "chef_absence",
+      "conditions": [ "batchDone" ],
+      "actions": [ { "type": "objective", "text": "" } ]
+    },
+    {
+      "id": "chef_erledigt",
+      "on": "chatFinished",
+      "target": "chef_absence",
+      "actions": [
+        { "type": "setFlag", "id": "bossChatDone" },
+        { "type": "checkpoint" },
+        { "type": "wait", "value": 20 },
+        { "type": "chat", "id": "tobi_knock" }
+      ]
+    },
+    {
+      "id": "blick_aus_dem_fenster",
+      "on": "inspect",
+      "target": "window",
+      "conditions": [ "friendWarned" ],
+      "actions": [
+        { "type": "wait", "value": 3 },
+        { "type": "thought", "text": "Unter der Laterne steht niemand. Aber der Boden ist an einer Stelle trocken." }
+      ]
+    },
+    {
+      "id": "stapel_hochgeladen",
+      "on": "batchUploaded",
+      "target": "batch_04",
+      "actions": [
+        { "type": "setFlag", "id": "batchDone" },
+        { "type": "objective", "text": "" },
+        { "type": "checkpoint" },
+        { "type": "wait", "value": 3 },
+        { "type": "mail", "id": "chef_danke" }
+      ]
+    },
+    {
+      "id": "tuer_vergessen",
+      "on": "batchUploaded",
+      "target": "batch_04",
+      "conditions": [ "knocked", "!checkedDoor" ],
+      "actions": [
+        { "type": "wait", "value": 8 },
+        { "type": "thought", "text": "Ich sollte wirklich kurz an der Tür nachsehen." },
+        { "type": "objective", "text": "Sieh an der Wohnungstür nach." }
+      ]
+    },
+    {
+      "id": "finale_a",
+      "on": "flag",
+      "target": "batchDone",
+      "conditions": [ "bossChatDone" ],
+      "actions": [ { "type": "setFlag", "id": "act1Final" } ]
+    },
+    {
+      "id": "finale_b",
+      "on": "flag",
+      "target": "bossChatDone",
+      "conditions": [ "batchDone" ],
+      "actions": [ { "type": "setFlag", "id": "act1Final" } ]
+    },
+    {
+      "id": "neue_datei",
+      "on": "flag",
+      "target": "act1Final",
+      "actions": [
+        { "type": "wait", "value": 35 },
+        { "type": "setFlag", "id": "act1Done" },
+        { "type": "mail", "id": "system_neu" },
+        { "type": "loop", "id": "drone", "value": 0.3 },
+        { "type": "objective", "text": "Eine neue Datei liegt in Archiv_04." },
+        { "type": "checkpoint" }
+      ]
+    },
+    {
+      "id": "enthuellung",
+      "on": "fileOpened",
+      "target": "flur_foto",
+      "actions": [
+        { "type": "sound", "id": "sting" },
+        { "type": "loop", "id": "drone", "value": 0.7 },
+        { "type": "wait", "value": 2.5 },
+        { "type": "thought", "text": "Das ist meine Wohnungstür." },
+        { "type": "wait", "value": 4 },
+        { "type": "flicker", "id": "desk", "value": 2.5 },
+        { "type": "sound", "id": "knock", "text": "door", "value": 1 },
+        { "type": "wait", "value": 4 },
+        { "type": "setAct", "value": 2 },
+        { "type": "blackout" }
+      ]
+    }
+  ]
+}

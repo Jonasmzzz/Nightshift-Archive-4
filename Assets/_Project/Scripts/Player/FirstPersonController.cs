@@ -1,0 +1,127 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Nachtschicht
+{
+    [RequireComponent(typeof(CharacterController))]
+    public class FirstPersonController : MonoBehaviour
+    {
+        public Camera playerCamera;
+
+        [Header("Bewegung")]
+        public float walkSpeed = 1.8f;
+        public float runSpeed = 2.8f;
+        public float lookSensitivity = 0.09f;
+
+        [Header("Headbobbing")]
+        public float bobAmplitude = 0.03f;
+        public float stepsPerSecond = 1.8f;
+
+        CharacterController controller;
+        float yaw, pitch, bobPhase, verticalVelocity;
+        Vector3 cameraRest;
+        int skipLook = 3;
+
+        public Vector3 CameraRestLocalPosition => cameraRest;
+        public Quaternion CameraLookLocalRotation => Quaternion.Euler(pitch, 0, 0);
+        public float Yaw => yaw;
+        public float Pitch => pitch;
+
+        /// <summary>Setzt Standort und Blick (Spielstand laden).</summary>
+        public void SetPose(Vector3 position, float newYaw, float newPitch)
+        {
+            // Der CharacterController würde das Versetzen sonst zurücknehmen.
+            controller.enabled = false;
+            yaw = newYaw;
+            pitch = newPitch;
+            transform.SetPositionAndRotation(position, Quaternion.Euler(0, yaw, 0));
+            playerCamera.transform.localPosition = cameraRest;
+            playerCamera.transform.localRotation = CameraLookLocalRotation;
+            controller.enabled = true;
+        }
+
+        void Awake()
+        {
+            controller = GetComponent<CharacterController>();
+            cameraRest = playerCamera.transform.localPosition;
+            yaw = transform.eulerAngles.y;
+        }
+
+        void Update()
+        {
+            if (GameState.Seated || GameState.Overlay || GameState.Ended || GameState.Blocked)
+            {
+                skipLook = 3;
+                return;
+            }
+            Look();
+            Move();
+        }
+
+        void Look()
+        {
+            // Beim Einfangen des Mauszeigers meldet Windows gern einen großen Sprung: die ersten Bilder ignorieren.
+            if (CursorControl.IsFree || Mouse.current == null || skipLook > 0)
+            {
+                skipLook = CursorControl.IsFree ? 3 : skipLook - 1;
+                return;
+            }
+            Vector2 delta = Mouse.current.delta.ReadValue() * (lookSensitivity * GameSettings.MouseSensitivity.Value);
+            yaw += delta.x;
+            pitch = Mathf.Clamp(pitch + (GameSettings.InvertY.On ? delta.y : -delta.y), -80f, 80f);
+            transform.rotation = Quaternion.Euler(0, yaw, 0);
+            playerCamera.transform.localRotation = CameraLookLocalRotation;
+        }
+
+        void Move()
+        {
+            var kb = Keyboard.current;
+            if (kb == null) return;
+
+            Vector2 input = Vector2.zero;
+            if (kb.wKey.isPressed) input.y += 1;
+            if (kb.sKey.isPressed) input.y -= 1;
+            if (kb.dKey.isPressed) input.x += 1;
+            if (kb.aKey.isPressed) input.x -= 1;
+            input = Vector2.ClampMagnitude(input, 1);
+
+            float speed = kb.leftShiftKey.isPressed ? runSpeed : walkSpeed;
+            if (GameState.PhoneOpen) speed *= 0.5f;
+
+            Vector3 move = (transform.right * input.x + transform.forward * input.y) * speed;
+            verticalVelocity = controller.isGrounded ? -1f : verticalVelocity - 9.81f * Time.deltaTime;
+            move.y = verticalVelocity;
+            controller.Move(move * Time.deltaTime);
+
+            Bob(input.magnitude * speed);
+        }
+
+        void Bob(float speed)
+        {
+            var cam = playerCamera.transform;
+            if (speed < 0.2f)
+            {
+                bobPhase = 0;
+                cam.localPosition = Vector3.Lerp(cam.localPosition, cameraRest, Time.deltaTime * 8f);
+                return;
+            }
+
+            float before = bobPhase;
+            bobPhase += Time.deltaTime * stepsPerSecond * (speed / walkSpeed);
+            // Ein Schrittgeräusch je Zyklus, am tiefsten Punkt (Phase .75).
+            if (Mathf.Floor(before + 0.25f) != Mathf.Floor(bobPhase + 0.25f))
+            {
+                float pitch = Random.Range(0.88f, 1.08f);
+                AudioManager.Play("step" + Random.Range(0, 4), 0.2f, pitch);
+                // Nicht bei jedem Schritt knarrt eine Diele.
+                if (Random.value < 0.55f)
+                    AudioManager.Play("knarz" + Random.Range(0, 6), Random.Range(0.1f, 0.24f), pitch);
+            }
+
+            float amount = GameSettings.HeadBob.On ? bobAmplitude : 0;
+            float y = Mathf.Sin(bobPhase * Mathf.PI * 2f) * amount;
+            float x = Mathf.Sin(bobPhase * Mathf.PI) * amount * 0.5f;
+            cam.localPosition = cameraRest + new Vector3(x, y, 0);
+        }
+    }
+}

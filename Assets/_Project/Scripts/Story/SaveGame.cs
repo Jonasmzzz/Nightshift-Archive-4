@@ -1,0 +1,100 @@
+using UnityEngine;
+
+namespace Nachtschicht
+{
+    /// <summary>
+    /// Sammelt den Zustand aller Systeme und stellt ihn wieder her. Gespeichert wird automatisch:
+    /// an Checkpoints aus story.json (Aktion "checkpoint"), alle 30 Sekunden im Hintergrund
+    /// und beim Verlassen (Hauptmenü, Beenden).
+    /// </summary>
+    public class SaveGame : MonoBehaviour
+    {
+        public static SaveGame Instance { get; private set; }
+
+        public FirstPersonController player;
+        public SeatController seat;
+
+        const float Interval = 30f;
+
+        float timer;
+        bool checkpoint;
+
+        void Awake() => Instance = this;
+
+        void Start() => StoryDirector.Instance.RegisterAction("checkpoint", a => checkpoint = true);
+
+        /// <summary>Nur während einer laufenden Schicht gibt es etwas zu speichern.</summary>
+        static bool Possible =>
+            StoryDirector.Instance != null && StoryDirector.Instance.Running && !GameState.InMenu && !GameState.Ended;
+
+        void LateUpdate()
+        {
+            if (!Possible) return;
+            timer += Time.deltaTime;
+            if (checkpoint)
+            {
+                // Erst am Ende des Bildes, damit alle Systeme auf demselben Stand sind.
+                checkpoint = false;
+                if (Save()) HUD.Instance.ShowSaved();
+            }
+            else if (timer >= Interval) Save();
+        }
+
+        void OnApplicationQuit() => Save();
+
+        public bool Save()
+        {
+            if (!Possible) return false;
+            timer = 0;
+            var data = new SaveData();
+            StoryDirector.Instance.Capture(data.story);
+            data.story.objective = HUD.Instance.CurrentObjective;
+            WorldActions.Instance.Capture(data.story);
+            DesktopOS.Instance.Capture(data.desktop);
+            PhoneController.Instance.Capture(data.phone);
+            CaptureWorld(data.world);
+            return SaveSystem.Write(data);
+        }
+
+        /// <summary>Stellt den Stand wieder her. Die Story läuft erst danach weiter.</summary>
+        public void Restore(SaveData data)
+        {
+            timer = 0;
+            RestoreWorld(data.world);
+            DesktopOS.Instance.Restore(data.desktop);
+            PhoneController.Instance.Restore(data.phone);
+            HUD.Instance.SetObjective(data.story.objective);
+            WorldActions.Instance.Restore(data.story);
+            StoryDirector.Instance.Restore(data.story);
+        }
+
+        void CaptureWorld(WorldSave world)
+        {
+            world.position = player.transform.position;
+            world.yaw = player.Yaw;
+            world.pitch = player.Pitch;
+            world.seated = GameState.Seated;
+            foreach (var door in FindObjectsByType<FrontDoor>())
+                world.doorLocked = door.locked;
+            foreach (var s in FindObjectsByType<LightSwitch>())
+                if (s.isOn) world.lightsOn.Add(s.lightName);
+            foreach (var i in FindObjectsByType<Inspectable>())
+                if (i.Index > 0) world.inspected.Add(new InspectSave { id = i.id, index = i.Index });
+        }
+
+        void RestoreWorld(WorldSave world)
+        {
+            player.SetPose(world.position, world.yaw, world.pitch);
+            foreach (var door in FindObjectsByType<FrontDoor>())
+                door.Set(world.doorLocked);
+            foreach (var s in FindObjectsByType<LightSwitch>())
+                s.Set(world.lightsOn.Contains(s.lightName));
+            foreach (var i in FindObjectsByType<Inspectable>())
+            {
+                var saved = world.inspected.Find(x => x.id == i.id);
+                if (saved != null) i.Index = saved.index;
+            }
+            if (world.seated) seat.SitInstantly();
+        }
+    }
+}

@@ -1,0 +1,31 @@
+# Von Unity erzeugt
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+/[Bb]uild/
+/[Bb]uilds/
+
+# Projektdateien der IDE (Unity erzeugt sie neu)
+*.csproj
+*.sln
+*.slnx
+*.user
+*.userprefs
+.vs/
+.idea/
+
+# Abstürze, Pakete, Betriebssystem
+sysinfo.txt
+crashlytics-build.properties
+*.apk
+*.aab
+*.unitypackage
+.DS_Store
+Thumbs.db
+
+# Persönliche Einstellungen
+.claude/settings.local.json

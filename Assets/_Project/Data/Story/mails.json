@@ -1,0 +1,28 @@
+{
+  "mails": [
+    {
+      "id": "chef_auftrag",
+      "from": "M. Kessler <kessler@tiefenspeicher.intern>",
+      "subject": "Deine erste Schicht: Archiv 4",
+      "body": "Guten Abend,\n\nwillkommen bei Tiefenspeicher. Wir sichten Datenträger aus Nachlässen, Insolvenzen und gekündigten Cloud-Konten, bevor sie gelöscht werden.\n\nDein Auftrag für heute Nacht:\n\n1. Öffne unter <b>Dateien</b> den Ordner <b>Archiv_04</b>.\n2. Sieh dir jede der sechs Dateien an.\n3. Stufe sie im <b>Aktenportal</b> ein und lade den Stapel hoch.\n\nUnbedenklich: Rechnungen, Rezepte, Alltägliches ohne Personenbezug.\nPrivat: erkennbare Menschen, Familie, Urlaub.\nAuffällig: alles, was so nicht aufgenommen worden sein sollte.\n\nDrei Regeln:\n- Nichts privat speichern.\n- Nichts weiterleiten.\n- Nicht neugierig werden.\n\nDie Sitzung wird zur Qualitätssicherung protokolliert.\n\nKessler"
+    },
+    {
+      "id": "system_zwischenstand",
+      "from": "Sitzungsdienst <noreply@tiefenspeicher.intern>",
+      "subject": "Zwischenstand deiner Sitzung",
+      "body": "Automatische Nachricht. Bitte nicht antworten.\n\nEingestufte Akten: 3\nDurchschnittliche Betrachtungsdauer: 41 Sekunden\nUnterbrechungen: 0\nBlickkontakt mit dem Bildschirm: 93 %\n\nWeiter so."
+    },
+    {
+      "id": "chef_danke",
+      "from": "M. Kessler <kessler@tiefenspeicher.intern>",
+      "subject": "Re: Stapel 04 eingegangen",
+      "body": "Stapel ist angekommen. Saubere Arbeit für die erste Nacht.\n\nBleib bis 04:00 erreichbar. Falls noch etwas nachgeliefert wird, sichtest du es wie den Rest.\n\nKessler\n\nP.S. Der Ordner _system_backup gehört nicht zu deinem Auftrag."
+    },
+    {
+      "id": "system_neu",
+      "from": "Sitzungsdienst <noreply@tiefenspeicher.intern>",
+      "subject": "1 neue Datei in Archiv_04",
+      "body": "Automatische Nachricht. Bitte nicht antworten.\n\nDem Ordner Archiv_04 wurde eine Datei hinzugefügt.\n\nQuelle: Gerät im selben Netz\nAufnahmezeit: heute Nacht"
+    }
+  ]
+}

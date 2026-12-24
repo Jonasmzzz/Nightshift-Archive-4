@@ -1,0 +1,83 @@
+{
+  "contacts": [
+    { "id": "tobi", "name": "Tobi" },
+    { "id": "chef", "name": "Kessler (Chef)" },
+    { "id": "unknown", "name": "Unbekannt" }
+  ],
+  "conversations": [
+    {
+      "id": "tobi_start",
+      "contact": "tobi",
+      "nodes": [
+        {
+          "id": "n1",
+          "lines": [
+            { "text": "na du nachteule", "delay": 1.5 },
+            { "text": "und, wie ist der neue job?", "delay": 2.0 }
+          ],
+          "replies": [
+            { "text": "Entspannt. Fotos sortieren.", "next": "chill" },
+            { "text": "Ehrlich? Die Firma ist komisch.", "next": "komisch", "flags": [ "toldFriendTruth" ] },
+            { "text": "Gut bezahlt, ich frag nicht nach.", "next": "geld" }
+          ]
+        },
+        { "id": "chill", "lines": [ { "text": "fürs urlaubsbilder angucken bezahlt werden. ich hasse dich", "delay": 2.5 } ], "next": "freitag" },
+        { "id": "komisch", "lines": [ { "text": "komisch wie?", "delay": 1.0 }, { "text": "lass mich raten, die wollen dass die webcam an ist", "delay": 2.8 } ], "next": "freitag" },
+        { "id": "geld", "lines": [ { "text": "dann zahlst du am freitag die pizza", "delay": 2.0 } ], "next": "freitag" },
+        {
+          "id": "freitag",
+          "lines": [ { "text": "apropos freitag, kommst du? lukas bringt seine alte konsole mit", "delay": 3.0 } ],
+          "replies": [
+            { "text": "Bin dabei.", "next": "ja", "flags": [ "tobiFriday" ] },
+            { "text": "Kommt auf die Schicht an.", "next": "vielleicht" }
+          ]
+        },
+        { "id": "ja", "lines": [ { "text": "stark. und schlaf nicht am schreibtisch ein", "delay": 2.0 } ] },
+        { "id": "vielleicht", "lines": [ { "text": "du und dein \"kommt drauf an\". meld dich", "delay": 2.2 } ] }
+      ]
+    },
+    {
+      "id": "chef_absence",
+      "contact": "chef",
+      "nodes": [
+        {
+          "id": "n1",
+          "lines": [
+            { "text": "Alles in Ordnung bei dir?", "delay": 2.5 },
+            { "text": "Du warst eben eine Weile nicht am Platz.", "delay": 3.0 }
+          ],
+          "replies": [
+            { "text": "Es hat an der Tür geklopft.", "next": "wahr", "flags": [ "toldBossTruth" ] },
+            { "text": "Ich war die ganze Zeit hier.", "next": "luege", "flags": [ "liedToBoss" ] },
+            { "text": "Woher wissen Sie das?", "next": "frage", "flags": [ "questionedBoss" ] }
+          ]
+        },
+        { "id": "wahr", "lines": [ { "text": "Um diese Zeit?", "delay": 2.0 }, { "text": "Mach nicht auf. Und mach deinen Stapel fertig.", "delay": 3.0 } ] },
+        { "id": "luege", "lines": [ { "text": "Ach so.", "delay": 3.5 }, { "text": "Dann muss sich das System geirrt haben. Passiert selten.", "delay": 3.0 } ] },
+        { "id": "frage", "lines": [ { "text": "Die Sitzung pausiert, wenn keine Eingaben kommen.", "delay": 2.5 }, { "text": "Steht in deinem Vertrag. Seite 7.", "delay": 2.0 } ] }
+      ]
+    },
+    {
+      "id": "tobi_knock",
+      "contact": "tobi",
+      "nodes": [
+        {
+          "id": "n1",
+          "lines": [
+            { "text": "kurze frage", "delay": 1.0 },
+            { "text": "bin grad mit dem rad bei dir vorbei", "delay": 2.2 },
+            { "text": "vor deinem haus stand jemand und hat hochgeguckt. zu deinem fenster glaub ich", "delay": 3.5 }
+          ],
+          "replies": [
+            { "text": "Hier hat gerade jemand geklopft.", "next": "geklopft", "flags": [ "toldFriendTruth", "friendWarned" ] },
+            { "text": "War sicher ein Nachbar.", "next": "nachbar" },
+            { "text": "Verarsch mich nicht.", "next": "ernst" }
+          ]
+        },
+        { "id": "geklopft", "lines": [ { "text": "was", "delay": 0.8 }, { "text": "schließ ab. ich mein das ernst", "delay": 2.0 }, { "text": "schreib mir wenn noch was ist, ich lass das handy laut", "delay": 2.6 } ] },
+        { "id": "nachbar", "lines": [ { "text": "mit ner kapuze um halb eins? okay...", "delay": 2.8 } ] },
+        { "id": "ernst", "lines": [ { "text": "tu ich nicht", "delay": 1.5 }, { "text": "guck halt selber aus dem fenster", "delay": 2.0 } ] }
+      ]
+    }
+  ]
+}

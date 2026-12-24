@@ -1,0 +1,262 @@
+using System.Collections;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Nachtschicht
+{
+    /// <summary>Crosshair, Interaktionshinweis, Gedanken, Aufgabe, Benachrichtigungen, Türspion, Abblende.</summary>
+    public class HUD : MonoBehaviour
+    {
+        public static HUD Instance { get; private set; }
+
+        [Tooltip("Bild hinter dem Türspion (wird vom Szenen-Builder gerendert).")]
+        public Texture2D peepholeImage;
+
+        static readonly Color Accent = new Color(0.93f, 0.66f, 0.36f);
+        static readonly Color Glass = new Color(0.05f, 0.065f, 0.09f, 0.86f);
+
+        Image crosshair;
+        TextMeshProUGUI prompt, thought, objective, toast, hint;
+        CanvasGroup content, promptGroup, thoughtGroup, toastGroup, objectiveGroup, peephole, fade, savedGroup;
+        RectTransform promptBox;
+        Coroutine thoughtRoutine, toastRoutine, savedRoutine;
+
+        public string CurrentObjective { get; private set; } = "";
+
+        void Awake()
+        {
+            Instance = this;
+            var canvas = UIFactory.OverlayCanvas("HUD Canvas", 10, transform).transform;
+
+            var contentRect = UIFactory.Rect("Content", canvas).Stretch();
+            content = contentRect.gameObject.AddComponent<CanvasGroup>();
+
+            crosshair = UIFactory.Panel("Crosshair", contentRect, new Color(1, 1, 1, 0.6f), false);
+            crosshair.sprite = UISprites.Circle;
+            crosshair.rectTransform.Place(0.5f, 0.5f, 0, 0, 7, 7);
+
+            BuildPrompt(contentRect);
+            BuildObjective(contentRect);
+            BuildToast(contentRect);
+            BuildThought(contentRect);
+
+            hint = UIFactory.Text(contentRect, "", 19, new Color(1, 1, 1, 0.42f), TextAlignmentOptions.BottomLeft);
+            hint.rectTransform.Place(0, 0, 36, 24, 1000, 40);
+
+            var saved = UIFactory.Text(contentRect, "<color=#eda85c>●</color>  Checkpoint gespeichert", 18,
+                new Color(1, 1, 1, 0.6f), TextAlignmentOptions.BottomRight);
+            saved.rectTransform.Place(1, 0, -36, 84, 420, 30);
+            savedGroup = saved.gameObject.AddComponent<CanvasGroup>();
+            savedGroup.alpha = 0;
+
+            peephole = BuildPeephole(canvas);
+            fade = BuildFull(canvas, "Fade", Color.black);
+
+            CursorControl.Apply();
+        }
+
+        void Start()
+        {
+            fade.alpha = 1;
+            StartCoroutine(FadeTo(fade, 0, 2.5f));
+            InputRouter.RegisterBack(80, ClosePeephole);
+        }
+
+        // ---- Aufbau ----
+
+        static RectTransform Card(Transform parent, string name, out CanvasGroup group)
+        {
+            var card = UIFactory.Panel(name, parent, Glass, false).Rounded(14);
+            UIFactory.DropShadow(card.rectTransform, 24, 6, 0.45f);
+            group = card.gameObject.AddComponent<CanvasGroup>();
+            group.alpha = 0;
+            return card.rectTransform;
+        }
+
+        void BuildPrompt(Transform parent)
+        {
+            promptBox = Card(parent, "Prompt", out promptGroup);
+            promptBox.Place(0.5f, 0.5f, 0, -76, 320, 52);
+
+            var key = UIFactory.Panel("Key", promptBox, Accent, false).Rounded(7);
+            key.rectTransform.Place(0, 0.5f, 10, 0, 36, 34);
+            var letter = UIFactory.Text(key.transform, "<b>E</b>", 22, new Color(0.1f, 0.07f, 0.03f), TextAlignmentOptions.Center);
+            letter.rectTransform.Stretch();
+
+            prompt = UIFactory.Text(promptBox, "", 23, Color.white, TextAlignmentOptions.MidlineLeft);
+            prompt.rectTransform.Stretch(60, 16, 0, 0);
+            prompt.textWrappingMode = TextWrappingModes.NoWrap;
+        }
+
+        void BuildObjective(Transform parent)
+        {
+            var card = Card(parent, "Objective", out objectiveGroup);
+            card.Place(0, 1, 32, -30, 520, 96);
+            var bar = UIFactory.Panel("Bar", card, Accent, false).Rounded(3);
+            bar.rectTransform.Place(0, 0.5f, 14, 0, 5, 64);
+            objective = UIFactory.Text(card, "", 22, new Color(0.92f, 0.93f, 0.95f), TextAlignmentOptions.MidlineLeft);
+            objective.rectTransform.Stretch(34, 18, 8, 8);
+        }
+
+        void BuildToast(Transform parent)
+        {
+            var card = Card(parent, "Toast", out toastGroup);
+            card.Place(1, 1, -32, -30, 460, 92);
+            var dot = UIFactory.Panel("Dot", card, new Color(0.42f, 0.78f, 1f), false);
+            dot.sprite = UISprites.Circle;
+            dot.rectTransform.Place(0, 0.5f, 20, 0, 14, 14);
+            toast = UIFactory.Text(card, "", 21, Color.white, TextAlignmentOptions.MidlineLeft);
+            toast.rectTransform.Stretch(50, 16, 8, 8);
+            toast.overflowMode = TextOverflowModes.Ellipsis;
+        }
+
+        void BuildThought(Transform parent)
+        {
+            var box = UIFactory.Rect("Thought", parent).Place(0.5f, 0, 0, 110, 1100, 120);
+            thoughtGroup = box.gameObject.AddComponent<CanvasGroup>();
+            thoughtGroup.alpha = 0;
+            var shade = UIFactory.Panel("Shade", box, new Color(0, 0, 0, 0.55f), false);
+            shade.sprite = UISprites.Shadow;
+            shade.type = Image.Type.Sliced;
+            shade.rectTransform.Stretch(-40, -40, -20, -20);
+            thought = UIFactory.Text(box, "", 29, new Color(0.96f, 0.93f, 0.85f), TextAlignmentOptions.Center);
+            thought.rectTransform.Stretch(20, 20, 0, 0);
+            thought.fontStyle = FontStyles.Italic;
+        }
+
+        static CanvasGroup BuildFull(Transform canvas, string name, Color color)
+        {
+            var img = UIFactory.Panel(name, canvas, color, false);
+            img.rectTransform.Stretch();
+            var group = img.gameObject.AddComponent<CanvasGroup>();
+            group.alpha = 0;
+            group.blocksRaycasts = false;
+            return group;
+        }
+
+        CanvasGroup BuildPeephole(Transform canvas)
+        {
+            var group = BuildFull(canvas, "Peephole", Color.black);
+            var view = UIFactory.Rect("View", group.transform).Place(0.5f, 0.5f, 0, 0, 1080, 1080);
+            var raw = view.gameObject.AddComponent<RawImage>();
+            raw.texture = peepholeImage != null ? (Texture)peepholeImage : ProceduralImages.Get("spion");
+            raw.raycastTarget = false;
+            var caption = UIFactory.Text(group.transform, "[E] / [ESC]  zurück", 22, new Color(1, 1, 1, 0.5f), TextAlignmentOptions.Center);
+            caption.rectTransform.Place(0.5f, 0, 0, 30, 600, 30);
+            return group;
+        }
+
+        // ---- Laufzeit ----
+
+        void Update()
+        {
+            content.alpha = GameState.Blocked || GameState.Overlay ? 0 : 1;
+            crosshair.enabled = !GameState.Seated && !GameState.PhoneOpen && !GameState.Ended;
+
+            if (GameState.Ended) hint.text = "";
+            else if (GameState.Seated) hint.text = "ESC  Aufstehen     Q  Über die Schulter schauen     TAB  Handy";
+            else if (!GameState.PhoneOpen) hint.text = "WASD  Gehen     E  Benutzen     TAB  Handy     ESC  Pause";
+            else hint.text = "1 – 3  Antworten     TAB  Handy weglegen";
+
+            bool hasObjective = !string.IsNullOrEmpty(CurrentObjective) && !GameState.Ended;
+            objectiveGroup.alpha = Mathf.MoveTowards(objectiveGroup.alpha, hasObjective ? 1 : 0, Time.deltaTime * 3f);
+            hint.alpha = GameState.Seated ? 0.6f : 1f;
+            Layout(GameState.Seated);
+        }
+
+        /// <summary>Am PC rücken Karten und Gedanken in die schmalen Ränder, damit der Bildschirm frei bleibt.</summary>
+        void Layout(bool seated)
+        {
+            var card = (RectTransform)objectiveGroup.transform;
+            card.anchoredPosition = seated ? new Vector2(16, -6) : new Vector2(32, -30);
+            card.sizeDelta = new Vector2(520, seated ? 76 : 96);
+            var note = (RectTransform)toastGroup.transform;
+            note.anchoredPosition = seated ? new Vector2(-16, -6) : new Vector2(-32, -30);
+            note.sizeDelta = new Vector2(460, seated ? 76 : 92);
+            ((RectTransform)thoughtGroup.transform).anchoredPosition = new Vector2(0, seated ? -16 : 110);
+        }
+
+        public void SetPrompt(string text)
+        {
+            bool visible = !string.IsNullOrEmpty(text);
+            promptGroup.alpha = visible ? 1 : 0;
+            if (!visible || prompt.text == text) return;
+            prompt.text = text;
+            promptBox.sizeDelta = new Vector2(prompt.GetPreferredValues(text).x + 86, 52);
+        }
+
+        public void SetObjective(string text)
+        {
+            CurrentObjective = text ?? "";
+            objective.text = string.IsNullOrEmpty(text) ? "" : "<size=16><color=#eda85c><b>AUFGABE</b></color></size>\n" + text;
+        }
+
+        public void Think(string text, float seconds = 0)
+        {
+            if (string.IsNullOrEmpty(text)) return;
+            if (thoughtRoutine != null) StopCoroutine(thoughtRoutine);
+            if (seconds <= 0) seconds = 2.2f + text.Length * 0.05f;
+            thought.text = text;
+            thoughtRoutine = StartCoroutine(ShowFor(thoughtGroup, seconds));
+        }
+
+        public void Toast(string text)
+        {
+            if (GameState.Ended) return;
+            if (toastRoutine != null) StopCoroutine(toastRoutine);
+            toast.text = text;
+            toastRoutine = StartCoroutine(ShowFor(toastGroup, 4.5f));
+        }
+
+        /// <summary>Kleiner Hinweis unten rechts nach einem Checkpoint.</summary>
+        public void ShowSaved()
+        {
+            if (savedRoutine != null) StopCoroutine(savedRoutine);
+            savedRoutine = StartCoroutine(ShowFor(savedGroup, 2.2f));
+        }
+
+        public void OpenPeephole()
+        {
+            GameState.Overlay = true;
+            peephole.alpha = 1;
+        }
+
+        public bool ClosePeephole()
+        {
+            if (!GameState.Overlay) return false;
+            GameState.Overlay = false;
+            peephole.alpha = 0;
+            return true;
+        }
+
+        /// <summary>Räumt Hinweise weg, bevor die Schicht endet.</summary>
+        public void HideForEnding()
+        {
+            ClosePeephole();
+            if (thoughtRoutine != null) StopCoroutine(thoughtRoutine);
+            if (toastRoutine != null) StopCoroutine(toastRoutine);
+            thoughtGroup.alpha = toastGroup.alpha = promptGroup.alpha = 0;
+        }
+
+        public IEnumerator FadeOut(float seconds) => FadeTo(fade, 1, seconds);
+
+        static IEnumerator ShowFor(CanvasGroup group, float seconds)
+        {
+            yield return FadeTo(group, 1, 0.25f);
+            yield return new WaitForSeconds(seconds);
+            yield return FadeTo(group, 0, 0.6f);
+        }
+
+        static IEnumerator FadeTo(CanvasGroup group, float target, float duration)
+        {
+            float start = group.alpha;
+            for (float t = 0; t < duration; t += Time.deltaTime)
+            {
+                group.alpha = Mathf.Lerp(start, target, t / duration);
+                yield return null;
+            }
+            group.alpha = target;
+        }
+    }
+}
