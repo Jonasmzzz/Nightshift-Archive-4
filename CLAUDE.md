@@ -21,6 +21,8 @@ Rolle: erfahrener Unity-Entwickler (C#, URP, UI/Canvas) und Technical Narrative 
 - **Enden:** `entkommen`, `ueberlebt`, `gehalten` (Riegel + Polizei), `beendet`, `gehorcht` (Daten intern zurückgeschickt); die Zeilen hängen an den Entscheidungen.
 
 ## Aufbau
+- Zum Weitergeben: Menü *Nachtschicht → Windows-Spiel bauen* (`Scripts/Editor/GameBuild.cs`) erzeugt `Builds/Nightshift-Archive-4.zip` (nicht in Git).
+- Leuchtende URP-Materialien brauchen `globalIlluminationFlags = RealtimeDirectEmission`, sonst entfernt Unity beim Neuladen das Keyword `_EMISSION`.
 - Die Szene wird erzeugt: Menü *Nachtschicht → Szene neu bauen* (`Scripts/Editor/ApartmentBuilder*.cs`: Props = Raum und Möbel, World = Licht und Fenster, Outside = Straße und Häuser (über `GeometryBatch`), Systems = Spieler und Systeme, PhotoStudio = Archivfotos). Änderungen dort machen, Handarbeit in der Szene geht beim Neubau verloren.
 - Modelle und Texturen: CC0 von Poly Haven unter `Assets/_Project/ThirdParty/PolyHaven`, eingebunden über `AssetLibrary`; eigene Formen über `MeshFactory`. Weitere Downloads vorher mit dem Nutzer absprechen.
 - Archivfotos rendert bzw. rechnet der Builder nach `Art/Generated` (`PhotoStudio`, `PhotoPainter`), `PhotoLibrary` reicht sie ins Spiel.

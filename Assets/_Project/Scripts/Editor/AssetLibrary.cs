@@ -87,7 +87,7 @@ namespace Nachtschicht.EditorTools
             {
                 m.EnableKeyword("_EMISSION");
                 m.SetColor("_EmissionColor", new Color(2.6f, 1.6f, 0.7f));
-                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeIndirectEmission;
+                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeDirectEmission; // sonst schaltet URP das Leuchten ab
             }
             if (alpha != null)
             {

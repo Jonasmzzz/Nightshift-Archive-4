@@ -29,3 +29,6 @@ Thumbs.db
 
 # Persönliche Einstellungen
 .claude/settings.local.json
+
+# Fertige Spielversionen
+/Builds/
