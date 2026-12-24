@@ -44,6 +44,7 @@ namespace Nachtschicht
         GameObject mailBadge, scanlines;
         GraphicRaycaster raycaster;
         int cascade;
+        bool powerOff;
 
         public StoryDirector Story => StoryDirector.Instance;
 
@@ -73,7 +74,7 @@ namespace Nachtschicht
 
         void Update()
         {
-            raycaster.enabled = GameState.Seated && !GameState.Blocked && !GameState.Ended;
+            raycaster.enabled = GameState.Seated && !GameState.Blocked && !GameState.Ended && !powerOff && !GameState.Locked;
             clock.text = $"<b>{Story.TimeString}</b>\n<size=13><color=#8d9bb3>24.12.</color></size>";
             scanlines.SetActive(GameSettings.Scanlines.On);
 
@@ -84,12 +85,39 @@ namespace Nachtschicht
         /// <summary>Stromausfall: Bildschirm bleibt schwarz.</summary>
         public void PowerOff()
         {
+            powerOff = true;
             GetComponent<Canvas>().enabled = false;
             raycaster.enabled = false;
         }
 
+        public void PowerOn()
+        {
+            powerOff = false;
+            GetComponent<Canvas>().enabled = true;
+        }
+
+        /// <summary>Rote Systemmeldung über dem Desktop.</summary>
+        public void ShowAlert(string text)
+        {
+            var box = OpenModal(660, 330);
+            var tile = PcTheme.Tile(box, UISprites.Lock, PcTheme.Bad, 64);
+            tile.rectTransform.Place(0.5f, 1, 0, -22, 64, 64);
+            var body = UIFactory.Text(box, text, 21, PcTheme.Text, TextAlignmentOptions.Center);
+            body.rectTransform.Place(0.5f, 1, 0, -100, 600, 130);
+            var ok = UIFactory.Button(box, "Verstanden", PcTheme.Accent, Color.white, 20, CloseModal);
+            ((RectTransform)ok.transform).Place(0.5f, 0, 0, 26, 240, 50);
+            AudioManager.Play("alarm", 0.7f);
+        }
+
         public void NotifyChanged()
         {
+            // Fenster von Dateien schließen, die inzwischen gelöscht wurden.
+            foreach (var w in windows.ToArray())
+            {
+                if (!w.Key.StartsWith("file_")) continue;
+                var file = FindFile(w.Key.Substring(5));
+                if (file != null && !IsVisible(file)) w.Close();
+            }
             Changed?.Invoke();
             int unread = Inbox.Count(m => !m.read);
             mailBadge.SetActive(unread > 0);
@@ -359,8 +387,19 @@ namespace Nachtschicht
             GameEvents.Raise("mailOpened", id);
         }
 
-        public bool IsVisible(FileData file) =>
-            string.IsNullOrEmpty(file.requiredFlag) || Story.HasFlag(file.requiredFlag);
+        bool Shown(string requiredFlag, string hiddenFlag) =>
+            (string.IsNullOrEmpty(requiredFlag) || Story.HasFlag(requiredFlag))
+            && (string.IsNullOrEmpty(hiddenFlag) || !Story.HasFlag(hiddenFlag));
+
+        public bool IsVisible(FileData file) => Shown(file.requiredFlag, file.hiddenFlag);
+
+        public bool IsVisible(FolderData folder) => Shown(folder.requiredFlag, folder.hiddenFlag);
+
+        /// <summary>Warum ein Ordner auch mit richtigem Passwort noch zu bleibt (sonst null).</summary>
+        public string LockReason(FolderData folder) =>
+            !string.IsNullOrEmpty(folder.unlockFlag) && !Story.HasFlag(folder.unlockFlag)
+                ? "Von der Sitzungsleitung gesperrt. Der Versuch wurde protokolliert."
+                : null;
 
         public FileData FindFile(string id) => Array.Find(Story.Files.files, f => f.id == id);
 
@@ -376,6 +415,11 @@ namespace Nachtschicht
 
         public bool TryUnlock(FolderData folder, string password)
         {
+            if (LockReason(folder) != null)
+            {
+                AudioManager.Play("error", 0.5f);
+                return false;
+            }
             if (!string.Equals(password.Trim(), folder.password, StringComparison.OrdinalIgnoreCase))
             {
                 AudioManager.Play("error", 0.5f);

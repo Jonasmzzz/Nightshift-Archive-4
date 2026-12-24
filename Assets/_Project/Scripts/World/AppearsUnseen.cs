@@ -3,13 +3,14 @@ using UnityEngine;
 namespace Nachtschicht
 {
     /// <summary>
-    /// Taucht erst auf, wenn ein Story-Flag gesetzt ist, und nie vor den Augen des Spielers:
-    /// Die Figur erscheint, während die Kamera woanders hinschaut.
+    /// Taucht erst auf, wenn ein Story-Flag gesetzt ist, und verschwindet mit einem zweiten wieder.
+    /// Beides nie vor den Augen des Spielers: nur während die Kamera woanders hinschaut.
     /// </summary>
     [RequireComponent(typeof(Renderer))]
     public class AppearsUnseen : MonoBehaviour
     {
         public string flag = "knocked";
+        public string hideFlag;
 
         Renderer shape;
         bool storyRunning;
@@ -28,16 +29,16 @@ namespace Nachtschicht
 
             bool justStarted = !storyRunning;
             storyRunning = true;
-            if (!story.HasFlag(flag)) return;
+            bool wanted = story.HasFlag(flag) && !(!string.IsNullOrEmpty(hideFlag) && story.HasFlag(hideFlag));
+            if (wanted == shape.enabled) return;
 
-            // Ist das Flag schon beim Start gesetzt (Spielstand geladen), stand die Figur bereits da.
+            // Beim Start (Spielstand geladen) gilt der Zustand sofort.
             if (!justStarted)
             {
                 GeometryUtility.CalculateFrustumPlanes(Camera.main, planes);
                 if (GeometryUtility.TestPlanesAABB(planes, shape.bounds)) return;
             }
-            shape.enabled = true;
-            enabled = false;
+            shape.enabled = wanted;
         }
     }
 }

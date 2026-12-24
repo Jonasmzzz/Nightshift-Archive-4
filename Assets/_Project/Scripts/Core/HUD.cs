@@ -12,6 +12,8 @@ namespace Nachtschicht
 
         [Tooltip("Bild hinter dem Türspion (wird vom Szenen-Builder gerendert).")]
         public Texture2D peepholeImage;
+        [Tooltip("Dasselbe, wenn jemand davorsteht (Flag \"visitor\").")]
+        public Texture2D peepholeVisitor;
 
         static readonly Color Accent = new Color(0.93f, 0.66f, 0.36f);
         static readonly Color Glass = new Color(0.05f, 0.065f, 0.09f, 0.86f);
@@ -21,6 +23,9 @@ namespace Nachtschicht
         CanvasGroup content, promptGroup, thoughtGroup, toastGroup, objectiveGroup, peephole, fade, savedGroup;
         RectTransform promptBox;
         Coroutine thoughtRoutine, toastRoutine, savedRoutine;
+        CanvasGroup countdownGroup, hiding, epilogue;
+        TextMeshProUGUI countdownText, epilogueText;
+        RawImage peepholeView;
 
         public string CurrentObjective { get; private set; } = "";
 
@@ -50,8 +55,20 @@ namespace Nachtschicht
             savedGroup = saved.gameObject.AddComponent<CanvasGroup>();
             savedGroup.alpha = 0;
 
+            var timer = Card(contentRect, "Countdown", out countdownGroup);
+            timer.Place(0.5f, 1, 0, -20, 340, 74);
+            countdownText = UIFactory.Text(timer, "", 30, new Color(1f, 0.55f, 0.45f), TextAlignmentOptions.Center);
+            countdownText.rectTransform.Stretch();
+
+            hiding = BuildHiding(canvas);
+            hiding.transform.SetAsFirstSibling(); // Texte und Countdown bleiben lesbar
             peephole = BuildPeephole(canvas);
             fade = BuildFull(canvas, "Fade", Color.black);
+
+            epilogue = BuildFull(canvas, "Nachsatz", new Color(0, 0, 0, 0));
+            epilogueText = UIFactory.Text(epilogue.transform, "", 27, new Color(0.78f, 0.79f, 0.8f), TextAlignmentOptions.Center);
+            epilogueText.rectTransform.Place(0.5f, 0.5f, 0, 0, 1300, 800);
+            epilogueText.lineSpacing = 12;
 
             CursorControl.Apply();
         }
@@ -139,12 +156,60 @@ namespace Nachtschicht
         {
             var group = BuildFull(canvas, "Peephole", Color.black);
             var view = UIFactory.Rect("View", group.transform).Place(0.5f, 0.5f, 0, 0, 1080, 1080);
-            var raw = view.gameObject.AddComponent<RawImage>();
-            raw.texture = peepholeImage != null ? (Texture)peepholeImage : ProceduralImages.Get("spion");
-            raw.raycastTarget = false;
+            peepholeView = view.gameObject.AddComponent<RawImage>();
+            peepholeView.raycastTarget = false;
             var caption = UIFactory.Text(group.transform, "[E] / [ESC]  zurück", 22, new Color(1, 1, 1, 0.5f), TextAlignmentOptions.Center);
             caption.rectTransform.Place(0.5f, 0, 0, 30, 600, 30);
             return group;
+        }
+
+        /// <summary>Blick durch den Türspalt des Schranks.</summary>
+        CanvasGroup BuildHiding(Transform canvas)
+        {
+            var group = BuildFull(canvas, "Versteck", new Color(0, 0, 0, 0));
+            void Dark(float x0, float x1, float alpha)
+            {
+                var panel = UIFactory.Panel("Tuer", group.transform, new Color(0.004f, 0.003f, 0.003f, alpha), false);
+                panel.rectTransform.anchorMin = new Vector2(x0, 0);
+                panel.rectTransform.anchorMax = new Vector2(x1, 1);
+                panel.rectTransform.offsetMin = panel.rectTransform.offsetMax = Vector2.zero;
+            }
+            Dark(0f, 0.4f, 1f);
+            Dark(0.4f, 0.41f, 0.7f);
+            Dark(0.59f, 0.6f, 0.7f);
+            Dark(0.6f, 1f, 1f);
+            return group;
+        }
+
+        public void SetHiding(bool value) => hiding.alpha = value ? 1 : 0;
+
+        public IEnumerator FadeIn(float seconds) => FadeTo(fade, 0, seconds);
+
+        /// <summary>Die Zeilen nach dem Ende, eine nach der anderen. Mit [E] geht es schneller.</summary>
+        public IEnumerator Epilogue(string[] lines)
+        {
+            epilogue.alpha = 1;
+            var all = string.Join("\n\n", lines);
+            epilogueText.text = all;
+            for (int shown = 0; shown <= lines.Length; shown++)
+            {
+                // Alles steht schon unsichtbar da, damit beim Einblenden nichts springt.
+                var parts = new string[lines.Length];
+                for (int i = 0; i < lines.Length; i++) parts[i] = i < shown ? lines[i] : "<alpha=#00>" + lines[i] + "<alpha=#FF>";
+                epilogueText.text = string.Join("\n\n", parts);
+                yield return Pause(shown < lines.Length ? (shown == 0 ? 0.3f : 1.2f + lines[shown - 1].Length * 0.035f) : 6f);
+            }
+            yield return FadeTo(epilogue, 0, 2f);
+        }
+
+        static IEnumerator Pause(float seconds)
+        {
+            for (float t = 0; t < seconds; t += Time.deltaTime)
+            {
+                var kb = UnityEngine.InputSystem.Keyboard.current;
+                if (t > 0.25f && kb != null && kb.eKey.wasPressedThisFrame) yield break;
+                yield return null;
+            }
         }
 
         // ---- Laufzeit ----
@@ -152,9 +217,20 @@ namespace Nachtschicht
         void Update()
         {
             content.alpha = GameState.Blocked || GameState.Overlay ? 0 : 1;
-            crosshair.enabled = !GameState.Seated && !GameState.PhoneOpen && !GameState.Ended;
+            crosshair.enabled = !GameState.Seated && !GameState.PhoneOpen && !GameState.Ended && !GameState.Hidden;
 
-            if (GameState.Ended) hint.text = "";
+            var story = StoryDirector.Instance;
+            float left = story != null ? story.Countdown : 0;
+            bool ticking = left > 0 && !GameState.Ended;
+            countdownGroup.alpha = ticking ? 1 : 0;
+            if (ticking)
+            {
+                int seconds = Mathf.CeilToInt(left);
+                countdownText.text = $"<size=15><color=#c9ced8>AUSSENDIENST TRIFFT EIN IN</color></size>\n<b>{seconds / 60:00}:{seconds % 60:00}</b>";
+            }
+
+            if (GameState.Ended || GameState.Locked) hint.text = "";
+            else if (GameState.Hidden) hint.text = "E  Herauskommen     TAB  Handy";
             else if (GameState.Seated) hint.text = "ESC  Aufstehen     Q  Über die Schulter schauen     TAB  Handy";
             else if (!GameState.PhoneOpen) hint.text = "WASD  Gehen     E  Benutzen     TAB  Handy     ESC  Pause";
             else hint.text = "1 – 3  Antworten     TAB  Handy weglegen";
@@ -218,6 +294,9 @@ namespace Nachtschicht
 
         public void OpenPeephole()
         {
+            var story = StoryDirector.Instance;
+            var picture = story != null && story.HasFlag("visitor") && peepholeVisitor != null ? peepholeVisitor : peepholeImage;
+            peepholeView.texture = picture != null ? (Texture)picture : ProceduralImages.Get("spion");
             GameState.Overlay = true;
             peephole.alpha = 1;
         }
@@ -236,7 +315,7 @@ namespace Nachtschicht
             ClosePeephole();
             if (thoughtRoutine != null) StopCoroutine(thoughtRoutine);
             if (toastRoutine != null) StopCoroutine(toastRoutine);
-            thoughtGroup.alpha = toastGroup.alpha = promptGroup.alpha = 0;
+            thoughtGroup.alpha = toastGroup.alpha = promptGroup.alpha = countdownGroup.alpha = hiding.alpha = 0;
         }
 
         public IEnumerator FadeOut(float seconds) => FadeTo(fade, 1, seconds);

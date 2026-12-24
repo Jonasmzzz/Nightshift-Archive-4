@@ -13,6 +13,9 @@ namespace Nachtschicht.EditorTools
     {
         static void BuildPhotos()
         {
+            // Zuerst die Aufnahmen aus der echten Wohnung und von der Straße, mit dem Licht der Szene.
+            var real = ScenePhotos();
+
             // Lichter der Wohnung aus, damit sie nicht in die Kulissen scheinen.
             var moon = RenderSettings.sun;
             var fog = RenderSettings.fog;
@@ -23,8 +26,10 @@ namespace Nachtschicht.EditorTools
                 RenderSettings.ambientGroundColor = new Color(0.1f, 0.11f, 0.13f);
 
             var door = DoorPhoto();
-            var stairs = PeepholePhoto();
+            var stairs = PeepholePhoto("foto_spion", false);
+            var visitor = PeepholePhoto("foto_spion_besuch", true);
             var street = StreetPhoto();
+            var camp = CampPhoto();
 
             moon.enabled = true;
             RenderSettings.fog = fog;
@@ -34,8 +39,10 @@ namespace Nachtschicht.EditorTools
             {
                 new PhotoLibrary.Photo { key = "door", texture = door },
                 new PhotoLibrary.Photo { key = "street", texture = street },
-                new PhotoLibrary.Photo { key = "spion", texture = stairs }
+                new PhotoLibrary.Photo { key = "spion", texture = stairs },
+                new PhotoLibrary.Photo { key = "zelt", texture = camp }
             };
+            photos.AddRange(real);
             foreach (var key in new[] { "beach", "mountain", "dog", "birthday" })
                 photos.Add(new PhotoLibrary.Photo { key = key, texture = Painted("foto_" + key, key, 800, 500) });
             // Der Urlaubsclip: eine kurze Schleife aus Einzelbildern (eine Wellenbewegung).
@@ -48,6 +55,7 @@ namespace Nachtschicht.EditorTools
 
             GameObject.Find("Game").AddComponent<PhotoLibrary>().photos = photos.ToArray();
             GameObject.Find("Game").GetComponent<HUD>().peepholeImage = stairs;
+            GameObject.Find("Game").GetComponent<HUD>().peepholeVisitor = visitor;
         }
 
         static Texture2D Painted(string name, string key, int width, int height, float time = 0)
@@ -103,7 +111,7 @@ namespace Nachtschicht.EditorTools
         }
 
         /// <summary>Blick durch den Türspion ins Treppenhaus.</summary>
-        static Texture2D PeepholePhoto()
+        static Texture2D PeepholePhoto(string name, bool occupied)
         {
             var set = Group("Kulisse");
             var o = new Vector3(0, -40, 0);
@@ -126,7 +134,11 @@ namespace Nachtschicht.EditorTools
             Box("Deckenlampe", set, o + new Vector3(0.1f, 2.6f, 2.2f), new Vector3(0.5f, 0.08f, 0.16f), trim, false, 0.03f);
             PointLight("Notlicht", set, o + new Vector3(0.1f, 2.35f, 1.9f), "#b9cdb8", 1.6f, 4.5f, true);
 
-            var photo = Shoot("foto_spion", o + new Vector3(0, 1.55f, -0.15f), o + new Vector3(0, 1.08f, 2.2f), 88, 1024, 1024, true);
+            if (occupied) // direkt vor der Tür, Kopf auf Augenhöhe
+                Person(set, o + new Vector3(0.03f, -0.02f, 0.5f), 180, false, Mat("Kulisse_Person", "#0d0e11", 0.1f));
+
+            var photo = Shoot(name, o + new Vector3(0, 1.55f, -0.15f), o + new Vector3(0, occupied ? 1.3f : 1.08f, 2.2f), 88,
+                1024, 1024, true);
             Object.DestroyImmediate(set.gameObject);
             return photo;
         }
@@ -155,8 +167,119 @@ namespace Nachtschicht.EditorTools
             return photo;
         }
 
+        /// <summary>Ein Zeltplatz am Abend, aus dem Nachlass von jemandem.</summary>
+        static Texture2D CampPhoto()
+        {
+            var set = Group("Kulisse");
+            var o = new Vector3(0, -70, 0);
+            var grass = Mat("Kulisse_Wiese", "#2f4127", 0.05f);
+            var canvas = Mat("Kulisse_Zelt", "#b9542f", 0.15f);
+            Box("Wiese", set, o + new Vector3(0, -0.05f, 2), new Vector3(24, 0.1f, 14), grass, false);
+            Quad("Himmel", set, o + new Vector3(0, 4, 9), new Vector2(40, 18), Mat("Kulisse_Abend", "#6a5a7c", unlit: true));
+            Quad("Glut", set, o + new Vector3(0, 1.2f, 8.9f), new Vector2(40, 2.4f), Mat("Kulisse_Horizont", "#c9795a", unlit: true));
+            foreach (float side in new[] { -1f, 1f })
+                Box("Plane", set, o + new Vector3(side * 0.47f - 0.6f, 0.66f, 1.6f), new Vector3(0.06f, 1.65f, 1.9f), canvas, false)
+                    .transform.rotation = Quaternion.Euler(0, 0, side * 36);
+            Box("Eingang", set, o + new Vector3(-0.6f, 0.45f, 0.68f), new Vector3(0.42f, 0.9f, 0.04f), black, false);
+            var tree = Mat("Kulisse_Baum", "#14241a", 0.05f);
+            for (int i = 0; i < 14; i++)
+            {
+                float x = -8 + i * 1.25f + (i % 3) * 0.3f, h = 1.8f + (i * 7 % 5) * 0.35f;
+                for (int k = 0; k < 9; k++) // gestufte, spitz zulaufende Äste
+                    Box("Tanne", set, o + new Vector3(x, 0.3f + k * h * 0.1f, 6.5f + (i % 2)),
+                        new Vector3(1.05f - k * 0.115f, h * 0.075f, 0.3f), tree, false, 0.01f);
+                Box("Stamm", set, o + new Vector3(x, 0.15f, 6.5f + (i % 2)), new Vector3(0.1f, 0.3f, 0.1f), tree, false, 0.01f);
+            }
+            for (int i = 0; i < 5; i++)
+                Box("Scheit", set, o + new Vector3(0.9f, 0.06f, 0.5f), new Vector3(0.45f, 0.06f, 0.07f), wood, false, 0.03f)
+                    .transform.rotation = Quaternion.Euler(0, i * 36, 0);
+            var flame = Mat("Kulisse_Glutfeuer", "#ff8a30", emission: new Color(2.2f, 0.75f, 0.12f));
+            for (int i = 0; i < 3; i++)
+                Box("Flamme", set, o + new Vector3(0.84f + i * 0.06f, 0.15f + (i == 1 ? 0.06f : 0), 0.5f),
+                        new Vector3(0.055f, i == 1 ? 0.22f : 0.14f, 0.055f), flame, false, 0.012f)
+                    .transform.rotation = Quaternion.Euler(0, 30 * i, (i - 1) * -14);
+            Person(set, o + new Vector3(1.65f, -0.2f, 0.75f), -115, true, Mat("Kulisse_Jacke", "#2f4a68", 0.1f));
+            PointLight("Feuerschein", set, o + new Vector3(0.9f, 0.5f, 0.3f), "#ff9a45", 1.8f, 4f, true);
+            SpotLight("Abendlicht", set, o + new Vector3(-3, 4, -3), new Vector3(38, 40, 0), "#ffd0b0", 14f, 14f, 70, true);
+            PointLight("Daemmerung", set, o + new Vector3(2.4f, 1.6f, -1f), "#8fb4ff", 3f, 4f);
+
+            var photo = Shoot("foto_zelt", o + new Vector3(0.3f, 1.35f, -3.4f), o + new Vector3(0, 0.85f, 1), 42, 800, 500, false);
+            Object.DestroyImmediate(set.gameObject);
+            return photo;
+        }
+
+        /// <summary>
+        /// Überwachungsbilder aus der wirklichen Wohnung: vom Schrank, von gegenüber und aus dem Fenster auf die Straße.
+        /// </summary>
+        static System.Collections.Generic.List<PhotoLibrary.Photo> ScenePhotos()
+        {
+            var list = new System.Collections.Generic.List<PhotoLibrary.Photo>();
+            void Add(string key, Texture2D texture) => list.Add(new PhotoLibrary.Photo { key = key, texture = texture });
+
+            // Scheibe und Gestalt stören die Aufnahmen; die Kamera auf dem Schrank sieht sich nicht selbst.
+            var hide = new[]
+            {
+                GameObject.Find("Scheibe").GetComponent<Renderer>(), GameObject.Find("Gestalt").GetComponent<Renderer>()
+            };
+            foreach (var r in hide) r.enabled = false;
+            var spycam = GameObject.Find("Versteckte Kamera");
+            spycam.SetActive(false);
+
+            var set = Group("Kulisse");
+            var screen = Quad("Schirmbild", set, ScreenCenter + new Vector3(0, 0, -0.004f), new Vector2(0.72f, 0.405f),
+                Mat("Kulisse_Schirm", "#2a3f66", unlit: true));
+            var shadow = Mat("Kulisse_Umriss", "#1a1b20", 0.12f);
+            var chair = new Vector3(-0.3f, 0, 1.08f);
+            var behind = new Vector3(-0.62f, 0, 0.52f);
+            var spy = new Vector3(1.66f, 2.16f, 0.9f);
+            var desk = new Vector3(-0.5f, 0.75f, 1.35f);
+
+            var sitting = Person(set, chair, 0, true, shadow);
+            Add("cam_room", Shoot("cam_platz4", spy, desk, 66, 800, 500, false, true));
+
+            // Von drüben mit dem langen Objektiv: man sitzt am Platz, dahinter steht jemand.
+            var standing = Person(set, behind, 12, false, shadow);
+            // Die helle Rückwand hinter den beiden macht die Umrisse lesbar.
+            PointLight("Gegenlicht", set, new Vector3(-0.2f, 1.7f, -0.9f), "#dfe6ff", 2.2f, 3.2f);
+            PointLight("Gesichtslicht", set, new Vector3(0.25f, 1.5f, 1.55f), "#7f9cff", 0.5f, 1.4f);
+            Add("cam_window", Shoot("cam_fenster", new Vector3(-0.3f, 2.3f, 11.6f), new Vector3(-0.4f, 1.34f, 1.7f), 9f,
+                800, 500, false, true));
+            foreach (var extra in set.GetComponentsInChildren<Light>()) Object.DestroyImmediate(extra.gameObject);
+            Object.DestroyImmediate(standing.gameObject);
+            Object.DestroyImmediate(sitting.gameObject);
+
+            // Die Aufzeichnung von R. Winter, Bild für Bild.
+            for (int i = 0; i < 24; i++)
+            {
+                var people = Group("Bild", set);
+                if (i < 15) Person(people, chair, i % 5 == 4 ? -4 : 0, true, shadow);
+                else if (i < 18) Person(people, chair + new Vector3(0.3f, 0, -0.15f), 140, false, shadow);
+                if (i >= 9 && i < 18) Person(people, behind, 14, false, shadow);
+                Add("winter_" + i, Shoot("winter_" + i, spy, desk, 66, 480, 300, false, true));
+                Object.DestroyImmediate(people.gameObject);
+            }
+            Object.DestroyImmediate(screen);
+
+            // Aus dem Fenster: jemand kommt den Gehweg entlang, bleibt unter der Laterne stehen, schaut hoch.
+            for (int i = 0; i < 24; i++)
+            {
+                float walk = Mathf.Clamp01(i / 15f);
+                var feet = new Vector3(Mathf.Lerp(-7.5f, -2.1f, walk), Walk, 9.35f);
+                var person = Person(set, feet, i < 16 ? 90 : i < 18 ? 135 : 180, false, shadow);
+                Add("strassenclip_" + i, Shoot("strassenclip_" + i, new Vector3(-0.3f, 1.9f, 2.6f),
+                    new Vector3(-3.3f, Street + 1f, 9.5f), 34, 480, 300, false, true));
+                Object.DestroyImmediate(person.gameObject);
+            }
+
+            Object.DestroyImmediate(set.gameObject);
+            spycam.SetActive(true);
+            foreach (var r in hide) r.enabled = true;
+            return list;
+        }
+
         /// <summary>Rendert eine Aufnahme und legt Körnung, Regen bzw. Fischauge darüber.</summary>
-        static Texture2D Shoot(string name, Vector3 from, Vector3 at, float fov, int width, int height, bool peephole)
+        static Texture2D Shoot(string name, Vector3 from, Vector3 at, float fov, int width, int height, bool peephole,
+            bool surveillance = false)
         {
             var camera = new GameObject("Fotoapparat").AddComponent<Camera>();
             camera.transform.position = from;
@@ -177,7 +300,9 @@ namespace Nachtschicht.EditorTools
             RenderTexture.active = null;
 
             var source = (Color[])pixels.Clone();
-            var random = new System.Random(name.Length * 7919);
+            int seed = 17;
+            foreach (char letter in name) seed = seed * 31 + letter;
+            var random = new System.Random(seed);
             for (int y = 0; y < height; y++)
             for (int x = 0; x < width; x++)
             {
@@ -198,13 +323,21 @@ namespace Nachtschicht.EditorTools
                 }
                 else c = source[y * width + x] * (1f - r2 * 0.9f);
 
+                if (surveillance)
+                {
+                    // Nachtbild einer billigen Kamera: aufgehellt, fast farblos, grünstichig, mit Zeilen.
+                    float light = Mathf.Pow(Mathf.Clamp01(c.grayscale * 2.2f), 0.72f);
+                    c = new Color(light * 0.82f, light, light * 0.9f) * (y % 3 == 0 ? 0.8f : 1f);
+                    c += Color.white * ((random.Next(200) - 100) * 0.00045f);
+                }
+
                 c += Color.white * ((random.Next(200) - 100) * 0.00032f);
                 c.a = 1;
                 pixels[y * width + x] = c;
             }
 
-            if (name == "foto_strasse") // Regenfäden
-                for (int i = 0; i < 700; i++)
+            if (name == "foto_strasse" || name == "cam_fenster" || name.StartsWith("strassenclip")) // Regenfäden
+                for (int i = 0; i < width * height / 800; i++)
                 {
                     int x = random.Next(width), y = random.Next(height - 24);
                     for (int j = 0; j < 22; j++)

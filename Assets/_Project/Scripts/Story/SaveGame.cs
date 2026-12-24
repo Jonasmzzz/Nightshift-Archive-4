@@ -25,7 +25,7 @@ namespace Nachtschicht
 
         /// <summary>Nur während einer laufenden Schicht gibt es etwas zu speichern.</summary>
         static bool Possible =>
-            StoryDirector.Instance != null && StoryDirector.Instance.Running && !GameState.InMenu && !GameState.Ended;
+            StoryDirector.Instance != null && StoryDirector.Instance.Running && !GameState.InMenu && !GameState.Ended && !GameState.Locked;
 
         void LateUpdate()
         {
@@ -66,6 +66,8 @@ namespace Nachtschicht
             HUD.Instance.SetObjective(data.story.objective);
             WorldActions.Instance.Restore(data.story);
             StoryDirector.Instance.Restore(data.story);
+            // Geladen wird immer außerhalb des Verstecks.
+            StoryDirector.Instance.SetFlag("hidden", false);
         }
 
         void CaptureWorld(WorldSave world)

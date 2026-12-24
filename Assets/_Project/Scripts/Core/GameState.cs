@@ -14,6 +14,8 @@ namespace Nachtschicht
         public static bool TextEntry;        // Tippt der Spieler gerade in ein Eingabefeld?
         public static bool InMenu;           // Hauptmenü ist offen, die Schicht läuft noch nicht
         public static bool Paused;
+        public static bool Locked;           // Zwischensequenz: der Spieler kann nichts tun
+        public static bool Hidden;           // hockt im Schrank
 
         /// <summary>Menü oder Pause: Spielwelt nimmt keine Eingaben an.</summary>
         public static bool Blocked => InMenu || Paused;
@@ -21,7 +23,7 @@ namespace Nachtschicht
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         public static void ResetState()
         {
-            Seated = PhoneOpen = Overlay = Ended = TextEntry = InMenu = Paused = false;
+            Seated = PhoneOpen = Overlay = Ended = TextEntry = InMenu = Paused = Locked = Hidden = false;
             Time.timeScale = 1f;
         }
     }

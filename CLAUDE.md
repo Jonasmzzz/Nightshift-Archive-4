@@ -8,17 +8,24 @@ Rolle: erfahrener Unity-Entwickler (C#, URP, UI/Canvas) und Technical Narrative 
 
 ## Stand
 - Unity 6000.7.1f1, URP 17.7 (aktiv über die Quality-Stufen, z. B. `PC_RPAsset`), Input System 6.7.0, uGUI 2.7.0.
-- **Schritte 1–6 erledigt:** Akt 1 ist spielbar (Szene `Assets/_Project/Scenes/Wohnung.unity`).
-- **Nach dem ersten Spieltest (24.12.2026):** Haupt-/Pause-Menü und Einstellungen (`Scripts/Menu`, `Core/GameSettings.cs`), neue Grafik für Wohnung, PC und Handy. Akt 1 endet ohne Endtafel: Aktion `blackout` (Strom weg, schwarz, zurück ins Hauptmenü); der Nutzer will keine große „Ende“-Einblendung.
-- **Zweite Runde (24.12.2026):** Speichern mit „Fortsetzen“ und automatischen Checkpoints, Blick aus dem Fenster neu (Straße, Wohnhaus gegenüber), Stuhl richtig herum.
-- **Als Nächstes:** Rückmeldung zur neuen Fassung einarbeiten, danach Akt 2.
+- **Die Handlung ist komplett (24.12.2026):** Akt 1–4 mit fünf Ausgängen, durchgehend spielbar (Szene `Assets/_Project/Scenes/Wohnung.unity`).
+- Der Nutzer will keine große „Ende“-Einblendung: Ein Ende wird schwarz, ein paar leise Zeilen (`endings` in `story.json`), zurück ins Hauptmenü.
+- Frühere Runden: Haupt-/Pause-Menü und Einstellungen (`Scripts/Menu`, `Core/GameSettings.cs`), neue Grafik, Speichern mit „Fortsetzen“ und Checkpoints, Blick aus dem Fenster, düsterere Stimmung.
+- **Als Nächstes:** Spieltest des Nutzers abwarten; offen sind Spieldauer (nicht gemessen), Abhören der neuen Töne und Feinschliff.
+
+## Handlung (Kurzfassung)
+- **Akt 1:** Stapel 04, Klopfen, Kessler fragt nach; `IMG_0000.jpg` (die eigene Wohnungstür) führt in Akt 2.
+- **Akt 2:** Foto wird gelöscht, Stapel 05 ist der Nachlass von Rike Winter (Platz 4 davor), heutiger Clip der eigenen Straße, verschlüsselte Datei, Warnung vor `_system_backup`.
+- **Akt 3:** Unbekannt (Rike) schreibt, Tobi findet die Vermisstenanzeige, Stromausfall mit Besuch vor der Tür, Sicherung → Sperre weg, Passwort `Winter0311`, Kameraaufnahmen, Kamera auf dem Schrank, Schlüssel für die Datei.
+- **Akt 4:** Countdown „Außendienst“: Beweise extern oder intern senden, Notruf, abschließen, Kamera abkleben, im Schrank verstecken oder fliehen.
+- **Enden:** `entkommen`, `ueberlebt`, `gehalten` (Riegel + Polizei), `beendet`, `gehorcht` (Daten intern zurückgeschickt); die Zeilen hängen an den Entscheidungen.
 
 ## Aufbau
 - Die Szene wird erzeugt: Menü *Nachtschicht → Szene neu bauen* (`Scripts/Editor/ApartmentBuilder*.cs`: Props = Raum und Möbel, World = Licht und Fenster, Outside = Straße und Häuser (über `GeometryBatch`), Systems = Spieler und Systeme, PhotoStudio = Archivfotos). Änderungen dort machen, Handarbeit in der Szene geht beim Neubau verloren.
 - Modelle und Texturen: CC0 von Poly Haven unter `Assets/_Project/ThirdParty/PolyHaven`, eingebunden über `AssetLibrary`; eigene Formen über `MeshFactory`. Weitere Downloads vorher mit dem Nutzer absprechen.
 - Archivfotos rendert bzw. rechnet der Builder nach `Art/Generated` (`PhotoStudio`, `PhotoPainter`), `PhotoLibrary` reicht sie ins Spiel.
-- Story ist datengetrieben: `Assets/_Project/Data/Story/{story,mails,files,chats}.json`. Prüfen über *Nachtschicht → Story-Daten prüfen*.
-- Speichern: `SaveGame` sammelt den Zustand, `SaveSystem` schreibt `spielstand.json` nach `persistentDataPath`; Checkpoints sind die Aktion `checkpoint` in `story.json`. **Neuer Zustand (ab Akt 2) muss in `SaveData` mit aufgenommen werden**, sonst geht er beim Fortsetzen verloren. Beim Aktende wird der Stand gelöscht, solange es keinen Akt 2 gibt.
+- Story ist datengetrieben: `Assets/_Project/Data/Story/{story,mails,files,chats}.json`. Prüfen über *Nachtschicht → Story-Daten prüfen* (findet auch Flags, die abgefragt, aber nie gesetzt werden). Akt-Nummer (`setAct`) und Flags wie `act3` sind getrennt: beides setzen.
+- Speichern: `SaveGame` sammelt den Zustand, `SaveSystem` schreibt `spielstand.json` nach `persistentDataPath`; Checkpoints sind die Aktion `checkpoint` in `story.json`. **Neuer Zustand (ab Akt 2) muss in `SaveData` mit aufgenommen werden**, sonst geht er beim Fortsetzen verloren. Bei einem Ende wird der Stand gelöscht. Stromausfall, Countdown usw. hängen an gespeicherten Flags, damit Laden stimmt.
 - Vor Änderungen prüfen, ob der Nutzer gerade im Play-Modus spielt (dann nicht stoppen oder neu kompilieren).
 - Ton wird zur Laufzeit erzeugt (`ProceduralAudio`); echte Clips lassen sich am `AudioManager` unter `overrides` eintragen.
 - Eigene Unity-Nachrichtennamen (`Reset`, `Awake` …) nicht für statische Hilfsmethoden in MonoBehaviours verwenden.

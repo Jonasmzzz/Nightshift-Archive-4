@@ -231,12 +231,12 @@ namespace Nachtschicht
             {
                 int minutes = (int)save.story.minutes;
                 var info = UIFactory.Text(root,
-                    $"Spielstand: {minutes / 60 % 24:00}:{minutes % 60:00} Uhr in der Schicht  ·  gespeichert am {save.savedAt}",
+                    $"Spielstand: Akt {Mathf.Max(1, save.story.act)}, {minutes / 60 % 24:00}:{minutes % 60:00} Uhr  ·  gespeichert am {save.savedAt}",
                     19, Muted, TextAlignmentOptions.MidlineLeft);
                 info.rectTransform.Place(0, 0.5f, 144, y - 236, 800, 30);
             }
 
-            var footer = UIFactory.Text(root, "Akt 1  ·  Am besten mit Kopfhörern", 20, Muted, TextAlignmentOptions.BottomLeft);
+            var footer = UIFactory.Text(root, "Am besten mit Kopfhörern", 20, Muted, TextAlignmentOptions.BottomLeft);
             footer.rectTransform.Place(0, 0, 144, 56, 700, 30);
         }
 

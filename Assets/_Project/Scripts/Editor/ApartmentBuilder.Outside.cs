@@ -398,7 +398,7 @@ namespace Nachtschicht.EditorTools
                     new Vector3(0.068f, 1.36f, 0.02f));
 
             Quad("Gestalt", outside, new Vector3(x + 0.27f, sill + 0.45f, z + 0.27f), new Vector2(0.66f, 0.92f), Figure())
-                .AddComponent<AppearsUnseen>().flag = "knocked";
+                .AddComponent<AppearsUnseen>().hideFlag = "figureGone"; // "flag" bleibt "knocked"
             PointLight("Fensterschein gegenueber", outside, new Vector3(x, sill + 0.5f, z - 0.45f), "#ffb468", 1.6f, 3.2f);
         }
 

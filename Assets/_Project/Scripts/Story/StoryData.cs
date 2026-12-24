@@ -12,6 +12,22 @@ namespace Nachtschicht
         public string startTime = "00:00";
         public float gameMinutesPerSecond = 0.1f;
         public StoryEvent[] events = new StoryEvent[0];
+        public EndingData[] endings = new EndingData[0];
+    }
+
+    /// <summary>Nachsatz eines Endes: die Zeilen, deren Bedingungen erfüllt sind.</summary>
+    [Serializable]
+    public class EndingData
+    {
+        public string id;
+        public EndingLine[] lines = new EndingLine[0];
+    }
+
+    [Serializable]
+    public class EndingLine
+    {
+        public string text;
+        public string[] conditions;
     }
 
     [Serializable]
@@ -28,7 +44,7 @@ namespace Nachtschicht
     [Serializable]
     public class StoryAction
     {
-        public string type;   // wait, mail, chat, sound, loop, thought, objective, toast, setFlag, flicker, vibrate, setAct, blackout
+        public string type;   // Liste in StoryValidator.ActionTypes
         public string id;
         public string text;
         public float value;
@@ -66,6 +82,9 @@ namespace Nachtschicht
         public string name;
         public string parent;   // leer = oberste Ebene
         public string password; // leer = offen
+        public string unlockFlag;   // Passwort wird erst angenommen, wenn dieses Flag gesetzt ist
+        public string requiredFlag; // erst sichtbar, wenn dieses Flag gesetzt ist
+        public string hiddenFlag;   // verschwindet, sobald dieses Flag gesetzt ist
     }
 
     [Serializable]
@@ -81,6 +100,19 @@ namespace Nachtschicht
         public string image;        // Schlüssel für ProceduralImages
         public string requiredFlag; // erst sichtbar, wenn dieses Flag gesetzt ist
         public string category;     // erwartete Einstufung: unbedenklich, privat, auffaellig
+        public string hiddenFlag;   // wird "gelöscht", sobald dieses Flag gesetzt ist
+        public float fps;           // Video: Einzelbilder je Sekunde (0 = 7)
+        public ExtraText[] extras;  // zusätzliche Zeilen, je nach Entscheidungen
+        public string decryptFlag;  // mit diesem Flag lässt sich der Text entschlüsseln
+        public string decrypted;    // der Klartext
+        public string grants;       // Flag, das das Entschlüsseln setzt
+    }
+
+    [Serializable]
+    public class ExtraText
+    {
+        public string flag;         // "!name" = nur, wenn nicht gesetzt
+        public string text;
     }
 
     [Serializable]
@@ -89,6 +121,7 @@ namespace Nachtschicht
         public string id;
         public string title;
         public string requiredFlag;
+        public string kind;         // leer = einstufen und hochladen, "evidence" = Beweise sichern
         public string[] files;
     }
 

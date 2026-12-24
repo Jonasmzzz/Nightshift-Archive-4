@@ -23,6 +23,24 @@
       "from": "Sitzungsdienst <noreply@tiefenspeicher.intern>",
       "subject": "1 neue Datei in Archiv_04",
       "body": "Automatische Nachricht. Bitte nicht antworten.\n\nDem Ordner Archiv_04 wurde eine Datei hinzugefügt.\n\nQuelle: Gerät im selben Netz\nAufnahmezeit: heute Nacht"
+    },
+    {
+      "id": "chef_stapel05",
+      "from": "M. Kessler <kessler@tiefenspeicher.intern>",
+      "subject": "Stapel 05 (Archiv_03)",
+      "body": "Noch ein Stapel, aus einem Nachlass. Er liegt in <b>Archiv_03</b> zwischen alten Systemdateien. Was nicht zum Stapel gehört, ignorierst du.\n\nEin Foto, eine Liste, ein Brief, ein Video. Einstufen wie gehabt, dann im Aktenportal hochladen.\n\nUnd nimm dir nichts davon zu Herzen. Es sind nur Daten.\n\nKessler"
+    },
+    {
+      "id": "chef_warnung",
+      "from": "M. Kessler <kessler@tiefenspeicher.intern>",
+      "subject": "Lass es.",
+      "body": "Du stehst vor einem Ordner, der nicht in deinem Auftrag steht.\n\nKessler"
+    },
+    {
+      "id": "sys_neustart",
+      "from": "Sitzungsdienst <noreply@tiefenspeicher.intern>",
+      "subject": "Sitzung wiederhergestellt",
+      "body": "Automatische Nachricht. Bitte nicht antworten.\n\nIhre Sitzung wurde nach einem Stromausfall wiederhergestellt.\n\nZugriffssperren: konnten nicht geladen werden.\nNächster Versuch: beim Dienststart um 06:00.\n\nDie Unterbrechung wurde protokolliert."
     }
   ]
 }

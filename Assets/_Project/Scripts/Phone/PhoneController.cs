@@ -26,6 +26,7 @@ namespace Nachtschicht
             public readonly Queue<ConversationData> queue = new Queue<ConversationData>();
             public int unread;
             public bool typing, running;
+            public Coroutine routine;
             public ChatReply[] pending;
             public ChatReply choice;
             public int lastActivity;
@@ -67,6 +68,7 @@ namespace Nachtschicht
 
             Story.RegisterAction("chat", a => StartConversation(a.id));
             Story.RegisterAction("vibrate", a => Vibrate());
+            Story.RegisterAction("cancelChats", a => Cancel(a.id));
             InputRouter.RegisterBack(60, () =>
             {
                 if (!GameState.PhoneOpen) return false;
@@ -79,7 +81,7 @@ namespace Nachtschicht
 
         public void Open()
         {
-            if (GameState.PhoneOpen || GameState.Overlay || GameState.Ended || GameState.Blocked) return;
+            if (GameState.PhoneOpen || GameState.Overlay || GameState.Ended || GameState.Blocked || GameState.Locked) return;
             GameState.PhoneOpen = true;
             CursorControl.Set("phone", true);
             AudioManager.Play("click", 0.6f);
@@ -115,7 +117,21 @@ namespace Nachtschicht
             if (conversation == null || !started.Add(id)) return;
             var thread = threads[conversation.contact];
             thread.queue.Enqueue(conversation);
-            if (!thread.running) StartCoroutine(Run(thread));
+            if (!thread.running) thread.routine = StartCoroutine(Run(thread));
+        }
+
+        /// <summary>Bricht offene Gespräche mit einem Kontakt ab (unbeantwortete Fragen verfallen).</summary>
+        public void Cancel(string contact)
+        {
+            if (!threads.TryGetValue(contact, out var t)) return;
+            if (t.routine != null) StopCoroutine(t.routine);
+            t.running = t.typing = false;
+            t.queue.Clear();
+            t.conversation = null;
+            t.node = null;
+            t.pending = null;
+            t.choice = null;
+            dirty = true;
         }
 
         /// <summary>Wählt eine der angebotenen Antworten (Index ab 0).</summary>
@@ -232,7 +248,7 @@ namespace Nachtschicht
                     t.node = Array.Find(t.conversation.nodes, n => n.id == saved.node);
                     t.line = saved.line;
                 }
-                if (t.conversation != null || t.queue.Count > 0) StartCoroutine(Run(t));
+                if (t.conversation != null || t.queue.Count > 0) t.routine = StartCoroutine(Run(t));
             }
             dirty = true;
         }

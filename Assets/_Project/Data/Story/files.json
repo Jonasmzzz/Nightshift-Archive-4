@@ -1,33 +1,307 @@
 {
   "folders": [
-    { "id": "archiv_01", "name": "Archiv_01", "parent": "", "password": "" },
-    { "id": "archiv_02", "name": "Archiv_02", "parent": "", "password": "" },
-    { "id": "archiv_03", "name": "Archiv_03", "parent": "", "password": "" },
-    { "id": "archiv_04", "name": "Archiv_04", "parent": "", "password": "" },
-    { "id": "system_backup", "name": "_system_backup", "parent": "archiv_04", "password": "Winter0311" }
+    {"id": "archiv_01", "name": "Archiv_01", "parent": "", "password": ""},
+    {"id": "archiv_02", "name": "Archiv_02", "parent": "", "password": ""},
+    {"id": "archiv_03", "name": "Archiv_03", "parent": "", "password": ""},
+    {"id": "archiv_04", "name": "Archiv_04", "parent": "", "password": ""},
+    {
+      "id": "system_backup",
+      "name": "_system_backup",
+      "parent": "archiv_04",
+      "password": "Winter0311",
+      "unlockFlag": "sperreAus"
+    }
   ],
   "files": [
-    { "id": "hund", "folder": "archiv_01", "name": "IMG_0087.jpg", "type": "image", "date": "04.06.2021 15:12", "size": "2,1 MB", "image": "dog", "text": "Bildunterschrift im Dateikopf: \"Balu, erster Sommer\"" },
-    { "id": "einkauf", "folder": "archiv_01", "name": "einkaufsliste.txt", "type": "text", "date": "11.06.2021 09:03", "size": "1 KB", "text": "Milch\nKaffee (der gute)\nBatterien AAA x8\nHundefutter\nGeburtstagskarte für Mama!!" },
-
-    { "id": "berge", "folder": "archiv_02", "name": "wanderung.jpg", "type": "image", "date": "19.09.2022 17:48", "size": "3,4 MB", "image": "mountain", "text": "Keine weiteren Angaben." },
-    { "id": "bewerbung", "folder": "archiv_02", "name": "bewerbung_v7_FINAL.txt", "type": "text", "date": "02.10.2022 01:14", "size": "3 KB", "text": "Sehr geehrte Damen und Herren,\n\nmit großem Interesse habe ich Ihre Anzeige für die Stelle als Nacht-Archivar gelesen. Ich arbeite gern allein und bin auch zu ungewöhnlichen Zeiten zuverlässig erreichbar.\n\nDass ich dafür eine Kamera am Arbeitsplatz zulassen soll, ist für mich kein Problem.\n\n(Den letzten Satz noch mal überlegen.)" },
-
-    { "id": "notiz_rw", "folder": "archiv_03", "name": "notiz_rw.txt", "type": "text", "date": "03.11.2025 03:41", "size": "1 KB", "text": "Falls nach mir jemand an Platz 4 sitzt:\n\nMach deine Akten, geh um vier ins Bett und frag nicht.\n\nDas Protokoll zählt mit, wann du aufstehst. Ich habe es erst für einen Zufall gehalten, dass er mir immer genau dann geschrieben hat.\n\nWenn du es trotzdem wissen willst: Das Passwort steht nicht in diesem Ordner. Ich habe mir etwas genommen, das ich nicht vergessen kann.\n\n— R. W." },
-    { "id": "protokoll_alt", "folder": "archiv_03", "name": "sitzung_1103.log", "type": "log", "date": "03.11.2025 03:58", "size": "4 KB", "text": "02:10:04  platz4  datei geöffnet\n02:10:51  platz4  datei eingestuft: privat\n02:31:19  platz4  aufgestanden\n02:31:20  platz4  benachrichtigung an KE\n02:36:47  platz4  zurück\n03:12:02  platz4  zugriff _system_backup\n03:12:03  platz4  benachrichtigung an KE\n03:40:55  platz4  datei erstellt\n03:58:00  platz4  sitzung beendet (extern)" },
-
-    { "id": "strand", "folder": "archiv_04", "name": "IMG_2201.jpg", "type": "image", "date": "02.08.2024 14:20", "size": "2,8 MB", "image": "beach", "category": "privat", "text": "Zwei Personen am Strand. Eine winkt nicht in die Kamera, sondern an ihr vorbei." },
-    { "id": "rechnung", "folder": "archiv_04", "name": "rechnung_strom.txt", "type": "text", "date": "15.01.2025 10:00", "size": "2 KB", "category": "unbedenklich", "text": "STADTWERKE — Jahresabrechnung\n\nVerbrauch: 1.842 kWh\nNachzahlung: 64,10 EUR\nNeuer Abschlag: 71,00 EUR\n\nHinweis: Ihr Nachtverbrauch ist gegenüber dem Vorjahr deutlich gestiegen." },
-    { "id": "geburtstag", "folder": "archiv_04", "name": "oma_80.jpg", "type": "image", "date": "12.03.2025 16:05", "size": "3,1 MB", "image": "birthday", "category": "privat", "text": "Kuchen, sieben Kerzen, eine sehr geduldige Jubilarin." },
-    { "id": "rezept", "folder": "archiv_04", "name": "linsensuppe.txt", "type": "text", "date": "20.04.2025 18:32", "size": "1 KB", "category": "unbedenklich", "text": "Linsensuppe wie bei Tante Gerda\n\n250 g Tellerlinsen\n2 Möhren, 1 Stange Lauch, etwas Sellerie\n1 Zwiebel\nEssig erst GANZ am Ende!\n\nReicht für vier. Oder für eine Woche Nachtschicht." },
-    { "id": "clip", "folder": "archiv_04", "name": "urlaub_clip.mp4", "type": "video", "date": "03.08.2024 19:11", "size": "18 MB", "image": "beach", "category": "privat", "text": "Wellen. Jemand lacht hinter der Kamera." },
-    { "id": "strasse", "folder": "archiv_04", "name": "IMG_2209.jpg", "type": "image", "date": "23.12. 23:41", "size": "1,9 MB", "image": "street", "category": "auffaellig", "text": "Aufnahme von der Straße aus. Nur ein Fenster ist hell. Dahinter sitzt jemand mit dem Rücken zum Fenster." },
-
-    { "id": "backup_readme", "folder": "system_backup", "name": "uebersicht.log", "type": "log", "date": "heute", "size": "2 KB", "text": "PLATZ  NAME        STATUS\n1      A. Demir    beendet (extern)\n2      L. Brandt   beendet (extern)\n3      --          --\n4      R. Winter   beendet (extern)\n4      DU          aktiv" },
-
-    { "id": "flur_foto", "folder": "archiv_04", "name": "IMG_0000.jpg", "type": "image", "date": "heute", "size": "0,8 MB", "image": "door", "requiredFlag": "act1Done", "text": "Eine Wohnungstür im dunklen Flur. Unter der Tür fällt warmes Licht hindurch. Deine Schreibtischlampe." }
+    {
+      "id": "hund",
+      "folder": "archiv_01",
+      "name": "IMG_0087.jpg",
+      "type": "image",
+      "date": "04.06.2021 15:12",
+      "size": "2,1 MB",
+      "image": "dog",
+      "text": "Bildunterschrift im Dateikopf: \"Balu, erster Sommer\""
+    },
+    {
+      "id": "einkauf",
+      "folder": "archiv_01",
+      "name": "einkaufsliste.txt",
+      "type": "text",
+      "date": "11.06.2021 09:03",
+      "size": "1 KB",
+      "text": "Milch\nKaffee (der gute)\nBatterien AAA x8\nHundefutter\nGeburtstagskarte für Mama!!"
+    },
+    {
+      "id": "berge",
+      "folder": "archiv_02",
+      "name": "wanderung.jpg",
+      "type": "image",
+      "date": "19.09.2022 17:48",
+      "size": "3,4 MB",
+      "image": "mountain",
+      "text": "Keine weiteren Angaben."
+    },
+    {
+      "id": "bewerbung",
+      "folder": "archiv_02",
+      "name": "bewerbung_v7_FINAL.txt",
+      "type": "text",
+      "date": "02.10.2022 01:14",
+      "size": "3 KB",
+      "text": "Sehr geehrte Damen und Herren,\n\nmit großem Interesse habe ich Ihre Anzeige für die Stelle als Nacht-Archivar gelesen. Ich arbeite gern allein und bin auch zu ungewöhnlichen Zeiten zuverlässig erreichbar.\n\nDass ich dafür eine Kamera am Arbeitsplatz zulassen soll, ist für mich kein Problem.\n\n(Den letzten Satz noch mal überlegen.)"
+    },
+    {
+      "id": "notiz_rw",
+      "folder": "archiv_03",
+      "name": "notiz_rw.txt",
+      "type": "text",
+      "date": "03.11.2025 03:41",
+      "size": "1 KB",
+      "text": "Falls nach mir jemand an Platz 4 sitzt:\n\nMach deine Akten, geh um vier ins Bett und frag nicht.\n\nDas Protokoll zählt mit, wann du aufstehst. Ich habe es erst für einen Zufall gehalten, dass er mir immer genau dann geschrieben hat.\n\nWenn du es trotzdem wissen willst: Das Passwort steht nicht in diesem Ordner. Ich habe mir etwas genommen, das ich nicht vergessen kann.\n\n— R. W."
+    },
+    {
+      "id": "protokoll_alt",
+      "folder": "archiv_03",
+      "name": "sitzung_1103.log",
+      "type": "log",
+      "date": "03.11.2025 03:58",
+      "size": "4 KB",
+      "text": "02:10:04  platz4  datei geöffnet\n02:10:51  platz4  datei eingestuft: privat\n02:31:19  platz4  aufgestanden\n02:31:20  platz4  benachrichtigung an KE\n02:36:47  platz4  zurück\n03:12:02  platz4  zugriff _system_backup\n03:12:03  platz4  benachrichtigung an KE\n03:40:55  platz4  datei erstellt\n03:58:00  platz4  sitzung beendet (extern)"
+    },
+    {
+      "id": "strand",
+      "folder": "archiv_04",
+      "name": "IMG_2201.jpg",
+      "type": "image",
+      "date": "02.08.2024 14:20",
+      "size": "2,8 MB",
+      "image": "beach",
+      "category": "privat",
+      "text": "Zwei Personen am Strand. Eine winkt nicht in die Kamera, sondern an ihr vorbei."
+    },
+    {
+      "id": "rechnung",
+      "folder": "archiv_04",
+      "name": "rechnung_strom.txt",
+      "type": "text",
+      "date": "15.01.2025 10:00",
+      "size": "2 KB",
+      "category": "unbedenklich",
+      "text": "STADTWERKE — Jahresabrechnung\n\nVerbrauch: 1.842 kWh\nNachzahlung: 64,10 EUR\nNeuer Abschlag: 71,00 EUR\n\nHinweis: Ihr Nachtverbrauch ist gegenüber dem Vorjahr deutlich gestiegen."
+    },
+    {
+      "id": "geburtstag",
+      "folder": "archiv_04",
+      "name": "oma_80.jpg",
+      "type": "image",
+      "date": "12.03.2025 16:05",
+      "size": "3,1 MB",
+      "image": "birthday",
+      "category": "privat",
+      "text": "Kuchen, sieben Kerzen, eine sehr geduldige Jubilarin."
+    },
+    {
+      "id": "rezept",
+      "folder": "archiv_04",
+      "name": "linsensuppe.txt",
+      "type": "text",
+      "date": "20.04.2025 18:32",
+      "size": "1 KB",
+      "category": "unbedenklich",
+      "text": "Linsensuppe wie bei Tante Gerda\n\n250 g Tellerlinsen\n2 Möhren, 1 Stange Lauch, etwas Sellerie\n1 Zwiebel\nEssig erst GANZ am Ende!\n\nReicht für vier. Oder für eine Woche Nachtschicht."
+    },
+    {
+      "id": "clip",
+      "folder": "archiv_04",
+      "name": "urlaub_clip.mp4",
+      "type": "video",
+      "date": "03.08.2024 19:11",
+      "size": "18 MB",
+      "image": "beach",
+      "category": "privat",
+      "text": "Wellen. Jemand lacht hinter der Kamera."
+    },
+    {
+      "id": "strasse",
+      "folder": "archiv_04",
+      "name": "IMG_2209.jpg",
+      "type": "image",
+      "date": "23.12. 23:41",
+      "size": "1,9 MB",
+      "image": "street",
+      "category": "auffaellig",
+      "text": "Aufnahme von der Straße aus. Nur ein Fenster ist hell. Dahinter sitzt jemand mit dem Rücken zum Fenster."
+    },
+    {
+      "id": "backup_readme",
+      "folder": "system_backup",
+      "name": "uebersicht.log",
+      "type": "log",
+      "date": "heute",
+      "size": "2 KB",
+      "text": "PLATZ  NAME        STATUS\n1      A. Demir    beendet (extern)\n2      L. Brandt   beendet (extern)\n3      --          --\n4      R. Winter   beendet (extern)\n4      DU          aktiv",
+      "extras": [
+        {
+          "flag": "!cameraCovered",
+          "text": "\nBILDQUELLE 1 (Schrank):     aktiv\nBILDQUELLE 2 (gegenüber):   aktiv\nBILDQUELLE 3 (Treppenhaus): aktiv"
+        },
+        {
+          "flag": "cameraCovered",
+          "text": "\nBILDQUELLE 1 (Schrank):     KEIN SIGNAL\nBILDQUELLE 2 (gegenüber):   aktiv\nBILDQUELLE 3 (Treppenhaus): aktiv"
+        }
+      ]
+    },
+    {
+      "id": "flur_foto",
+      "folder": "archiv_04",
+      "name": "IMG_0000.jpg",
+      "type": "image",
+      "date": "heute",
+      "size": "0,8 MB",
+      "image": "door",
+      "requiredFlag": "act1Done",
+      "text": "Eine Wohnungstür im dunklen Flur. Unter der Tür fällt warmes Licht hindurch. Deine Schreibtischlampe.",
+      "hiddenFlag": "fotoWeg"
+    },
+    {
+      "id": "sitzung_heute",
+      "folder": "archiv_04",
+      "name": "sitzung_heute.log",
+      "type": "log",
+      "date": "heute",
+      "size": "3 KB",
+      "requiredFlag": "act2",
+      "extras": [
+        {"flag": "checkedDoor", "text": "00:38:40  platz4  an wohnungstür  (bildquelle 3)"},
+        {"flag": "toldBossTruth", "text": "00:44:12  platz4  meldet klopfen  ·  maßnahme: keine"},
+        {"flag": "liedToBoss", "text": "00:44:12  platz4  angabe widerlegt  (bildquelle 2)"},
+        {"flag": "questionedBoss", "text": "00:44:12  platz4  rückfrage nach herkunft  ·  vorgemerkt"},
+        {"flag": "toldFriendTruth", "text": "00:58:30  platz4  private nachricht über arbeit  ·  vorgemerkt"},
+        {"flag": "fotoWeg", "text": "01:12:09  system  datei IMG_0000.jpg entfernt (KE)"}
+      ],
+      "text": "00:00:02  platz4  sitzung gestartet\n00:00:05  platz4  bildquelle 1 bereit\n00:00:05  platz4  bildquelle 2 bereit\n00:00:06  platz4  schlüssel geprüft (anlage 7)"
+    },
+    {
+      "id": "w_zelt",
+      "folder": "archiv_03",
+      "name": "zelt_sommer.jpg",
+      "type": "image",
+      "date": "26.07.2025 20:51",
+      "size": "2,4 MB",
+      "image": "zelt",
+      "category": "privat",
+      "requiredFlag": "stapel05",
+      "text": "Ein Zeltplatz am Abend. Am Feuer sitzt eine Frau in einer blauen Jacke. Sie hat nicht gemerkt, dass jemand fotografiert."
+    },
+    {
+      "id": "w_packliste",
+      "folder": "archiv_03",
+      "name": "packliste.txt",
+      "type": "text",
+      "date": "01.11.2025 02:16",
+      "size": "1 KB",
+      "category": "unbedenklich",
+      "requiredFlag": "stapel05",
+      "text": "PACKLISTE\n\nSchlafsack\nStirnlampe + Batterien\nRegenjacke\nKlebeband (für die Kamera)\nBargeld. KEINE Karte.\nHandy: aus lassen\n\nSchlüsseldienst anrufen. Schloss tauschen!!"
+    },
+    {
+      "id": "w_mama",
+      "folder": "archiv_03",
+      "name": "an_mama.txt",
+      "type": "text",
+      "date": "02.11.2025 04:05",
+      "size": "2 KB",
+      "category": "privat",
+      "requiredFlag": "stapel05",
+      "text": "Mama,\n\nich schicke das nicht ab, solange ich hier arbeite, die lesen alles.\n\nDie Stelle ist nicht das, was in der Anzeige stand. Ich habe das Gefühl, dass jemand meinen Schlüssel hat. Gestern lag meine Zahnbürste anders.\n\nWenn ich mich am Sonntag nicht melde, ruf nicht in der Firma an. Ruf die Polizei.\n\nDeine Rike"
+    },
+    {
+      "id": "w_clip",
+      "folder": "archiv_03",
+      "name": "clip_fenster.mp4",
+      "type": "video",
+      "date": "heute 01:08",
+      "size": "9 MB",
+      "image": "strassenclip",
+      "fps": 2,
+      "category": "auffaellig",
+      "requiredFlag": "stapel05",
+      "text": "Aufgenommen aus einem Fenster auf die Straße. Quelle: Gerät im selben Netz."
+    },
+    {
+      "id": "nicht_vergessen",
+      "folder": "archiv_03",
+      "name": "nicht_vergessen.enc",
+      "type": "text",
+      "date": "03.11.2025 03:40",
+      "size": "4 KB",
+      "requiredFlag": "act2",
+      "decryptFlag": "hasKey",
+      "grants": "knowsRecipient",
+      "decrypted": "Wenn du das lesen kannst, hast du mehr gesehen, als sie wollten. Ich auch.\n\nSo arbeiten sie: Jeder Platz bekommt eine Kamera. Wer neugierig wird, bekommt Besuch. Rechner und Daten bekommt der Nächste. Deshalb liegen meine Fotos bei dir.\n\nSchick ihnen nichts zurück. Schick alles aus _system_backup an die Meldestelle Cybercrime. Ich habe die Adresse im Aktenportal hinterlegt, das Feld prüft nie jemand.\n\nDer Außendienst hat deinen Schlüssel. Warte nicht auf ihn.\n\n— Rike",
+      "text": "U2FsdGVkX1+9qB3v0J7mYk2Rr8aXn5\npQ4tLh1cWd0eZs6uGfKjNiOaMxVbTy\n7f 3a 91 0c e4 5d 22 b8 6e 01 9d 4f\n0b c7 58 aa 13 f2 66 d9 84 2e 7b 35\nqT8yHn2mRk5wJp0sLd9vXc4zBg7fAe\n\n[ verschlüsselt · kein Schlüssel ]"
+    },
+    {
+      "id": "s_bild1",
+      "folder": "system_backup",
+      "name": "platz4_quelle1.jpg",
+      "type": "image",
+      "date": "heute",
+      "size": "0,9 MB",
+      "image": "cam_room",
+      "text": "Bildquelle 1. Von schräg oben. Dein Zimmer, dein Schreibtisch, du."
+    },
+    {
+      "id": "s_bild2",
+      "folder": "system_backup",
+      "name": "platz4_quelle2.jpg",
+      "type": "image",
+      "date": "heute",
+      "size": "0,6 MB",
+      "image": "cam_window",
+      "text": "Bildquelle 2. Durch dein Fenster. Du sitzt am Platz. Du bist nicht allein im Zimmer."
+    },
+    {
+      "id": "s_video",
+      "folder": "system_backup",
+      "name": "winter_0311.mp4",
+      "type": "video",
+      "date": "03.11.2025 03:58",
+      "size": "27 MB",
+      "image": "winter",
+      "fps": 2,
+      "text": "Bildquelle 1. Mitarbeiterin R. Winter, letzte Sitzung."
+    },
+    {
+      "id": "s_anweisung",
+      "folder": "system_backup",
+      "name": "aussendienst.txt",
+      "type": "text",
+      "date": "12.01.2025 11:20",
+      "size": "2 KB",
+      "text": "DIENSTANWEISUNG AUSSENDIENST\n\nStufe 1 (Platz verlassen): Sitzungsleitung informieren.\nStufe 2 (unwahre Angaben, Kontakt nach außen): Treppenhaus besetzen.\nStufe 3 (Zugriff auf _system_backup): Platz aufsuchen.\n\nDer Wohnungsschlüssel liegt seit Vertragsunterzeichnung vor (Anlage 7).\nSitzung vor Ort beenden. Datenträger sichern und dem nächsten Platz als Nachlass zuteilen.\n\nVor Zeugen und Einsatzkräften: abbrechen."
+    }
   ],
   "assignments": [
-    { "id": "batch_04", "title": "Stapel 04", "requiredFlag": "taskStarted", "files": [ "strand", "rechnung", "geburtstag", "rezept", "clip", "strasse" ] }
+    {
+      "id": "batch_04",
+      "title": "Stapel 04",
+      "requiredFlag": "taskStarted",
+      "files": ["strand", "rechnung", "geburtstag", "rezept", "clip", "strasse"]
+    },
+    {
+      "id": "batch_05",
+      "title": "Stapel 05",
+      "requiredFlag": "stapel05",
+      "files": ["w_zelt", "w_packliste", "w_mama", "w_clip"]
+    },
+    {
+      "id": "beweise",
+      "title": "Beweissicherung  ·  _system_backup",
+      "requiredFlag": "act4",
+      "kind": "evidence",
+      "files": ["backup_readme", "s_bild1", "s_bild2", "s_video", "s_anweisung"]
+    }
   ]
 }

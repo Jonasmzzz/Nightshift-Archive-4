@@ -103,7 +103,8 @@ namespace Nachtschicht
         /// <summary>Gruselgeräusche hängen am Spannungs-Regler, alles andere am Effekt-Regler.</summary>
         float EffectsGain(string id)
         {
-            bool scary = id == "knock" || id == "sting" || id == "steps_hall";
+            bool scary = id == "knock" || id == "sting" || id == "steps_hall" || id == "keys" || id == "tap"
+                         || id == "door_open" || id == "siren" || id == "alarm";
             float channel = scary ? tensionVolume * GameSettings.Tension.Value : sfxVolume * GameSettings.Effects.Value;
             return channel * masterVolume * GameSettings.Master.Value;
         }

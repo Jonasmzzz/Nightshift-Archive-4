@@ -55,6 +55,11 @@ namespace Nachtschicht.EditorTools
             Box("Rahmen oben", root, new Vector3(1.4f, 2.16f, -3.965f), new Vector3(1.11f, 0.08f, 0.09f), trim, true, 0.012f);
             var slab = Box("Tuerblatt", root, new Vector3(1.4f, 1.065f, -3.975f), new Vector3(0.95f, 2.09f, 0.05f), doorPaint);
             var frontDoor = slab.AddComponent<FrontDoor>();
+            // An der Klinke geht es im Finale nach draußen.
+            var handle = Group("Klinkengriff", root);
+            handle.position = new Vector3(1.09f, 1.02f, -3.89f);
+            handle.gameObject.AddComponent<BoxCollider>().size = new Vector3(0.22f, 0.14f, 0.07f);
+            handle.gameObject.AddComponent<FleeExit>().door = frontDoor;
 
             // Kassetten
             foreach (var (y, h) in new[] { (1.82f, 0.26f), (0.55f, 0.66f) })
@@ -345,8 +350,87 @@ namespace Nachtschicht.EditorTools
             foreach (float z in new[] { 0.43f, 0.53f })
                 Box("Griff", wardrobe, new Vector3(1.645f, 1.08f, z), new Vector3(0.018f, 0.15f, 0.018f), chrome, false, 0.008f);
             body.GetComponent<BoxCollider>().size += new Vector3(0.04f, 0, 0);
-            Inspect(wardrobe, "wardrobe", "Schrank öffnen", "Jacken, ein Koffer, sonst viel Platz.",
-                "Genug Platz, um sich zu verstecken. Warum denke ich das?");
+            var hide = wardrobe.gameObject.AddComponent<HideSpot>();
+            hide.id = "wardrobe";
+            hide.prompt = "Schrank öffnen";
+            hide.thoughts = new[]
+            {
+                "Jacken, ein Koffer, sonst viel Platz.",
+                "Genug Platz, um sich zu verstecken. Warum denke ich das?"
+            };
+            var view = Group("Blick aus dem Schrank", wardrobe);
+            view.SetPositionAndRotation(new Vector3(1.6f, 1.45f, 0.48f), Quaternion.Euler(5, -90, 0));
+            hide.view = view;
+            BuildHiddenCamera(wardrobe);
+        }
+
+        /// <summary>Die Kamera, von der niemand etwas gesagt hat, oben auf dem Schrank.</summary>
+        static void BuildHiddenCamera(Transform parent)
+        {
+            var root = Group("Versteckte Kamera", parent);
+            var at = new Vector3(1.668f, 2.168f, 0.93f); // an der Vorderkante, damit man das Lämpchen von unten sieht
+            root.position = at;
+            var aim = Quaternion.LookRotation(new Vector3(-0.45f, 0.9f, 1.4f) - at);
+            Box("Fuss", root, new Vector3(1.69f, 2.128f, 0.93f), new Vector3(0.03f, 0.036f, 0.03f), black, false, 0.006f);
+            Box("Gehaeuse", root, at, new Vector3(0.055f, 0.045f, 0.07f), black, false, 0.008f).transform.rotation = aim;
+            Box("Linse", root, at + aim * new Vector3(0, 0, 0.038f), new Vector3(0.022f, 0.022f, 0.008f), chrome, false, 0.01f)
+                .transform.rotation = aim;
+            var led = Box("Leuchte", root, at + aim * new Vector3(0.018f, 0.012f, 0.038f), Vector3.one * 0.011f,
+                Mat("KameraLed", "#ff3a28", unlit: true), false, 0.003f);
+            var tape = Box("Klebeband", root, at + aim * new Vector3(0, 0.004f, 0.045f), new Vector3(0.07f, 0.042f, 0.004f),
+                Mat("Klebeband", "#8d8a7c", 0.3f), false, 0.001f);
+            tape.transform.rotation = aim * Quaternion.Euler(0, 0, 8);
+            tape.SetActive(false);
+
+            root.gameObject.AddComponent<BoxCollider>().size = Vector3.one * 0.2f;
+            var prop = root.gameObject.AddComponent<CameraProp>();
+            prop.tape = tape;
+            prop.led = led;
+        }
+
+        static void BuildFuseBox(Transform parent)
+        {
+            var box = Group("Sicherungskasten", parent);
+            var paint = Mat("Sicherungskasten", "#9a9890", 0.4f);
+            var at = new Vector3(0.815f, 1.5f, -3.22f);
+            box.position = at;
+            Box("Kasten", box, at, new Vector3(0.035f, 0.44f, 0.34f), paint, false, 0.01f);
+            Box("Klappe", box, at + new Vector3(0.022f, 0, 0), new Vector3(0.008f, 0.39f, 0.29f), paint, false, 0.004f);
+            for (int i = 0; i < 6; i++)
+                Box("Sicherung", box, at + new Vector3(0.028f, 0.05f, -0.1f + i * 0.04f), new Vector3(0.012f, 0.07f, 0.026f),
+                    black, false, 0.003f);
+            Box("Schild", box, at + new Vector3(0.028f, -0.08f, 0), new Vector3(0.003f, 0.04f, 0.2f), paper, false, 0.001f);
+            box.gameObject.AddComponent<BoxCollider>().size = new Vector3(0.1f, 0.46f, 0.36f);
+            box.gameObject.AddComponent<FuseBox>();
+        }
+
+        // ================= Menschen (nur Umrisse) =================
+
+        /// <summary>Eine schlichte Gestalt mit Kapuze; bei Drehung 0 schaut sie nach +Z.</summary>
+        static Transform Person(Transform parent, Vector3 feet, float yaw, bool sitting, Material material)
+        {
+            var person = Group("Person", parent);
+            person.position = feet;
+            void Part(Vector3 center, Vector3 size, float radius, float tilt = 0) =>
+                Box("Teil", person, feet + center, size, material, false, radius).transform.rotation = Quaternion.Euler(tilt, 0, 0);
+
+            float hip = sitting ? 0.52f : 0.9f;
+            foreach (float x in new[] { -0.1f, 0.1f })
+            {
+                if (sitting)
+                {
+                    Part(new Vector3(x, hip, 0.2f), new Vector3(0.15f, 0.15f, 0.46f), 0.07f);
+                    Part(new Vector3(x, 0.26f, 0.42f), new Vector3(0.13f, 0.52f, 0.13f), 0.06f);
+                }
+                else Part(new Vector3(x, 0.45f, 0), new Vector3(0.15f, 0.92f, 0.16f), 0.07f);
+                Part(new Vector3(x * 2.6f, hip + 0.3f, sitting ? 0.08f : 0), new Vector3(0.1f, 0.58f, 0.12f), 0.05f, sitting ? -24f : 0);
+            }
+            Part(new Vector3(0, hip + 0.33f, 0), new Vector3(0.42f, 0.64f, 0.24f), 0.11f);
+            Part(new Vector3(0, hip + 0.66f, 0), new Vector3(0.36f, 0.16f, 0.2f), 0.078f);
+            Part(new Vector3(0, hip + 0.84f, 0.02f), new Vector3(0.2f, 0.25f, 0.22f), 0.098f);
+            Part(new Vector3(0, hip + 0.87f, -0.03f), new Vector3(0.25f, 0.27f, 0.22f), 0.105f);
+            person.RotateAround(feet, Vector3.up, yaw);
+            return person;
         }
 
         static void BuildRadiator(Transform parent)
@@ -439,6 +523,7 @@ namespace Nachtschicht.EditorTools
                 Box("Sohle", hall, at + Vector3.down * 0.03f, new Vector3(0.115f, 0.024f, 0.3f), paper, false, 0.011f).transform.rotation = turn;
             }
 
+            BuildFuseBox(hall);
             Box("Fussmatte", hall, new Vector3(1.4f, 0.008f, -3.66f), new Vector3(0.7f, 0.014f, 0.42f), rug, false, 0.006f);
             Model("cardboard_box_01", hall, new Vector3(1.8f, 0, -3.55f), 96);
             Model("cardboard_box_01", hall, new Vector3(1.8f, 0.342f, -3.56f), 78, 0.8f);

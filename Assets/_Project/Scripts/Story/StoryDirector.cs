@@ -29,6 +29,9 @@ namespace Nachtschicht
 
         public event Action FlagsChanged;
 
+        /// <summary>Restzeit im Finale in Sekunden; 0 = kein Countdown.</summary>
+        public float Countdown { get; private set; }
+
         readonly HashSet<string> flags = new HashSet<string>();
         readonly HashSet<string> fired = new HashSet<string>();
         readonly Dictionary<string, Action<StoryAction>> handlers = new Dictionary<string, Action<StoryAction>>();
@@ -91,6 +94,7 @@ namespace Nachtschicht
         {
             save.act = Act;
             save.minutes = GameMinutes;
+            save.countdown = Countdown;
             save.flags.AddRange(flags);
             save.fired.AddRange(fired);
             foreach (var s in sequences)
@@ -102,6 +106,7 @@ namespace Nachtschicht
         {
             Act = save.act;
             GameMinutes = save.minutes;
+            Countdown = save.countdown;
             flags.Clear();
             flags.UnionWith(save.flags);
             fired.Clear();
@@ -116,9 +121,19 @@ namespace Nachtschicht
             }
         }
 
+        // Restsekunden, bei denen story.json etwas tun kann (Signal "countdown").
+        static readonly int[] CountdownMarks = { 180, 120, 75, 40, 15, 0 };
+
         void Update()
         {
-            if (running && !GameState.Ended) GameMinutes += Time.deltaTime * Story.gameMinutesPerSecond;
+            if (!running || GameState.Ended) return;
+            GameMinutes += Time.deltaTime * Story.gameMinutesPerSecond;
+            if (Countdown <= 0) return;
+
+            float before = Countdown;
+            Countdown = Mathf.Max(0, Countdown - Time.deltaTime);
+            foreach (int mark in CountdownMarks)
+                if (before > mark && Countdown <= mark) GameEvents.Raise("countdown", mark.ToString());
         }
 
         public void RegisterAction(string type, Action<StoryAction> handler) => handlers[type] = handler;
@@ -187,8 +202,17 @@ namespace Nachtschicht
                     case "setFlag":
                         SetFlag(a.id);
                         break;
+                    case "clearFlag":
+                        SetFlag(a.id, false);
+                        break;
                     case "setAct":
                         Act = (int)a.value;
+                        break;
+                    case "setTime": // Zeitsprung in Minuten seit Mitternacht, nie rückwärts
+                        GameMinutes = Mathf.Max(GameMinutes, a.value);
+                        break;
+                    case "countdown":
+                        Countdown = a.value;
                         break;
                     default:
                         if (handlers.TryGetValue(a.type, out var handler)) handler(a);

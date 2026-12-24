@@ -8,8 +8,14 @@ namespace Nachtschicht
     {
         static readonly string[] ActionTypes =
         {
-            "wait", "setFlag", "setAct", "mail", "chat", "sound", "loop", "thought",
-            "objective", "toast", "flicker", "vibrate", "blackout", "checkpoint"
+            "wait", "setFlag", "clearFlag", "setAct", "setTime", "countdown", "mail", "chat", "cancelChats", "sound",
+            "loop", "thought", "objective", "toast", "flicker", "vibrate", "checkpoint", "sysalert", "fade", "lock", "ending"
+        };
+
+        // Flags, die der Code selbst setzt (nicht story.json oder chats.json).
+        static readonly string[] CodeFlags =
+        {
+            "doorLocked", "hidden", "fled", "cameraCovered", "misfiled", "uploadedEvidence", "sentInternal"
         };
 
         public static List<string> Check(StoryFile story, FileSystemData fs, MailFile mails, ChatFile chats)
@@ -30,6 +36,10 @@ namespace Nachtschicht
                 if (!ActionTypes.Contains(a.type)) problems.Add($"'{e.id}': unbekannte Aktion '{a.type}'.");
                 if (a.type == "mail" && !mailIds.Contains(a.id)) problems.Add($"'{e.id}': Mail '{a.id}' fehlt.");
                 if (a.type == "chat" && !chatIds.Contains(a.id)) problems.Add($"'{e.id}': Chat '{a.id}' fehlt.");
+                if (a.type == "cancelChats" && !contactIds.Contains(a.id))
+                    problems.Add($"'{e.id}': Kontakt '{a.id}' fehlt.");
+                if (a.type == "ending" && !story.endings.Any(x => x.id == a.id))
+                    problems.Add($"'{e.id}': Ende '{a.id}' fehlt.");
             }
 
             foreach (var file in fs.files)
@@ -52,7 +62,53 @@ namespace Nachtschicht
                             problems.Add($"Chat '{c.id}/{n.id}': Ziel '{r.next}' fehlt.");
                 }
             }
+            CheckFlags(story, fs, chats, problems);
             return problems;
+        }
+
+        /// <summary>Jedes abgefragte Flag muss auch irgendwo gesetzt werden, sonst bleibt die Handlung stehen.</summary>
+        static void CheckFlags(StoryFile story, FileSystemData fs, ChatFile chats, List<string> problems)
+        {
+            var set = new HashSet<string>(CodeFlags);
+            foreach (var a in story.events.SelectMany(e => e.actions))
+                if (a.type == "setFlag") set.Add(a.id);
+            foreach (var r in chats.conversations.SelectMany(c => c.nodes).SelectMany(n => n.replies))
+                if (r.flags != null) set.UnionWith(r.flags);
+            foreach (var folder in fs.folders) set.Add("unlocked_" + folder.id);
+            foreach (var file in fs.files)
+            {
+                if (!string.IsNullOrEmpty(file.decrypted)) set.Add("decrypted_" + file.id);
+                if (!string.IsNullOrEmpty(file.grants)) set.Add(file.grants);
+            }
+
+            void Need(string flag, string where)
+            {
+                if (string.IsNullOrEmpty(flag)) return;
+                var name = flag.TrimStart('!');
+                if (!set.Contains(name)) problems.Add($"{where}: Flag '{name}' wird nirgends gesetzt.");
+            }
+
+            foreach (var e in story.events)
+            {
+                if (e.on == "flag") Need(e.target, $"'{e.id}'");
+                foreach (var c in e.conditions ?? new string[0]) Need(c, $"'{e.id}'");
+            }
+            foreach (var l in story.endings.SelectMany(x => x.lines))
+                foreach (var c in l.conditions ?? new string[0]) Need(c, "Ende");
+            foreach (var folder in fs.folders)
+            {
+                Need(folder.unlockFlag, folder.id);
+                Need(folder.requiredFlag, folder.id);
+                Need(folder.hiddenFlag, folder.id);
+            }
+            foreach (var file in fs.files)
+            {
+                Need(file.requiredFlag, file.id);
+                Need(file.hiddenFlag, file.id);
+                Need(file.decryptFlag, file.id);
+                foreach (var extra in file.extras ?? new ExtraText[0]) Need(extra.flag, file.id);
+            }
+            foreach (var assignment in fs.assignments) Need(assignment.requiredFlag, assignment.id);
         }
     }
 }

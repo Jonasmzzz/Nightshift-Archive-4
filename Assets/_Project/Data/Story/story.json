@@ -6,50 +6,45 @@
       "id": "intro",
       "on": "gameStart",
       "actions": [
-        { "type": "wait", "value": 2.5 },
-        { "type": "thought", "text": "Mitternacht. Die erste Schicht für Tiefenspeicher. Der Rechner läuft schon." },
-        { "type": "wait", "value": 3 },
-        { "type": "objective", "text": "Setz dich an den PC." },
-        { "type": "mail", "id": "chef_auftrag" }
+        {"type": "wait", "value": 2.5},
+        {"type": "thought", "text": "Mitternacht. Die erste Schicht für Tiefenspeicher. Der Rechner läuft schon."},
+        {"type": "wait", "value": 3},
+        {"type": "objective", "text": "Setz dich an den PC."},
+        {"type": "mail", "id": "chef_auftrag"}
       ]
     },
     {
       "id": "erstes_hinsetzen",
       "on": "sat",
-      "conditions": [ "!taskStarted" ],
-      "actions": [
-        { "type": "wait", "value": 0.5 },
-        { "type": "objective", "text": "Lies die E-Mail von Kessler." }
-      ]
+      "conditions": ["!taskStarted"],
+      "actions": [{"type": "wait", "value": 0.5}, {"type": "objective", "text": "Lies die E-Mail von Kessler."}]
     },
     {
       "id": "auftrag_gelesen",
       "on": "mailOpened",
       "target": "chef_auftrag",
       "actions": [
-        { "type": "setFlag", "id": "taskStarted" },
-        { "type": "objective", "text": "Archiv_04: Sieh dir alle 6 Dateien an und stufe sie im Aktenportal ein." },
-        { "type": "checkpoint" },
-        { "type": "wait", "value": 14 },
-        { "type": "chat", "id": "tobi_start" }
+        {"type": "setFlag", "id": "taskStarted"},
+        {"type": "objective", "text": "Archiv_04: Sieh dir alle 6 Dateien an und stufe sie im Aktenportal ein."},
+        {"type": "checkpoint"},
+        {"type": "wait", "value": 14},
+        {"type": "chat", "id": "tobi_start"}
       ]
     },
     {
       "id": "gesperrter_ordner",
       "on": "folderLocked",
       "target": "system_backup",
-      "actions": [
-        { "type": "thought", "text": "Passwortgeschützt. Davon stand nichts im Auftrag." }
-      ]
+      "actions": [{"type": "thought", "text": "Passwortgeschützt. Davon stand nichts im Auftrag."}]
     },
     {
       "id": "notiz_gelesen",
       "on": "fileOpened",
       "target": "notiz_rw",
       "actions": [
-        { "type": "setFlag", "id": "readNote" },
-        { "type": "wait", "value": 6 },
-        { "type": "thought", "text": "Wer auch immer R. W. war ... hoffentlich nur ein schlechter Scherz." }
+        {"type": "setFlag", "id": "readNote"},
+        {"type": "wait", "value": 6},
+        {"type": "thought", "text": "Wer auch immer R. W. war ... hoffentlich nur ein schlechter Scherz."}
       ]
     },
     {
@@ -57,119 +52,113 @@
       "on": "fileOpened",
       "target": "strasse",
       "actions": [
-        { "type": "loop", "id": "drone", "value": 0.15 },
-        { "type": "wait", "value": 3 },
-        { "type": "thought", "text": "Gestern Abend aufgenommen. Die Straßenlaterne sieht aus wie unsere." },
-        { "type": "wait", "value": 8 },
-        { "type": "loop", "id": "drone", "value": 0 }
+        {"type": "loop", "id": "drone", "value": 0.15},
+        {"type": "wait", "value": 3},
+        {"type": "thought", "text": "Gestern Abend aufgenommen. Die Straßenlaterne sieht aus wie unsere."},
+        {"type": "wait", "value": 8},
+        {"type": "loop", "id": "drone", "value": 0}
       ]
     },
     {
       "id": "zwischenstand",
       "on": "markedCount",
       "target": "3",
-      "actions": [
-        { "type": "checkpoint" },
-        { "type": "wait", "value": 4 },
-        { "type": "mail", "id": "system_zwischenstand" }
-      ]
+      "actions": [{"type": "checkpoint"}, {"type": "wait", "value": 4}, {"type": "mail", "id": "system_zwischenstand"}]
     },
     {
       "id": "klopfen",
       "on": "markedCount",
       "target": "4",
       "actions": [
-        { "type": "wait", "value": 5 },
-        { "type": "flicker", "id": "desk", "value": 1.4 },
-        { "type": "wait", "value": 3 },
-        { "type": "vibrate" },
-        { "type": "wait", "value": 2 },
-        { "type": "thought", "text": "Das Handy hat vibriert. Keine Nachricht." },
-        { "type": "wait", "value": 5 },
-        { "type": "sound", "id": "steps_hall", "text": "hallway" },
-        { "type": "wait", "value": 4.5 },
-        { "type": "sound", "id": "knock", "text": "door" },
-        { "type": "setFlag", "id": "knocked" },
-        { "type": "loop", "id": "drone", "value": 0.45 },
-        { "type": "wait", "value": 1.5 },
-        { "type": "thought", "text": "Hat da gerade jemand geklopft? Um diese Uhrzeit?" },
-        { "type": "objective", "text": "Sieh an der Wohnungstür nach." },
-        { "type": "checkpoint" }
+        {"type": "wait", "value": 5},
+        {"type": "flicker", "id": "desk", "value": 1.4},
+        {"type": "wait", "value": 3},
+        {"type": "vibrate"},
+        {"type": "wait", "value": 2},
+        {"type": "thought", "text": "Das Handy hat vibriert. Keine Nachricht."},
+        {"type": "wait", "value": 5},
+        {"type": "sound", "id": "steps_hall", "text": "hallway"},
+        {"type": "wait", "value": 4.5},
+        {"type": "sound", "id": "knock", "text": "door"},
+        {"type": "setFlag", "id": "knocked"},
+        {"type": "loop", "id": "drone", "value": 0.45},
+        {"type": "wait", "value": 1.5},
+        {"type": "thought", "text": "Hat da gerade jemand geklopft? Um diese Uhrzeit?"},
+        {"type": "objective", "text": "Sieh an der Wohnungstür nach."},
+        {"type": "checkpoint"}
       ]
     },
     {
       "id": "spion_nachgesehen",
       "on": "peephole",
-      "conditions": [ "knocked", "!checkedDoor" ],
+      "conditions": ["knocked", "!checkedDoor"],
       "actions": [
-        { "type": "setFlag", "id": "checkedDoor" },
-        { "type": "wait", "value": 2.5 },
-        { "type": "thought", "text": "Niemand. Nur die Treppe. Das Licht im Treppenhaus ist aus." }
+        {"type": "setFlag", "id": "checkedDoor"},
+        {"type": "wait", "value": 2.5},
+        {"type": "thought", "text": "Niemand. Nur die Treppe. Das Licht im Treppenhaus ist aus."}
       ]
     },
     {
       "id": "tuer_abgeschlossen",
       "on": "doorLocked",
-      "conditions": [ "knocked", "!checkedDoor" ],
-      "actions": [
-        { "type": "setFlag", "id": "checkedDoor" }
-      ]
+      "conditions": ["knocked", "!checkedDoor"],
+      "actions": [{"type": "setFlag", "id": "checkedDoor"}]
     },
     {
       "id": "zurueck_zum_platz",
       "on": "flag",
       "target": "checkedDoor",
       "actions": [
-        { "type": "loop", "id": "drone", "value": 0 },
-        { "type": "wait", "value": 4 },
-        { "type": "objective", "text": "Geh zurück an den PC." },
-        { "type": "checkpoint" }
+        {"type": "loop", "id": "drone", "value": 0},
+        {"type": "wait", "value": 4},
+        {"type": "objective", "text": "Geh zurück an den PC."},
+        {"type": "checkpoint"}
       ]
     },
     {
       "id": "chef_fragt",
       "on": "sat",
-      "conditions": [ "checkedDoor" ],
+      "conditions": ["checkedDoor"],
       "actions": [
-        { "type": "objective", "text": "Arbeite den Stapel ab." },
-        { "type": "wait", "value": 4 },
-        { "type": "chat", "id": "chef_absence" },
-        { "type": "objective", "text": "Kessler hat geschrieben. Antworte ihm am Handy [Tab]." }
+        {"type": "objective", "text": "Arbeite den Stapel ab."},
+        {"type": "wait", "value": 4},
+        {"type": "chat", "id": "chef_absence"},
+        {"type": "objective", "text": "Kessler hat geschrieben. Antworte ihm am Handy [Tab]."}
       ]
     },
     {
       "id": "chef_beantwortet_offen",
       "on": "chatFinished",
       "target": "chef_absence",
-      "conditions": [ "!batchDone" ],
-      "actions": [ { "type": "objective", "text": "Stufe die restlichen Akten ein und lade sie hoch." } ]
+      "conditions": ["!batchDone"],
+      "actions": [{"type": "objective", "text": "Stufe die restlichen Akten ein und lade sie hoch."}]
     },
     {
       "id": "chef_beantwortet_fertig",
       "on": "chatFinished",
       "target": "chef_absence",
-      "conditions": [ "batchDone" ],
-      "actions": [ { "type": "objective", "text": "" } ]
+      "conditions": ["batchDone"],
+      "actions": [{"type": "objective", "text": ""}]
     },
     {
       "id": "chef_erledigt",
       "on": "chatFinished",
       "target": "chef_absence",
       "actions": [
-        { "type": "setFlag", "id": "bossChatDone" },
-        { "type": "checkpoint" },
-        { "type": "wait", "value": 20 },
-        { "type": "chat", "id": "tobi_knock" }
+        {"type": "setFlag", "id": "bossChatDone"},
+        {"type": "checkpoint"},
+        {"type": "wait", "value": 20},
+        {"type": "chat", "id": "tobi_knock"}
       ]
     },
     {
       "id": "blick_aus_dem_fenster",
       "on": "inspect",
       "target": "window",
-      "conditions": [ "friendWarned" ],
+      "conditions": ["friendWarned"],
       "actions": [
-        { "type": "wait", "value": 3 },
-        { "type": "thought", "text": "Unter der Laterne steht niemand. Aber der Boden ist an einer Stelle trocken." }
+        {"type": "wait", "value": 3},
+        {"type": "thought", "text": "Unter der Laterne steht niemand. Aber der Boden ist an einer Stelle trocken."}
       ]
     },
     {
@@ -177,49 +166,49 @@
       "on": "batchUploaded",
       "target": "batch_04",
       "actions": [
-        { "type": "setFlag", "id": "batchDone" },
-        { "type": "objective", "text": "" },
-        { "type": "checkpoint" },
-        { "type": "wait", "value": 3 },
-        { "type": "mail", "id": "chef_danke" }
+        {"type": "setFlag", "id": "batchDone"},
+        {"type": "objective", "text": ""},
+        {"type": "checkpoint"},
+        {"type": "wait", "value": 3},
+        {"type": "mail", "id": "chef_danke"}
       ]
     },
     {
       "id": "tuer_vergessen",
       "on": "batchUploaded",
       "target": "batch_04",
-      "conditions": [ "knocked", "!checkedDoor" ],
+      "conditions": ["knocked", "!checkedDoor"],
       "actions": [
-        { "type": "wait", "value": 8 },
-        { "type": "thought", "text": "Ich sollte wirklich kurz an der Tür nachsehen." },
-        { "type": "objective", "text": "Sieh an der Wohnungstür nach." }
+        {"type": "wait", "value": 8},
+        {"type": "thought", "text": "Ich sollte wirklich kurz an der Tür nachsehen."},
+        {"type": "objective", "text": "Sieh an der Wohnungstür nach."}
       ]
     },
     {
       "id": "finale_a",
       "on": "flag",
       "target": "batchDone",
-      "conditions": [ "bossChatDone" ],
-      "actions": [ { "type": "setFlag", "id": "act1Final" } ]
+      "conditions": ["bossChatDone"],
+      "actions": [{"type": "setFlag", "id": "act1Final"}]
     },
     {
       "id": "finale_b",
       "on": "flag",
       "target": "bossChatDone",
-      "conditions": [ "batchDone" ],
-      "actions": [ { "type": "setFlag", "id": "act1Final" } ]
+      "conditions": ["batchDone"],
+      "actions": [{"type": "setFlag", "id": "act1Final"}]
     },
     {
       "id": "neue_datei",
       "on": "flag",
       "target": "act1Final",
       "actions": [
-        { "type": "wait", "value": 35 },
-        { "type": "setFlag", "id": "act1Done" },
-        { "type": "mail", "id": "system_neu" },
-        { "type": "loop", "id": "drone", "value": 0.3 },
-        { "type": "objective", "text": "Eine neue Datei liegt in Archiv_04." },
-        { "type": "checkpoint" }
+        {"type": "wait", "value": 35},
+        {"type": "setFlag", "id": "act1Done"},
+        {"type": "mail", "id": "system_neu"},
+        {"type": "loop", "id": "drone", "value": 0.3},
+        {"type": "objective", "text": "Eine neue Datei liegt in Archiv_04."},
+        {"type": "checkpoint"}
       ]
     },
     {
@@ -227,16 +216,884 @@
       "on": "fileOpened",
       "target": "flur_foto",
       "actions": [
-        { "type": "sound", "id": "sting" },
-        { "type": "loop", "id": "drone", "value": 0.7 },
-        { "type": "wait", "value": 2.5 },
-        { "type": "thought", "text": "Das ist meine Wohnungstür." },
-        { "type": "wait", "value": 4 },
-        { "type": "flicker", "id": "desk", "value": 2.5 },
-        { "type": "sound", "id": "knock", "text": "door", "value": 1 },
-        { "type": "wait", "value": 4 },
-        { "type": "setAct", "value": 2 },
-        { "type": "blackout" }
+        {"type": "sound", "id": "sting"},
+        {"type": "loop", "id": "drone", "value": 0.7},
+        {"type": "wait", "value": 2.5},
+        {"type": "thought", "text": "Das ist meine Wohnungstür."},
+        {"type": "wait", "value": 4},
+        {"type": "flicker", "id": "desk", "value": 2.5},
+        {"type": "sound", "id": "knock", "text": "door", "value": 1},
+        {"type": "wait", "value": 4},
+        {"type": "setAct", "value": 2},
+        {"type": "setTime", "value": 70},
+        {"type": "setFlag", "id": "act2"},
+        {"type": "setFlag", "id": "figureGone"},
+        {"type": "loop", "id": "drone", "value": 0.35},
+        {"type": "thought", "text": "Ich muss nachsehen."},
+        {"type": "objective", "text": "Sieh durch den Türspion."},
+        {"type": "checkpoint"}
+      ]
+    },
+    {
+      "id": "tuer_nachgesehen",
+      "on": "peephole",
+      "conditions": ["act2", "!act2Door"],
+      "actions": [
+        {"type": "wait", "value": 2},
+        {"type": "thought", "text": "Niemand. Nur die Treppe. Aber meine Fußmatte liegt schief."},
+        {"type": "setFlag", "id": "act2Door"}
+      ]
+    },
+    {
+      "id": "tuer_verriegelt",
+      "on": "doorLocked",
+      "conditions": ["act2", "!act2Door"],
+      "actions": [{"type": "setFlag", "id": "act2Door"}]
+    },
+    {
+      "id": "foto_geloescht",
+      "on": "flag",
+      "target": "act2Door",
+      "actions": [
+        {"type": "wait", "value": 5},
+        {"type": "setFlag", "id": "fotoWeg"},
+        {"type": "loop", "id": "drone", "value": 0.15},
+        {"type": "objective", "text": "Geh zurück an den PC."},
+        {"type": "checkpoint"},
+        {"type": "wait", "value": 9},
+        {"type": "thought", "text": "Das Foto ist aus dem Ordner verschwunden. Ich habe es nicht gelöscht."},
+        {"type": "wait", "value": 3},
+        {"type": "cancelChats", "id": "chef"},
+        {"type": "chat", "id": "chef_foto"},
+        {"type": "objective", "text": "Kessler hat geschrieben. Antworte ihm [Tab]."}
+      ]
+    },
+    {
+      "id": "stapel05_kommt",
+      "on": "chatFinished",
+      "target": "chef_foto",
+      "actions": [
+        {"type": "wait", "value": 4},
+        {"type": "mail", "id": "chef_stapel05"},
+        {"type": "setFlag", "id": "stapel05"},
+        {"type": "objective", "text": "Stapel 05 liegt in Archiv_03. Sieh dir die vier Dateien an und stufe sie ein."},
+        {"type": "checkpoint"}
+      ]
+    },
+    {
+      "id": "ordner_warnung",
+      "on": "folderLocked",
+      "target": "system_backup",
+      "conditions": ["act2", "!act3"],
+      "actions": [{"type": "wait", "value": 5}, {"type": "mail", "id": "chef_warnung"}]
+    },
+    {
+      "id": "packliste_gelesen",
+      "on": "fileOpened",
+      "target": "w_packliste",
+      "actions": [{"type": "wait", "value": 5}, {"type": "thought", "text": "„Klebeband (für die Kamera).“ Welche Kamera?"}]
+    },
+    {
+      "id": "brief_gelesen",
+      "on": "fileOpened",
+      "target": "w_mama",
+      "actions": [
+        {"type": "wait", "value": 7},
+        {"type": "thought", "text": "Das sind die Daten von jemandem, der hier gearbeitet hat. An meinem Platz."}
+      ]
+    },
+    {
+      "id": "verschluesselt_gesehen",
+      "on": "fileOpened",
+      "target": "nicht_vergessen",
+      "conditions": ["!hasKey"],
+      "actions": [
+        {"type": "wait", "value": 3},
+        {"type": "thought", "text": "Verschlüsselt. Ohne Schlüssel ist das nur Zeichensalat."}
+      ]
+    },
+    {
+      "id": "protokoll_heute",
+      "on": "fileOpened",
+      "target": "sitzung_heute",
+      "actions": [
+        {"type": "wait", "value": 5},
+        {"type": "thought", "text": "Das bin ich. Sekunde für Sekunde."},
+        {"type": "wait", "value": 4},
+        {"type": "thought", "text": "„Bildquelle 2“. Die haben nicht nur ein Protokoll."}
+      ]
+    },
+    {
+      "id": "strassenclip",
+      "on": "fileOpened",
+      "target": "w_clip",
+      "conditions": ["!act3"],
+      "actions": [
+        {"type": "loop", "id": "drone", "value": 0.4},
+        {"type": "wait", "value": 10},
+        {"type": "thought", "text": "01:08. Heute. Das ist meine Straße."},
+        {"type": "wait", "value": 5},
+        {"type": "sound", "id": "tap", "text": "window", "value": 1},
+        {"type": "wait", "value": 1.5},
+        {"type": "setFlag", "id": "sawClip"},
+        {"type": "thought", "text": "Etwas hat gegen die Scheibe getippt."},
+        {"type": "objective", "text": "Sieh aus dem Fenster."},
+        {"type": "loop", "id": "drone", "value": 0.2}
+      ]
+    },
+    {
+      "id": "fenster_nachgesehen",
+      "on": "inspect",
+      "target": "window",
+      "conditions": ["sawClip", "!act3"],
+      "actions": [
+        {"type": "wait", "value": 3},
+        {
+          "type": "thought",
+          "text": "Unter der Laterne niemand. Gegenüber brennt noch Licht, aber am Fenster steht keiner mehr."
+        },
+        {"type": "wait", "value": 4},
+        {"type": "thought", "text": "Wo ist er hin?"},
+        {"type": "objective", "text": "Stufe Stapel 05 ein und lade ihn hoch."}
+      ]
+    },
+    {
+      "id": "tobi_recherche",
+      "on": "markedCount",
+      "target": "8",
+      "actions": [{"type": "wait", "value": 4}, {"type": "cancelChats", "id": "tobi"}, {"type": "chat", "id": "tobi_google"}]
+    },
+    {
+      "id": "stapel05_hochgeladen",
+      "on": "batchUploaded",
+      "target": "batch_05",
+      "actions": [
+        {"type": "setFlag", "id": "batch5Done"},
+        {"type": "objective", "text": ""},
+        {"type": "checkpoint"},
+        {"type": "wait", "value": 6},
+        {"type": "cancelChats", "id": "chef"},
+        {"type": "chat", "id": "chef_backup"},
+        {"type": "objective", "text": "Kessler schreibt. [Tab]"}
+      ]
+    },
+    {
+      "id": "akt2_ende",
+      "on": "chatFinished",
+      "target": "chef_backup",
+      "actions": [{"type": "objective", "text": ""}, {"type": "wait", "value": 10}, {"type": "setFlag", "id": "act2End"}]
+    },
+    {
+      "id": "akt3_start",
+      "on": "flag",
+      "target": "act2End",
+      "actions": [
+        {"type": "setAct", "value": 3},
+        {"type": "setFlag", "id": "act3"},
+        {"type": "setTime", "value": 145},
+        {"type": "checkpoint"},
+        {"type": "loop", "id": "drone", "value": 0.2},
+        {"type": "wait", "value": 6},
+        {"type": "thought", "text": "Halb drei. Der Regen wird stärker."},
+        {"type": "wait", "value": 7},
+        {"type": "cancelChats", "id": "unknown"},
+        {"type": "chat", "id": "unknown_1"},
+        {"type": "objective", "text": "Eine unbekannte Nummer schreibt. [Tab]"}
+      ]
+    },
+    {
+      "id": "tobi_hinweis",
+      "on": "chatFinished",
+      "target": "unknown_1",
+      "actions": [
+        {"type": "objective", "text": "Finde heraus, wer vor dir an Platz 4 saß."},
+        {"type": "checkpoint"},
+        {"type": "wait", "value": 9},
+        {"type": "cancelChats", "id": "tobi"},
+        {"type": "chat", "id": "tobi_winter"},
+        {"type": "objective", "text": "Tobi schreibt. [Tab]"}
+      ]
+    },
+    {
+      "id": "name_bekannt",
+      "on": "chatFinished",
+      "target": "tobi_winter",
+      "actions": [
+        {"type": "wait", "value": 5},
+        {"type": "thought", "text": "Rike Winter. R. W."},
+        {"type": "objective", "text": "_system_backup: Das Passwort ist etwas, das R. W. nicht vergessen kann."},
+        {"type": "checkpoint"},
+        {"type": "wait", "value": 16},
+        {"type": "setFlag", "id": "stromweg"}
+      ]
+    },
+    {
+      "id": "stromausfall",
+      "on": "flag",
+      "target": "stromweg",
+      "actions": [
+        {"type": "flicker", "id": "desk", "value": 2},
+        {"type": "wait", "value": 2},
+        {"type": "setFlag", "id": "powerOut"},
+        {"type": "loop", "id": "drone", "value": 0.5},
+        {"type": "wait", "value": 2},
+        {"type": "thought", "text": "Alles aus. Nur noch der Regen."},
+        {"type": "objective", "text": "Der Sicherungskasten ist im Flur. Steh auf [Esc]."},
+        {"type": "checkpoint"}
+      ]
+    },
+    {
+      "id": "schritte_im_dunkeln",
+      "on": "flag",
+      "target": "powerOut",
+      "conditions": ["act3", "!act4"],
+      "actions": [
+        {"type": "wait", "value": 9},
+        {"type": "sound", "id": "steps_hall", "text": "hallway"},
+        {"type": "wait", "value": 5},
+        {"type": "setFlag", "id": "visitorComing"}
+      ]
+    },
+    {
+      "id": "besuch",
+      "on": "flag",
+      "target": "visitorComing",
+      "conditions": ["powerOut"],
+      "actions": [
+        {"type": "setFlag", "id": "visitor"},
+        {"type": "sound", "id": "knock", "text": "door", "value": 1},
+        {"type": "wait", "value": 1.5},
+        {"type": "thought", "text": "Nicht jetzt."}
+      ]
+    },
+    {
+      "id": "besuch_gesehen",
+      "on": "peephole",
+      "conditions": ["visitor", "!act4"],
+      "actions": [
+        {"type": "wait", "value": 0.8},
+        {"type": "sound", "id": "sting"},
+        {"type": "thought", "text": "Da steht jemand. Direkt davor. Er schaut genau in den Spion."},
+        {"type": "wait", "value": 6},
+        {"type": "clearFlag", "id": "visitor"},
+        {"type": "sound", "id": "steps_hall", "text": "hallway"}
+      ]
+    },
+    {
+      "id": "strom_zurueck",
+      "on": "fuse",
+      "conditions": ["act3", "!act4"],
+      "actions": [
+        {"type": "clearFlag", "id": "visitor"},
+        {"type": "wait", "value": 1.5},
+        {"type": "thought", "text": "Licht. Der Rechner fährt wieder hoch."},
+        {"type": "wait", "value": 2.5},
+        {"type": "setFlag", "id": "sperreAus"},
+        {"type": "mail", "id": "sys_neustart"},
+        {"type": "loop", "id": "drone", "value": 0.25},
+        {"type": "objective", "text": "Zurück an den PC. Öffne _system_backup."},
+        {"type": "checkpoint"}
+      ]
+    },
+    {
+      "id": "passwort_hinweis",
+      "on": "passwordWrong",
+      "target": "system_backup",
+      "conditions": ["sperreAus"],
+      "actions": [
+        {"type": "wait", "value": 1.5},
+        {
+          "type": "thought",
+          "text": "Ihr Name. Und der Tag, an dem sie gekommen sind: der 3. November. Vier Ziffern dahinter."
+        }
+      ]
+    },
+    {
+      "id": "backup_offen",
+      "on": "folderUnlocked",
+      "target": "system_backup",
+      "actions": [
+        {"type": "setFlag", "id": "backupOpen"},
+        {"type": "checkpoint"},
+        {"type": "loop", "id": "drone", "value": 0.45},
+        {"type": "sound", "id": "sting"},
+        {"type": "wait", "value": 3},
+        {"type": "thought", "text": "Die filmen uns. Jeden Platz."},
+        {"type": "objective", "text": "Sieh dir an, was sie gespeichert haben."},
+        {"type": "wait", "value": 75},
+        {"type": "setFlag", "id": "unknownBack"}
+      ]
+    },
+    {
+      "id": "bild_vom_schrank",
+      "on": "fileOpened",
+      "target": "s_bild1",
+      "conditions": ["!cameraCovered", "!act4"],
+      "actions": [
+        {"type": "wait", "value": 4},
+        {"type": "thought", "text": "Das ist von schräg oben aufgenommen. Vom Schrank."},
+        {"type": "objective", "text": "Sieh auf dem Schrank nach."},
+        {"type": "setFlag", "id": "sawSelf"}
+      ]
+    },
+    {
+      "id": "kamera_abgeklebt",
+      "on": "cameraCovered",
+      "conditions": ["!act4"],
+      "actions": [
+        {"type": "checkpoint"},
+        {"type": "wait", "value": 7},
+        {"type": "cancelChats", "id": "chef"},
+        {"type": "chat", "id": "chef_kamera"},
+        {"type": "objective", "text": ""}
+      ]
+    },
+    {
+      "id": "bild_von_drueben",
+      "on": "fileOpened",
+      "target": "s_bild2",
+      "conditions": ["!act4"],
+      "actions": [
+        {"type": "wait", "value": 4},
+        {"type": "thought", "text": "Auf dem Bild steht jemand hinter mir."},
+        {"type": "wait", "value": 3},
+        {"type": "thought", "text": "[Q] Ich muss mich umsehen."},
+        {"type": "setFlag", "id": "sawBehind"}
+      ]
+    },
+    {
+      "id": "umgedreht",
+      "on": "lookBack",
+      "conditions": ["sawBehind", "!act4"],
+      "actions": [{"type": "wait", "value": 1.2}, {"type": "thought", "text": "Niemand. Aber es riecht nach nassen Jacken."}]
+    },
+    {
+      "id": "winter_video",
+      "on": "fileOpened",
+      "target": "s_video",
+      "conditions": ["!act4"],
+      "actions": [
+        {"type": "wait", "value": 13},
+        {"type": "thought", "text": "Um 03:58 steht sie auf. Und dann ist sie weg."},
+        {"type": "wait", "value": 18},
+        {"type": "setFlag", "id": "unknownBack"}
+      ]
+    },
+    {
+      "id": "unbekannt_zurueck",
+      "on": "flag",
+      "target": "unknownBack",
+      "actions": [
+        {"type": "cancelChats", "id": "unknown"},
+        {"type": "chat", "id": "unknown_2"},
+        {"type": "objective", "text": "Die unbekannte Nummer schreibt wieder. [Tab]"}
+      ]
+    },
+    {
+      "id": "schluessel_da",
+      "on": "chatFinished",
+      "target": "unknown_2",
+      "actions": [
+        {"type": "setFlag", "id": "hasKey"},
+        {"type": "checkpoint"},
+        {"type": "objective", "text": "Öffne nicht_vergessen.enc in Archiv_03."},
+        {"type": "wait", "value": 150},
+        {"type": "setFlag", "id": "act4Start"}
+      ]
+    },
+    {
+      "id": "entschluesselt",
+      "on": "decrypted",
+      "target": "nicht_vergessen",
+      "actions": [
+        {"type": "wait", "value": 3},
+        {"type": "thought", "text": "Die Adresse liegt im Aktenportal. Sie haben das Feld nie geprüft."},
+        {"type": "wait", "value": 9},
+        {"type": "setFlag", "id": "act4Start"}
+      ]
+    },
+    {
+      "id": "akt4_start",
+      "on": "flag",
+      "target": "act4Start",
+      "actions": [
+        {"type": "setAct", "value": 4},
+        {"type": "setTime", "value": 212},
+        {"type": "setFlag", "id": "act4"},
+        {"type": "clearFlag", "id": "visitor"},
+        {"type": "loop", "id": "drone", "value": 0.6},
+        {
+          "type": "sysalert",
+          "text": "SITZUNG WIDERRUFEN\n\nPlatz 4: unerlaubter Zugriff.\nDer Außendienst wurde verständigt.\nBitte bleiben Sie am Platz."
+        },
+        {"type": "objective", "text": "Sichere die Beweise im Aktenportal. Schließ ab. Versteck dich oder flieh."},
+        {"type": "checkpoint"},
+        {"type": "wait", "value": 7},
+        {"type": "setFlag", "id": "akt4Chats"}
+      ]
+    },
+    {
+      "id": "akt4_nachrichten",
+      "on": "flag",
+      "target": "akt4Chats",
+      "conditions": ["!sentInternal"],
+      "actions": [
+        {"type": "cancelChats", "id": "chef"},
+        {"type": "cancelChats", "id": "tobi"},
+        {"type": "cancelChats", "id": "unknown"},
+        {"type": "chat", "id": "chef_ende"},
+        {"type": "wait", "value": 9},
+        {"type": "chat", "id": "notruf"}
+      ]
+    },
+    {
+      "id": "akt4_uhr",
+      "on": "flag",
+      "target": "act4",
+      "conditions": ["!liedToBoss"],
+      "actions": [{"type": "countdown", "value": 240}]
+    },
+    {
+      "id": "akt4_uhr_kurz",
+      "on": "flag",
+      "target": "act4",
+      "conditions": ["liedToBoss"],
+      "actions": [{"type": "countdown", "value": 210}]
+    },
+    {
+      "id": "akt4_tobi_frueh",
+      "on": "flag",
+      "target": "act4",
+      "conditions": ["friendCalledPolice"],
+      "actions": [{"type": "setFlag", "id": "policeCalled"}]
+    },
+    {
+      "id": "uhr_180",
+      "on": "countdown",
+      "target": "180",
+      "conditions": ["!sentInternal"],
+      "actions": [{"type": "cancelChats", "id": "tobi"}, {"type": "chat", "id": "tobi_ende"}]
+    },
+    {
+      "id": "uhr_120",
+      "on": "countdown",
+      "target": "120",
+      "conditions": ["!provokedStranger", "!sentInternal"],
+      "actions": [{"type": "cancelChats", "id": "unknown"}, {"type": "chat", "id": "unknown_3"}]
+    },
+    {
+      "id": "uhr_120_allein",
+      "on": "countdown",
+      "target": "120",
+      "conditions": ["provokedStranger", "!sentInternal"],
+      "actions": [{"type": "cancelChats", "id": "unknown"}, {"type": "chat", "id": "unknown_3b"}]
+    },
+    {
+      "id": "uhr_75",
+      "on": "countdown",
+      "target": "75",
+      "actions": [
+        {"type": "flicker", "id": "desk", "value": 1},
+        {"type": "wait", "value": 1},
+        {"type": "setFlag", "id": "powerOut"},
+        {"type": "loop", "id": "drone", "value": 0.75},
+        {"type": "thought", "text": "Nein. Nicht jetzt."},
+        {"type": "objective", "text": "Der Strom ist weg. Sicherung im Flur, oder raus, oder in den Schrank."}
+      ]
+    },
+    {
+      "id": "strom_finale",
+      "on": "fuse",
+      "conditions": ["act4", "!uploadedEvidence"],
+      "actions": [
+        {"type": "objective", "text": "Sichere die Beweise im Aktenportal. Schließ ab. Versteck dich oder flieh."},
+        {"type": "wait", "value": 1},
+        {"type": "thought", "text": "Licht. Weiter."}
+      ]
+    },
+    {
+      "id": "strom_finale_gesendet",
+      "on": "fuse",
+      "conditions": ["act4", "uploadedEvidence"],
+      "actions": [
+        {"type": "objective", "text": "Schließ ab. Versteck dich oder flieh."},
+        {"type": "wait", "value": 1},
+        {"type": "thought", "text": "Licht. Weiter."}
+      ]
+    },
+    {
+      "id": "uhr_40",
+      "on": "countdown",
+      "target": "40",
+      "actions": [
+        {"type": "sound", "id": "steps_hall", "text": "hallway", "value": 1},
+        {"type": "wait", "value": 4},
+        {"type": "setFlag", "id": "visitor"},
+        {"type": "thought", "text": "Schritte im Treppenhaus. Sie bleiben vor meiner Tür stehen."}
+      ]
+    },
+    {
+      "id": "uhr_15",
+      "on": "countdown",
+      "target": "15",
+      "actions": [
+        {"type": "setFlag", "id": "tooLate"},
+        {"type": "sound", "id": "keys", "text": "door", "value": 1},
+        {"type": "wait", "value": 1},
+        {"type": "thought", "text": "Ein Schlüssel. Er hat einen Schlüssel."}
+      ]
+    },
+    {
+      "id": "er_vor_der_tuer",
+      "on": "peephole",
+      "conditions": ["visitor", "act4"],
+      "actions": [
+        {"type": "wait", "value": 0.8},
+        {"type": "sound", "id": "sting"},
+        {"type": "thought", "text": "Er. Mit meinem Schlüssel in der Hand."}
+      ]
+    },
+    {
+      "id": "beweise_extern",
+      "on": "evidenceSent",
+      "target": "extern",
+      "actions": [
+        {"type": "checkpoint"},
+        {"type": "thought", "text": "Übertragen. Jetzt hat es jemand anderes."},
+        {"type": "objective", "text": "Schließ ab. Versteck dich oder flieh."},
+        {"type": "wait", "value": 3},
+        {"type": "cancelChats", "id": "chef"},
+        {"type": "chat", "id": "chef_weg"}
+      ]
+    },
+    {
+      "id": "beweise_intern",
+      "on": "evidenceSent",
+      "target": "intern",
+      "actions": [
+        {"type": "countdown", "value": 0},
+        {"type": "objective", "text": ""},
+        {"type": "loop", "id": "drone", "value": 0.3},
+        {"type": "cancelChats", "id": "chef"},
+        {"type": "cancelChats", "id": "unknown"},
+        {"type": "cancelChats", "id": "tobi"},
+        {"type": "wait", "value": 2},
+        {"type": "chat", "id": "chef_gehorsam"}
+      ]
+    },
+    {
+      "id": "gehorsam",
+      "on": "chatFinished",
+      "target": "chef_gehorsam",
+      "conditions": ["!fled"],
+      "actions": [{"type": "wait", "value": 3}, {"type": "setFlag", "id": "outcomeObeyed"}]
+    },
+    {
+      "id": "flucht",
+      "on": "flee",
+      "conditions": ["!tooLate"],
+      "actions": [{"type": "lock", "id": "on"}, {"type": "countdown", "value": 0}, {"type": "setFlag", "id": "outcomeFled"}]
+    },
+    {
+      "id": "flucht_knapp",
+      "on": "flee",
+      "conditions": ["tooLate", "policeCalled"],
+      "actions": [{"type": "lock", "id": "on"}, {"type": "countdown", "value": 0}, {"type": "setFlag", "id": "outcomeFled"}]
+    },
+    {
+      "id": "flucht_zu_spaet",
+      "on": "flee",
+      "conditions": ["tooLate", "!policeCalled"],
+      "actions": [{"type": "lock", "id": "on"}, {"type": "countdown", "value": 0}, {"type": "setFlag", "id": "outcomeCaught"}]
+    },
+    {
+      "id": "null_schrank_sirene",
+      "on": "countdown",
+      "target": "0",
+      "conditions": ["hidden", "policeCalled"],
+      "actions": [{"type": "lock", "id": "on"}, {"type": "setFlag", "id": "outcomeRescued"}]
+    },
+    {
+      "id": "null_schrank_blind",
+      "on": "countdown",
+      "target": "0",
+      "conditions": ["hidden", "!policeCalled", "cameraCovered"],
+      "actions": [{"type": "lock", "id": "on"}, {"type": "setFlag", "id": "outcomeHidden"}]
+    },
+    {
+      "id": "null_schrank_gesehen",
+      "on": "countdown",
+      "target": "0",
+      "conditions": ["hidden", "!policeCalled", "!cameraCovered"],
+      "actions": [{"type": "lock", "id": "on"}, {"type": "setFlag", "id": "outcomeCaught"}]
+    },
+    {
+      "id": "null_riegel",
+      "on": "countdown",
+      "target": "0",
+      "conditions": ["!hidden", "doorLocked", "policeCalled"],
+      "actions": [{"type": "lock", "id": "on"}, {"type": "setFlag", "id": "outcomeHeld"}]
+    },
+    {
+      "id": "null_riegel_allein",
+      "on": "countdown",
+      "target": "0",
+      "conditions": ["!hidden", "doorLocked", "!policeCalled"],
+      "actions": [{"type": "lock", "id": "on"}, {"type": "setFlag", "id": "outcomeCaught"}]
+    },
+    {
+      "id": "null_offen",
+      "on": "countdown",
+      "target": "0",
+      "conditions": ["!hidden", "!doorLocked"],
+      "actions": [{"type": "lock", "id": "on"}, {"type": "setFlag", "id": "outcomeCaught"}]
+    },
+    {
+      "id": "ende_flucht",
+      "on": "flag",
+      "target": "outcomeFled",
+      "actions": [
+        {"type": "objective", "text": ""},
+        {"type": "sound", "id": "door_open", "text": "door", "value": 1},
+        {"type": "wait", "value": 1},
+        {"type": "fade", "id": "out", "value": 1.5},
+        {"type": "wait", "value": 0.5},
+        {"type": "sound", "id": "steps_hall", "text": "hallway", "value": 1},
+        {"type": "wait", "value": 3},
+        {"type": "ending", "id": "entkommen"}
+      ]
+    },
+    {
+      "id": "ende_schrank",
+      "on": "flag",
+      "target": "outcomeHidden",
+      "actions": [
+        {"type": "objective", "text": ""},
+        {"type": "sound", "id": "keys", "text": "door", "value": 1},
+        {"type": "wait", "value": 2.5},
+        {"type": "sound", "id": "door_open", "text": "door", "value": 1},
+        {"type": "wait", "value": 3},
+        {"type": "sound", "id": "steps_hall", "text": "hallway", "value": 1},
+        {"type": "thought", "text": "Nicht atmen."},
+        {"type": "wait", "value": 5},
+        {"type": "sound", "id": "creak", "text": "desk", "value": 1},
+        {"type": "wait", "value": 4},
+        {"type": "sound", "id": "door_open", "text": "door", "value": 1},
+        {"type": "wait", "value": 2},
+        {"type": "ending", "id": "ueberlebt"}
+      ]
+    },
+    {
+      "id": "ende_sirene",
+      "on": "flag",
+      "target": "outcomeRescued",
+      "actions": [
+        {"type": "objective", "text": ""},
+        {"type": "sound", "id": "keys", "text": "door", "value": 1},
+        {"type": "wait", "value": 2.5},
+        {"type": "sound", "id": "door_open", "text": "door", "value": 1},
+        {"type": "wait", "value": 3},
+        {"type": "thought", "text": "Nicht atmen."},
+        {"type": "sound", "id": "steps_hall", "text": "hallway", "value": 1},
+        {"type": "wait", "value": 3},
+        {"type": "sound", "id": "siren", "text": "window", "value": 1},
+        {"type": "wait", "value": 5},
+        {"type": "thought", "text": "Sirenen."},
+        {"type": "wait", "value": 2},
+        {"type": "sound", "id": "steps_hall", "text": "hallway", "value": 1},
+        {"type": "wait", "value": 2},
+        {"type": "ending", "id": "ueberlebt"}
+      ]
+    },
+    {
+      "id": "ende_riegel",
+      "on": "flag",
+      "target": "outcomeHeld",
+      "actions": [
+        {"type": "objective", "text": ""},
+        {"type": "sound", "id": "keys", "text": "door", "value": 1},
+        {"type": "wait", "value": 2.5},
+        {"type": "thought", "text": "Der Riegel hält."},
+        {"type": "sound", "id": "knock", "text": "door", "value": 1},
+        {"type": "wait", "value": 2},
+        {"type": "sound", "id": "knock", "text": "door", "value": 1},
+        {"type": "wait", "value": 1},
+        {"type": "sound", "id": "siren", "text": "window", "value": 1},
+        {"type": "wait", "value": 6},
+        {"type": "sound", "id": "steps_hall", "text": "hallway", "value": 1},
+        {"type": "thought", "text": "Er läuft."},
+        {"type": "wait", "value": 3},
+        {"type": "ending", "id": "gehalten"}
+      ]
+    },
+    {
+      "id": "ende_gefunden",
+      "on": "flag",
+      "target": "outcomeCaught",
+      "actions": [
+        {"type": "objective", "text": ""},
+        {"type": "sound", "id": "keys", "text": "door", "value": 1},
+        {"type": "wait", "value": 2},
+        {"type": "sound", "id": "door_open", "text": "door", "value": 1},
+        {"type": "wait", "value": 2},
+        {"type": "sound", "id": "steps_hall", "text": "hallway", "value": 1},
+        {"type": "flicker", "id": "desk", "value": 2},
+        {"type": "wait", "value": 2.5},
+        {"type": "sound", "id": "sting"},
+        {"type": "fade", "id": "out", "value": 0.4},
+        {"type": "wait", "value": 1.5},
+        {"type": "ending", "id": "beendet"}
+      ]
+    },
+    {
+      "id": "ende_gehorsam",
+      "on": "flag",
+      "target": "outcomeObeyed",
+      "actions": [
+        {"type": "lock", "id": "on"},
+        {"type": "thought", "text": "Ich lege mich hin. Die Augen zu."},
+        {"type": "wait", "value": 3},
+        {"type": "fade", "id": "out", "value": 5},
+        {"type": "wait", "value": 3},
+        {"type": "sound", "id": "door_open", "text": "door", "value": 0.6},
+        {"type": "wait", "value": 3},
+        {"type": "ending", "id": "gehorcht"}
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "entkommen",
+      "lines": [
+        {"text": "Du läufst barfuß die Treppe hinunter, in den Regen."},
+        {"text": "An der Ecke kommt dir Blaulicht entgegen.", "conditions": ["policeCalled"]},
+        {"text": "Du hörst erst auf zu laufen, als es hell wird.", "conditions": ["!policeCalled"]},
+        {
+          "text": "Tobi findet dich an der Haltestelle. Er fragt erst einmal gar nichts.",
+          "conditions": ["friendComes"]
+        },
+        {
+          "text": "Fünf Tage später durchsucht die Polizei Tiefenspeicher. Die Adresse im Handelsregister ist ein Parkplatz. Der Server steht darunter.",
+          "conditions": ["uploadedEvidence"]
+        },
+        {
+          "text": "Im Januar meldet sich eine Frau bei der Meldestelle. Sie heißt Rike Winter. Sie lebt.",
+          "conditions": ["uploadedEvidence"]
+        },
+        {
+          "text": "Die Beweise waren nur auf deinem Rechner. Am Morgen ist er nicht mehr da.",
+          "conditions": ["!uploadedEvidence", "!sentInternal"]
+        },
+        {
+          "text": "Tiefenspeicher hat deine Daten. Dass du nicht zu Hause warst, werden sie nicht vergessen.",
+          "conditions": ["sentInternal"]
+        },
+        {
+          "text": "Drei Wochen später erscheint eine Anzeige: „Nacht-Archivar gesucht. Platz 4.“",
+          "conditions": ["!uploadedEvidence"]
+        }
+      ]
+    },
+    {
+      "id": "ueberlebt",
+      "lines": [
+        {"text": "Die Schritte bleiben vor dem Schrank stehen. Sehr lange."},
+        {
+          "text": "Er schaut auf sein Telefon. Kein Bild. Dann geht er.",
+          "conditions": ["cameraCovered", "!policeCalled"]
+        },
+        {
+          "text": "Um 04:02 nimmt die Polizei im Treppenhaus einen Mann fest. An seinem Schlüsselbund hängt deiner.",
+          "conditions": ["policeCalled"]
+        },
+        {
+          "text": "Du bleibst im Schrank, bis es hell ist. Der Rechner ist weg. Auf dem Schreibtisch liegt dein Vertrag, Seite 7 aufgeschlagen.",
+          "conditions": ["!policeCalled"]
+        },
+        {
+          "text": "Fünf Tage später durchsucht die Polizei Tiefenspeicher. Die Adresse im Handelsregister ist ein Parkplatz. Der Server steht darunter.",
+          "conditions": ["uploadedEvidence"]
+        },
+        {
+          "text": "Im Januar meldet sich eine Frau bei der Meldestelle. Sie heißt Rike Winter. Sie lebt.",
+          "conditions": ["uploadedEvidence"]
+        },
+        {
+          "text": "Die Beweise waren nur auf deinem Rechner. Am Morgen ist er nicht mehr da.",
+          "conditions": ["!uploadedEvidence", "!sentInternal"]
+        },
+        {
+          "text": "Drei Wochen später erscheint eine Anzeige: „Nacht-Archivar gesucht. Platz 4.“",
+          "conditions": ["!uploadedEvidence"]
+        }
+      ]
+    },
+    {
+      "id": "gehalten",
+      "lines": [
+        {"text": "Der Schlüssel dreht sich. Die Tür bewegt sich keinen Millimeter."},
+        {
+          "text": "Als die Polizei oben ankommt, ist das Treppenhaus leer. Auf der Fußmatte liegt ein Schlüssel. Deiner."
+        },
+        {
+          "text": "Tobi steht eine halbe Stunde später mit nassen Haaren in der Tür und bleibt bis zum Frühstück.",
+          "conditions": ["friendComes"]
+        },
+        {
+          "text": "Fünf Tage später durchsucht die Polizei Tiefenspeicher. Die Adresse im Handelsregister ist ein Parkplatz. Der Server steht darunter.",
+          "conditions": ["uploadedEvidence"]
+        },
+        {
+          "text": "Im Januar meldet sich eine Frau bei der Meldestelle. Sie heißt Rike Winter. Sie lebt.",
+          "conditions": ["uploadedEvidence"]
+        },
+        {
+          "text": "Die Beweise liegen noch auf deinem Rechner. Die Beamtin sagt, sie melde sich. Niemand meldet sich.",
+          "conditions": ["!uploadedEvidence"]
+        },
+        {
+          "text": "Drei Wochen später erscheint eine Anzeige: „Nacht-Archivar gesucht. Platz 4.“",
+          "conditions": ["!uploadedEvidence"]
+        }
+      ]
+    },
+    {
+      "id": "beendet",
+      "lines": [
+        {"text": "03:58:00   platz4   sitzung beendet (extern)"},
+        {
+          "text": "Um 09:14 öffnet jemand bei der Meldestelle Cybercrime einen Anhang. Es reicht für einen Durchsuchungsbeschluss.",
+          "conditions": ["uploadedEvidence"]
+        },
+        {
+          "text": "Tobi meldet dich noch am selben Tag als vermisst. Er hört nicht auf zu fragen.",
+          "conditions": ["toldFriendTruth"]
+        },
+        {
+          "text": "Die unbekannte Nummer schreibt noch einmal. Nur: „es tut mir leid“.",
+          "conditions": ["!provokedStranger"]
+        },
+        {
+          "text": "Am nächsten Abend setzt sich jemand Neues an Platz 4. In Archiv_03 liegen deine Fotos.",
+          "conditions": ["!uploadedEvidence"]
+        }
+      ]
+    },
+    {
+      "id": "gehorcht",
+      "lines": [
+        {"text": "Am Morgen ist dein Gehalt auf dem Konto. Der dreifache Satz."},
+        {"text": "Am Schrank klebt nichts mehr über der Linse. Du lässt es so.", "conditions": ["cameraCovered"]},
+        {"text": "Du weißt jetzt, wo die Kamera ist. Du schaust nicht hin.", "conditions": ["!cameraCovered"]},
+        {
+          "text": "Die Polizei klingelt um fünf. Du sagst, es sei ein Versehen gewesen.",
+          "conditions": ["policeCalled"]
+        },
+        {
+          "text": "Tobi schreibt am Freitag, ob du kommst. Du überlegst lange, was du antworten darfst.",
+          "conditions": ["toldFriendTruth"]
+        },
+        {"text": "Um Mitternacht beginnt deine zweite Schicht."}
       ]
     }
   ]

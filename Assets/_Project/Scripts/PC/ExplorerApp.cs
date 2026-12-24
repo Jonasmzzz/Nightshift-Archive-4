@@ -55,6 +55,9 @@ namespace Nachtschicht
 
         void Refresh()
         {
+            // Ein gelöschter Ordner darf nicht offen bleiben.
+            var open = Folder(current);
+            if (open == null || !os.IsVisible(open)) current = "archiv_04";
             UIFactory.Clear(tree);
             AddBranch("", 0);
             ShowFolder();
@@ -62,7 +65,7 @@ namespace Nachtschicht
 
         void AddBranch(string parent, int depth)
         {
-            foreach (var folder in os.Story.Files.folders.Where(f => (f.parent ?? "") == parent))
+            foreach (var folder in os.Story.Files.folders.Where(f => (f.parent ?? "") == parent && os.IsVisible(f)))
             {
                 var f = folder;
                 bool locked = IsLocked(f);
@@ -163,7 +166,7 @@ namespace Nachtschicht
                     Select(folder);
                     return;
                 }
-                error.text = "Falsches Passwort. Der Versuch wurde protokolliert.";
+                error.text = os.LockReason(folder) ?? "Falsches Passwort. Der Versuch wurde protokolliert.";
                 input.text = "";
                 input.ActivateInputField();
             }

@@ -29,7 +29,14 @@ namespace Nachtschicht
                 return;
             }
 
-            if (GameState.Seated || GameState.PhoneOpen || GameState.Ended)
+            if (GameState.Hidden)
+            {
+                hud.SetPrompt(GameState.PhoneOpen || GameState.Locked || GameState.Ended ? null : "Herauskommen");
+                if (pressed && !GameState.PhoneOpen && !GameState.Locked && !GameState.Ended) HideSpot.Leave();
+                return;
+            }
+
+            if (GameState.Seated || GameState.PhoneOpen || GameState.Ended || GameState.Locked)
             {
                 hud.SetPrompt(null);
                 return;

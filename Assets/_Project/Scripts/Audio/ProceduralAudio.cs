@@ -33,6 +33,11 @@ namespace Nachtschicht
                 case "key": return Clip(id, Step(rng, 0.045f, 0.5f), 0.5f);
                 case "creak": return Clip(id, Creak(rng, 0.6f, 55f, 120f, 0.8f));
                 case "sting": return Clip(id, Sting(rng));
+                case "tap": return Clip(id, Tap(rng), 0.7f);
+                case "keys": return Clip(id, Keys(rng), 0.6f);
+                case "door_open": return Clip(id, Creak(rng, 1.8f, 28f, 75f, 0.7f), 0.8f);
+                case "siren": return Clip(id, Siren(), 0.55f);
+                case "alarm": return Clip(id, Tones(1.3f, (740f, 0f), (554f, 0.22f), (740f, 0.5f), (554f, 0.72f)), 0.7f);
                 case "error": return Clip(id, Tones(0.35f, (220f, 0f), (185f, 0.1f)));
                 default:
                     Debug.LogWarning($"Unbekannter Sound '{id}'.");
@@ -266,6 +271,53 @@ namespace Nachtschicht
             // Ende weich auslaufen lassen
             int tail = Mathf.Min(d.Length, Rate / 25);
             for (int i = 0; i < tail; i++) d[d.Length - 1 - i] *= i / (float)tail;
+            return d;
+        }
+
+        /// <summary>Fingernagel an der Scheibe: drei kurze, helle Schläge.</summary>
+        static float[] Tap(System.Random r)
+        {
+            var d = Buffer(1.1f);
+            foreach (float hit in new[] { 0f, 0.28f, 0.74f })
+                for (int i = (int)(hit * Rate); i < d.Length; i++)
+                {
+                    float local = i / (float)Rate - hit;
+                    d[i] += (Mathf.Sin(2 * Mathf.PI * 1850f * local) + Mathf.Sin(2 * Mathf.PI * 2930f * local) * 0.5f
+                             + Noise(r) * 0.3f) * Mathf.Exp(-local * 90f);
+                }
+            return d;
+        }
+
+        /// <summary>Ein Schlüsselbund, der am Schloss sucht.</summary>
+        static float[] Keys(System.Random r)
+        {
+            var d = Buffer(2.2f);
+            for (int k = 0; k < 26; k++)
+            {
+                float start = (float)r.NextDouble() * 1.9f, freq = 2400f + r.Next(3600), gain = 0.3f + (float)r.NextDouble();
+                for (int i = (int)(start * Rate); i < d.Length && i < (start + 0.12f) * Rate; i++)
+                {
+                    float local = i / (float)Rate - start;
+                    d[i] += Mathf.Sin(2 * Mathf.PI * freq * local) * Mathf.Exp(-local * 60f) * gain;
+                }
+            }
+            return d;
+        }
+
+        /// <summary>Martinshorn, erst fern, dann näher.</summary>
+        static float[] Siren()
+        {
+            var d = Buffer(9f);
+            double phase = 0;
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)Rate;
+                float freq = t % 1.5f < 0.75f ? 450f : 600f;
+                phase += 2 * System.Math.PI * freq / Rate;
+                float near = Mathf.Clamp01(t / 6f) * Mathf.Clamp01((9f - t) * 1.5f);
+                d[i] = (float)(System.Math.Sin(phase) + System.Math.Sin(phase * 2) * 0.35 + System.Math.Sin(phase * 3) * 0.15)
+                       * (0.15f + near * near * 0.85f);
+            }
             return d;
         }
 

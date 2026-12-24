@@ -122,6 +122,10 @@ namespace Nachtschicht.EditorTools
             save.player = player.controller;
             save.seat = Object.FindFirstObjectByType<SeatController>();
 
+            // Am Netz hängt außer den geschalteten Lampen nur der Monitor.
+            game.AddComponent<PowerController>().mainsLights = new[] { GameObject.Find("Monitorlicht").GetComponent<Light>() };
+            Object.FindFirstObjectByType<HideSpot>().player = player.controller;
+
             var menu = game.AddComponent<MenuController>();
             menu.player = player.controller;
             menu.menuView = menuView;
