@@ -106,7 +106,8 @@ namespace Nachtschicht.EditorTools
             audio.anchors = new[]
             {
                 Anchor(game.transform, "door", new Vector3(1.4f, 1.2f, -3.9f)),
-                Anchor(game.transform, "hallway", new Vector3(1.4f, 0.1f, -3.2f)),
+                Anchor(game.transform, "hallway", new Vector3(1.4f, 0.1f, -5.2f)),
+                Anchor(game.transform, "stairs", new Vector3(1.7f, Half2 + 0.5f, -9f)),
                 Anchor(game.transform, "window", new Vector3(-0.3f, 1.5f, 2.25f)),
                 Anchor(game.transform, "desk", new Vector3(0.3f, 0.78f, 1.58f))
             };

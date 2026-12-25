@@ -4,7 +4,7 @@ Liste vom 25.12.2026. Wird einzeln abgearbeitet, von oben nach unten.
 
 - [x] **1. Charaktermodelle** – Microsoft Rocketbox im Retro-Look, VHS-Filter, neue Archivfotos (25.12.)
 - [x] **2. Musik** – drei Stücke, Herzschlag im Versteck, vier laute Schreckschläge, eigener Regler (25.12.)
-- [ ] **3. Flur** – mehr vom Spiel in den Flur verlagern
+- [x] **3. Flur** – Treppenhaus im Mehrfamilienhaus: Nachbartüren, Stromkasten, Versteck, Treppe, Haustür, Straße (25.12.)
 - [ ] **4. Regen** – leiser bzw. angenehmer
 - [ ] **5. Knarzen** – klingt wie Rülpsen, soll nach Holzboden klingen
 - [ ] **6. Story und Ende** – tiefer und spannender, z. B. liegt eine tote Frau da

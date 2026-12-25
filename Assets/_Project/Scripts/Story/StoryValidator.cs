@@ -9,13 +9,14 @@ namespace Nachtschicht
         static readonly string[] ActionTypes =
         {
             "wait", "setFlag", "clearFlag", "setAct", "setTime", "countdown", "mail", "chat", "cancelChats", "sound",
-            "loop", "music", "thought", "objective", "toast", "flicker", "vibrate", "checkpoint", "sysalert", "fade", "lock", "ending"
+            "loop", "music", "stairlight", "thought", "objective", "toast", "flicker", "vibrate", "checkpoint", "sysalert", "fade", "lock", "ending"
         };
 
         // Flags, die der Code selbst setzt (nicht story.json oder chats.json).
         static readonly string[] CodeFlags =
         {
-            "doorLocked", "hidden", "fled", "cameraCovered", "misfiled", "uploadedEvidence", "sentInternal"
+            "doorLocked", "hidden", "fled", "cameraCovered", "misfiled", "uploadedEvidence", "sentInternal",
+            "imTreppenhaus", "manClose"
         };
 
         public static List<string> Check(StoryFile story, FileSystemData fs, MailFile mails, ChatFile chats)
@@ -94,6 +95,8 @@ namespace Nachtschicht
             {
                 if (e.on == "flag") Need(e.target, $"'{e.id}'");
                 foreach (var c in e.conditions ?? new string[0]) Need(c, $"'{e.id}'");
+                foreach (var a in e.actions)
+                foreach (var c in a.conditions ?? new string[0]) Need(c, $"'{e.id}'");
             }
             foreach (var l in story.endings.SelectMany(x => x.lines))
                 foreach (var c in l.conditions ?? new string[0]) Need(c, "Ende");

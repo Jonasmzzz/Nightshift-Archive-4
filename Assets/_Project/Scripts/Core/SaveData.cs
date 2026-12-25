@@ -106,6 +106,7 @@ namespace Nachtschicht
         public float yaw, pitch;
         public bool seated;
         public bool doorLocked;
+        public bool doorOpen, houseDoorOpen;
         public List<string> lightsOn = new List<string>();
         public List<InspectSave> inspected = new List<InspectSave>();
     }

@@ -183,6 +183,11 @@ namespace Nachtschicht
             while (s.next < s.e.actions.Length && !GameState.Ended)
             {
                 var a = s.e.actions[s.next];
+                if (!Met(a.conditions))
+                {
+                    s.next++;
+                    continue;
+                }
                 if (a.type == "wait")
                 {
                     if (s.wait <= 0) s.wait = a.value;

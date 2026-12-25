@@ -52,9 +52,12 @@ namespace Nachtschicht.EditorTools
             BuildLights();
             BuildWindow();
             BuildOutside();
+            BuildStairwell();
+            BuildStairMan();
             BuildAtmosphere();
             var player = BuildPlayer();
             BuildSystems(player);
+            BuildZones(player.controller.transform);
             BuildPhotos();
 
             PlayerSettings.runInBackground = true;

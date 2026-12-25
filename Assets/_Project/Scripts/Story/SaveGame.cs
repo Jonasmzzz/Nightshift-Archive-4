@@ -77,7 +77,12 @@ namespace Nachtschicht
             world.pitch = player.Pitch;
             world.seated = GameState.Seated;
             foreach (var door in FindObjectsByType<FrontDoor>())
+            {
                 world.doorLocked = door.locked;
+                world.doorOpen = door.IsOpen;
+            }
+            foreach (var door in FindObjectsByType<HouseDoor>())
+                world.houseDoorOpen = door.swing.IsOpen;
             foreach (var s in FindObjectsByType<LightSwitch>())
                 if (s.isOn) world.lightsOn.Add(s.lightName);
             foreach (var i in FindObjectsByType<Inspectable>())
@@ -88,7 +93,12 @@ namespace Nachtschicht
         {
             player.SetPose(world.position, world.yaw, world.pitch);
             foreach (var door in FindObjectsByType<FrontDoor>())
+            {
                 door.Set(world.doorLocked);
+                door.swing.Set(world.doorOpen, true);
+            }
+            foreach (var door in FindObjectsByType<HouseDoor>())
+                door.swing.Set(world.houseDoorOpen, true);
             foreach (var s in FindObjectsByType<LightSwitch>())
                 s.Set(world.lightsOn.Contains(s.lightName));
             foreach (var i in FindObjectsByType<Inspectable>())

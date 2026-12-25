@@ -48,6 +48,7 @@ namespace Nachtschicht
         public string id;
         public string text;
         public float value;
+        public string[] conditions;   // nur ausführen, wenn sie in diesem Moment erfüllt sind
     }
 
     // ---- mails.json ----

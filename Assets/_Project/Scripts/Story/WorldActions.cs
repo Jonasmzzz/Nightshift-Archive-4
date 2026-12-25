@@ -55,6 +55,12 @@ namespace Nachtschicht
 
             // text = Ort ("door", "hallway", "window"), leer = ohne Ortung
             story.RegisterAction("sound", a => AudioManager.Instance.PlayAtAnchor(a.id, a.text, a.value > 0 ? a.value : 1));
+            // Treppenhauslicht: id = "on" oder "off" ("Jemand drückt unten den Schalter.")
+            story.RegisterAction("stairlight", a =>
+            {
+                if (a.id == "off") StairLight.Instance.Off();
+                else StairLight.Instance.Press();
+            });
             // Spannungs-Schleife ein-/ausblenden: value = Lautstärke
             story.RegisterAction("loop", a => Loop(a.id, a.value));
             // Musik: id = "tension", "dread", "panic" oder "off"; es läuft immer höchstens ein Stück.

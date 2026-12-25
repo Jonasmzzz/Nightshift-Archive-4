@@ -94,7 +94,8 @@ namespace Nachtschicht
             if (GameState.PhoneOpen) speed *= 0.5f;
 
             Vector3 move = (transform.right * input.x + transform.forward * input.y) * speed;
-            verticalVelocity = controller.isGrounded ? -1f : verticalVelocity - 9.81f * Time.deltaTime;
+            // Kräftig genug nach unten, damit man auch treppab am Boden bleibt.
+            verticalVelocity = controller.isGrounded ? -4f : verticalVelocity - 9.81f * Time.deltaTime;
             move.y = verticalVelocity;
             controller.Move(move * Time.deltaTime);
 
@@ -117,9 +118,12 @@ namespace Nachtschicht
             if (Mathf.Floor(before + 0.25f) != Mathf.Floor(bobPhase + 0.25f))
             {
                 float pitch = Random.Range(0.88f, 1.08f);
-                AudioManager.Play("step" + Random.Range(0, 4), 0.2f, pitch);
+                // Draußen vor der Tür ist Stein: härter, und nichts knarrt.
+                var at = transform.position;
+                bool stone = at.z < -4.1f || at.z > 2.4f || at.y < -1f;
+                AudioManager.Play("step" + Random.Range(0, 4), stone ? 0.34f : 0.2f, stone ? pitch * 1.25f : pitch);
                 // Nicht bei jedem Schritt knarrt eine Diele.
-                if (Random.value < 0.55f)
+                if (!stone && Random.value < 0.55f)
                     AudioManager.Play("knarz" + Random.Range(0, 6), Random.Range(0.1f, 0.24f), pitch);
             }
 

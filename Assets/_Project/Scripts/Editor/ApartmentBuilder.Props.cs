@@ -39,7 +39,6 @@ namespace Nachtschicht.EditorTools
             Box("Decke", hall, new Vector3(1.4f, 2.65f, -3.025f), new Vector3(1.5f, 0.1f, 2.15f), ceiling, true, 0.001f);
             Box("Wand West", hall, new Vector3(0.725f, 1.3f, -3.025f), new Vector3(0.15f, 2.6f, 2.15f), wall, true, 0.004f);
             Box("Wand Ost", hall, new Vector3(2.075f, 1.3f, -3.025f), new Vector3(0.15f, 2.6f, 2.15f), wall, true, 0.004f);
-            Box("Wand Ende", hall, new Vector3(1.4f, 1.3f, -4.075f), new Vector3(1.5f, 2.6f, 0.15f), wall, true, 0.004f);
             Box("Fussleiste", hall, new Vector3(0.81f, 0.035f, -2.95f), new Vector3(0.022f, 0.07f, 2f), trim, false, 0.005f);
             Box("Fussleiste", hall, new Vector3(1.99f, 0.035f, -2.95f), new Vector3(0.022f, 0.07f, 2f), trim, false, 0.005f);
         }
@@ -53,37 +52,49 @@ namespace Nachtschicht.EditorTools
             Box("Rahmen links", root, new Vector3(0.885f, 1.09f, -3.965f), new Vector3(0.08f, 2.18f, 0.09f), trim, true, 0.012f);
             Box("Rahmen rechts", root, new Vector3(1.915f, 1.09f, -3.965f), new Vector3(0.08f, 2.18f, 0.09f), trim, true, 0.012f);
             Box("Rahmen oben", root, new Vector3(1.4f, 2.16f, -3.965f), new Vector3(1.11f, 0.08f, 0.09f), trim, true, 0.012f);
-            var slab = Box("Tuerblatt", root, new Vector3(1.4f, 1.065f, -3.975f), new Vector3(0.95f, 2.09f, 0.05f), doorPaint);
+            // Alles, was sich mit der Tür bewegt, hängt an der Angel rechts.
+            var hinge = Group("Tuerfluegel", root);
+            hinge.position = new Vector3(1.875f, 0, -3.975f);
+            var swing = hinge.gameObject.AddComponent<DoorSwing>();
+
+            var slab = Box("Tuerblatt", hinge, new Vector3(1.4f, 1.065f, -3.975f), new Vector3(0.95f, 2.09f, 0.05f), doorPaint);
+            swing.blocker = slab.GetComponent<Collider>();
             var frontDoor = slab.AddComponent<FrontDoor>();
-            // An der Klinke geht es im Finale nach draußen.
-            var handle = Group("Klinkengriff", root);
+            frontDoor.swing = swing;
+            // An der Klinke geht die Tür auf und zu.
+            var handle = Group("Klinkengriff", hinge);
             handle.position = new Vector3(1.09f, 1.02f, -3.89f);
             handle.gameObject.AddComponent<BoxCollider>().size = new Vector3(0.22f, 0.14f, 0.07f);
-            handle.gameObject.AddComponent<FleeExit>().door = frontDoor;
+            handle.gameObject.AddComponent<DoorHandle>().door = frontDoor;
 
-            // Kassetten
+            // Kassetten, innen und außen
             foreach (var (y, h) in new[] { (1.82f, 0.26f), (0.55f, 0.66f) })
             {
-                Box("Kassette", root, new Vector3(1.4f, y, -3.95f), new Vector3(0.66f, h, 0.012f), doorPaint, false, 0.006f);
-                Box("Fuellung", root, new Vector3(1.4f, y, -3.944f), new Vector3(0.58f, h - 0.08f, 0.012f), doorPaint, false, 0.006f);
+                Box("Kassette", hinge, new Vector3(1.4f, y, -3.95f), new Vector3(0.66f, h, 0.012f), doorPaint, false, 0.006f);
+                Box("Fuellung", hinge, new Vector3(1.4f, y, -3.944f), new Vector3(0.58f, h - 0.08f, 0.012f), doorPaint, false, 0.006f);
+                Box("Kassette aussen", hinge, new Vector3(1.4f, y, -4.003f), new Vector3(0.66f, h, 0.012f), doorPaint, false, 0.006f);
             }
+            Box("Klinke aussen", hinge, new Vector3(1.09f, 1.02f, -4.045f), new Vector3(0.13f, 0.024f, 0.022f), chrome, false, 0.011f);
+            Box("Hals aussen", hinge, new Vector3(1.04f, 1.02f, -4.022f), new Vector3(0.022f, 0.022f, 0.045f), chrome, false, 0.01f);
+            Box("Schloss aussen", hinge, new Vector3(1.04f, 1.2f, -4.004f), new Vector3(0.05f, 0.05f, 0.01f), chrome, false, 0.02f);
+            Box("Spion aussen", hinge, new Vector3(1.4f, 1.55f, -4.005f), new Vector3(0.045f, 0.045f, 0.012f), chrome, false, 0.018f);
 
             var upright = Quaternion.Euler(90, 0, 0);
-            Rod("Rosette", root, new Vector3(1.04f, 1.02f, -3.951f), 0.032f, 0.008f, chrome).transform.rotation = upright;
-            Rod("Hals", root, new Vector3(1.04f, 1.02f, -3.951f), 0.011f, 0.05f, chrome).transform.rotation = upright;
-            Box("Klinke", root, new Vector3(1.09f, 1.02f, -3.9f), new Vector3(0.13f, 0.024f, 0.022f), chrome, false, 0.011f);
-            Rod("Schloss", root, new Vector3(1.04f, 1.2f, -3.951f), 0.03f, 0.008f, chrome).transform.rotation = upright;
-            var knob = Group("Riegel", root);
+            Rod("Rosette", hinge, new Vector3(1.04f, 1.02f, -3.951f), 0.032f, 0.008f, chrome).transform.rotation = upright;
+            Rod("Hals", hinge, new Vector3(1.04f, 1.02f, -3.951f), 0.011f, 0.05f, chrome).transform.rotation = upright;
+            Box("Klinke", hinge, new Vector3(1.09f, 1.02f, -3.9f), new Vector3(0.13f, 0.024f, 0.022f), chrome, false, 0.011f);
+            Rod("Schloss", hinge, new Vector3(1.04f, 1.2f, -3.951f), 0.03f, 0.008f, chrome).transform.rotation = upright;
+            var knob = Group("Riegel", hinge);
             knob.position = new Vector3(1.04f, 1.2f, -3.935f);
             Box("Drehknauf", knob, knob.position, new Vector3(0.016f, 0.062f, 0.022f), metal, false, 0.007f);
             frontDoor.lockKnob = knob;
 
-            var peephole = Group("Spion", root);
+            var peephole = Group("Spion", hinge);
             peephole.position = new Vector3(1.4f, 1.55f, -3.943f);
             Rod("Ring", peephole, new Vector3(1.4f, 1.55f, -3.952f), 0.028f, 0.012f, chrome).transform.rotation = upright;
             Rod("Linse", peephole, new Vector3(1.4f, 1.55f, -3.946f), 0.013f, 0.01f, black).transform.rotation = upright;
             peephole.gameObject.AddComponent<BoxCollider>().size = new Vector3(0.1f, 0.1f, 0.04f);
-            peephole.gameObject.AddComponent<Peephole>();
+            peephole.gameObject.AddComponent<Peephole>().door = frontDoor;
 
             Box("Lichtspalt", root, new Vector3(1.4f, 0.012f, -3.945f), new Vector3(0.93f, 0.012f, 0.01f),
                 Mat("Tuerspalt", "#000000", emission: new Color(0.12f, 0.14f, 0.18f)), false, 0.001f);
@@ -388,11 +399,11 @@ namespace Nachtschicht.EditorTools
             prop.led = led;
         }
 
-        static void BuildFuseBox(Transform parent)
+        /// <summary>Bei Drehung 0 zeigt die Klappe nach +X.</summary>
+        static void BuildFuseBox(Transform parent, Vector3 at, float yaw)
         {
             var box = Group("Sicherungskasten", parent);
             var paint = Mat("Sicherungskasten", "#9a9890", 0.4f);
-            var at = new Vector3(0.815f, 1.5f, -3.22f);
             box.position = at;
             Box("Kasten", box, at, new Vector3(0.035f, 0.44f, 0.34f), paint, false, 0.01f);
             Box("Klappe", box, at + new Vector3(0.022f, 0, 0), new Vector3(0.008f, 0.39f, 0.29f), paint, false, 0.004f);
@@ -402,6 +413,7 @@ namespace Nachtschicht.EditorTools
             Box("Schild", box, at + new Vector3(0.028f, -0.08f, 0), new Vector3(0.003f, 0.04f, 0.2f), paper, false, 0.001f);
             box.gameObject.AddComponent<BoxCollider>().size = new Vector3(0.1f, 0.46f, 0.36f);
             box.gameObject.AddComponent<FuseBox>();
+            box.rotation = Quaternion.Euler(0, yaw, 0);
         }
 
         static void BuildRadiator(Transform parent)
@@ -494,10 +506,7 @@ namespace Nachtschicht.EditorTools
                 Box("Sohle", hall, at + Vector3.down * 0.03f, new Vector3(0.115f, 0.024f, 0.3f), paper, false, 0.011f).transform.rotation = turn;
             }
 
-            BuildFuseBox(hall);
             Box("Fussmatte", hall, new Vector3(1.4f, 0.008f, -3.66f), new Vector3(0.7f, 0.014f, 0.42f), rug, false, 0.006f);
-            Model("cardboard_box_01", hall, new Vector3(1.8f, 0, -3.55f), 96);
-            Model("cardboard_box_01", hall, new Vector3(1.8f, 0.342f, -3.56f), 78, 0.8f);
         }
     }
 }

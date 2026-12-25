@@ -452,7 +452,7 @@
         {"type": "loop", "id": "drone", "value": 0.5},
         {"type": "wait", "value": 2},
         {"type": "thought", "text": "Alles aus. Nur noch der Regen."},
-        {"type": "objective", "text": "Der Sicherungskasten ist im Flur. Steh auf [Esc]."},
+        {"type": "objective", "text": "Der Sicherungskasten ist draußen im Treppenhaus. Steh auf [Esc]."},
         {"type": "checkpoint"}
       ]
     },
@@ -472,13 +472,18 @@
       "id": "besuch",
       "on": "flag",
       "target": "visitorComing",
-      "conditions": ["powerOut"],
+      "conditions": ["powerOut", "!imTreppenhaus"],
       "actions": [
         {"type": "setFlag", "id": "visitor"},
         {"type": "sound", "id": "knock", "text": "door", "value": 1},
         {"type": "music", "id": "dread", "value": 0.8},
         {"type": "wait", "value": 1.5},
-        {"type": "thought", "text": "Nicht jetzt."}
+        {"type": "thought", "text": "Nicht jetzt."},
+        {"type": "wait", "value": 25, "conditions": ["visitor"]},
+        {"type": "sound", "id": "steps_hall", "text": "stairs", "conditions": ["visitor"]},
+        {"type": "thought", "text": "Schritte. Er geht die Treppe hinunter.", "conditions": ["visitor"]},
+        {"type": "music", "id": "dread", "value": 0.35, "conditions": ["visitor"]},
+        {"type": "clearFlag", "id": "visitor", "conditions": ["visitor"]}
       ]
     },
     {
@@ -512,7 +517,11 @@
         {"type": "mail", "id": "sys_neustart"},
         {"type": "loop", "id": "drone", "value": 0.25},
         {"type": "objective", "text": "Zurück an den PC. Öffne _system_backup."},
-        {"type": "checkpoint"}
+        {"type": "checkpoint"},
+        {"type": "wait", "value": 6},
+        {"type": "setFlag", "id": "umschlag"},
+        {"type": "sound", "id": "creak", "text": "stairs", "value": 1},
+        {"type": "thought", "text": "Unter mir auf der Treppe ist etwas zu Boden gefallen."}
       ]
     },
     {
@@ -652,13 +661,10 @@
         {"type": "setFlag", "id": "act4"},
         {"type": "clearFlag", "id": "visitor"},
         {"type": "loop", "id": "drone", "value": 0.6},
-        {
-          "type": "sysalert",
-          "text": "SITZUNG WIDERRUFEN\n\nPlatz 4: unerlaubter Zugriff.\nDer Außendienst wurde verständigt.\nBitte bleiben Sie am Platz."
-        },
+        {"type": "sysalert", "text": "SITZUNG WIDERRUFEN\n\nPlatz 4: unerlaubter Zugriff.\nDer Außendienst wurde verständigt.\nBitte bleiben Sie am Platz."},
         {"type": "sound", "id": "hit"},
         {"type": "music", "id": "panic", "value": 0.45},
-        {"type": "objective", "text": "Sichere die Beweise im Aktenportal. Schließ ab. Versteck dich oder flieh."},
+        {"type": "objective", "text": "Sichere die Beweise im Aktenportal. Dann: abschließen, im Schrank verstecken oder unten durch die Haustür fliehen."},
         {"type": "checkpoint"},
         {"type": "wait", "value": 7},
         {"type": "setFlag", "id": "akt4Chats"}
@@ -735,7 +741,7 @@
         {"type": "sound", "id": "drop"},
         {"type": "loop", "id": "drone", "value": 0.75},
         {"type": "thought", "text": "Nein. Nicht jetzt."},
-        {"type": "objective", "text": "Der Strom ist weg. Sicherung im Flur, oder raus, oder in den Schrank."},
+        {"type": "objective", "text": "Der Strom ist weg. Sicherung im Treppenhaus, unten raus auf die Straße, oder in den Schrank."},
         {"type": "music", "id": "panic", "value": 0.85}
       ]
     },
@@ -763,6 +769,7 @@
       "id": "uhr_40",
       "on": "countdown",
       "target": "40",
+      "conditions": ["!imTreppenhaus"],
       "actions": [
         {"type": "sound", "id": "riser"},
         {"type": "music", "id": "panic", "value": 1},
@@ -776,6 +783,7 @@
       "id": "uhr_15",
       "on": "countdown",
       "target": "15",
+      "conditions": ["!imTreppenhaus"],
       "actions": [
         {"type": "setFlag", "id": "tooLate"},
         {"type": "sound", "id": "keys", "text": "door", "value": 1},
@@ -834,20 +842,7 @@
     {
       "id": "flucht",
       "on": "flee",
-      "conditions": ["!tooLate"],
       "actions": [{"type": "lock", "id": "on"}, {"type": "countdown", "value": 0}, {"type": "setFlag", "id": "outcomeFled"}]
-    },
-    {
-      "id": "flucht_knapp",
-      "on": "flee",
-      "conditions": ["tooLate", "policeCalled"],
-      "actions": [{"type": "lock", "id": "on"}, {"type": "countdown", "value": 0}, {"type": "setFlag", "id": "outcomeFled"}]
-    },
-    {
-      "id": "flucht_zu_spaet",
-      "on": "flee",
-      "conditions": ["tooLate", "!policeCalled"],
-      "actions": [{"type": "lock", "id": "on"}, {"type": "countdown", "value": 0}, {"type": "setFlag", "id": "outcomeCaught"}]
     },
     {
       "id": "null_schrank_sirene",
@@ -897,7 +892,7 @@
       "target": "outcomeFled",
       "actions": [
         {"type": "objective", "text": ""},
-        {"type": "sound", "id": "door_open", "text": "door", "value": 1},
+        {"type": "thought", "text": "Nicht umdrehen. Einfach laufen."},
         {"type": "wait", "value": 1},
         {"type": "fade", "id": "out", "value": 1.5},
         {"type": "wait", "value": 0.5},
@@ -1007,6 +1002,141 @@
         {"type": "wait", "value": 3},
         {"type": "ending", "id": "gehorcht"}
       ]
+    },
+    {
+      "id": "flur_erstes_mal",
+      "on": "flag",
+      "target": "imTreppenhaus",
+      "conditions": ["!knocked"],
+      "actions": [
+        {"type": "wait", "value": 1.2},
+        {"type": "thought", "text": "Das Treppenhaus. Riecht nach nassen Schuhen und altem Bohnerwachs."}
+      ]
+    },
+    {
+      "id": "flur_nach_klopfen",
+      "on": "flag",
+      "target": "imTreppenhaus",
+      "conditions": ["knocked", "!checkedDoor"],
+      "actions": [
+        {"type": "wait", "value": 1.5},
+        {"type": "thought", "text": "Niemand. Die Treppe ist leer. Unten ist alles dunkel."},
+        {"type": "setFlag", "id": "checkedDoor"}
+      ]
+    },
+    {
+      "id": "flur_akt2",
+      "on": "flag",
+      "target": "imTreppenhaus",
+      "conditions": ["act2", "!act2Door"],
+      "actions": [
+        {"type": "wait", "value": 1.5},
+        {"type": "thought", "text": "Niemand. Aber meine Fußmatte liegt schief."},
+        {"type": "setFlag", "id": "act2Door"}
+      ]
+    },
+    {
+      "id": "licht_unter_der_tuer",
+      "on": "flag",
+      "target": "act2Door",
+      "actions": [
+        {"type": "wait", "value": 45},
+        {"type": "stairlight", "id": "on", "conditions": ["!imTreppenhaus"]},
+        {"type": "wait", "value": 1.5},
+        {"type": "thought", "text": "Unter der Tür ist Licht. Jemand hat im Treppenhaus den Schalter gedrückt.", "conditions": ["!imTreppenhaus"]},
+        {"type": "wait", "value": 6},
+        {"type": "sound", "id": "steps_hall", "text": "stairs", "conditions": ["!imTreppenhaus"]}
+      ]
+    },
+    {
+      "id": "besuch_draussen",
+      "on": "flag",
+      "target": "visitorComing",
+      "conditions": ["powerOut", "imTreppenhaus"],
+      "actions": [
+        {"type": "wait", "value": 2},
+        {"type": "stairlight", "id": "on"},
+        {"type": "setFlag", "id": "manOnStairs"},
+        {"type": "sound", "id": "steps_hall", "text": "stairs", "value": 1},
+        {"type": "music", "id": "dread", "value": 0.8},
+        {"type": "wait", "value": 1.5},
+        {"type": "thought", "text": "Unten ist das Licht angegangen. Da steht jemand auf der Treppe."},
+        {"type": "objective", "text": "Zurück in die Wohnung."},
+        {"type": "wait", "value": 11},
+        {"type": "stairlight", "id": "off"},
+        {"type": "clearFlag", "id": "manOnStairs"},
+        {"type": "music", "id": "dread", "value": 0.35},
+        {"type": "objective", "text": "Der Sicherungskasten ist draußen im Treppenhaus.", "conditions": ["powerOut"]}
+      ]
+    },
+    {
+      "id": "mann_nah",
+      "on": "flag",
+      "target": "manClose",
+      "conditions": ["!act4"],
+      "actions": [
+        {"type": "sound", "id": "hit"},
+        {"type": "sound", "id": "screech"},
+        {"type": "clearFlag", "id": "manOnStairs"},
+        {"type": "stairlight", "id": "off"},
+        {"type": "wait", "value": 1.6},
+        {"type": "thought", "text": "Er war direkt vor mir. Dann war er weg."}
+      ]
+    },
+    {
+      "id": "mann_nah_akt4",
+      "on": "flag",
+      "target": "manClose",
+      "conditions": ["act4"],
+      "actions": [
+        {"type": "lock", "id": "on"},
+        {"type": "countdown", "value": 0},
+        {"type": "sound", "id": "hit"},
+        {"type": "sound", "id": "screech"},
+        {"type": "stairlight", "id": "off"},
+        {"type": "wait", "value": 1.4},
+        {"type": "setFlag", "id": "outcomeCaught"}
+      ]
+    },
+    {
+      "id": "uhr_40_draussen",
+      "on": "countdown",
+      "target": "40",
+      "conditions": ["imTreppenhaus", "!fled"],
+      "actions": [
+        {"type": "stairlight", "id": "on"},
+        {"type": "setFlag", "id": "manOnStairs"},
+        {"type": "sound", "id": "screech", "value": 0.7},
+        {"type": "music", "id": "panic", "value": 1},
+        {"type": "wait", "value": 1},
+        {"type": "thought", "text": "Auf der Treppe steht er. Er sieht mich."},
+        {"type": "objective", "text": "Nicht an ihm vorbei. Zurück in die Wohnung, oder weiter nach unten."}
+      ]
+    },
+    {
+      "id": "uhr_15_draussen",
+      "on": "countdown",
+      "target": "15",
+      "conditions": ["imTreppenhaus", "!fled"],
+      "actions": [
+        {"type": "setFlag", "id": "tooLate"},
+        {"type": "sound", "id": "steps_hall", "text": "stairs", "value": 1},
+        {"type": "thought", "text": "Schritte. Direkt hinter mir."}
+      ]
+    },
+    {
+      "id": "umschlag_gefunden",
+      "on": "inspect",
+      "target": "umschlag",
+      "actions": [
+        {"type": "setFlag", "id": "foundEnvelope"},
+        {"type": "music", "id": "tension", "value": 0.5},
+        {"type": "checkpoint"},
+        {"type": "wait", "value": 7},
+        {"type": "thought", "text": "Jemand hat das hier für mich hingelegt. Während ich oben saß."},
+        {"type": "wait", "value": 20},
+        {"type": "music", "id": "off"}
+      ]
     }
   ],
   "endings": [
@@ -1014,6 +1144,7 @@
       "id": "entkommen",
       "lines": [
         {"text": "Du läufst barfuß die Treppe hinunter, in den Regen."},
+        {"text": "Rikes Umschlag steckt noch in deiner Jackentasche. Du gibst ihn niemandem.", "conditions": ["foundEnvelope"]},
         {"text": "An der Ecke kommt dir Blaulicht entgegen.", "conditions": ["policeCalled"]},
         {"text": "Du hörst erst auf zu laufen, als es hell wird.", "conditions": ["!policeCalled"]},
         {
@@ -1046,6 +1177,7 @@
       "id": "ueberlebt",
       "lines": [
         {"text": "Die Schritte bleiben vor dem Schrank stehen. Sehr lange."},
+        {"text": "Rikes Umschlag steckt noch in deiner Jackentasche. Du gibst ihn niemandem.", "conditions": ["foundEnvelope"]},
         {
           "text": "Er schaut auf sein Telefon. Kein Bild. Dann geht er.",
           "conditions": ["cameraCovered", "!policeCalled"]
@@ -1080,6 +1212,7 @@
       "id": "gehalten",
       "lines": [
         {"text": "Der Schlüssel dreht sich. Die Tür bewegt sich keinen Millimeter."},
+        {"text": "Rikes Umschlag steckt noch in deiner Jackentasche. Du gibst ihn niemandem.", "conditions": ["foundEnvelope"]},
         {
           "text": "Als die Polizei oben ankommt, ist das Treppenhaus leer. Auf der Fußmatte liegt ein Schlüssel. Deiner."
         },

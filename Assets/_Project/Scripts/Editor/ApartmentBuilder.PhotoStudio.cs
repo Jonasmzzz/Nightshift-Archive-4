@@ -15,6 +15,8 @@ namespace Nachtschicht.EditorTools
         {
             // Zuerst die Aufnahmen aus der echten Wohnung und von der Straße, mit dem Licht der Szene.
             var real = ScenePhotos();
+            var stairs = PeepholePhoto("foto_spion", false);
+            var visitor = PeepholePhoto("foto_spion_besuch", true);
 
             // Lichter der Wohnung aus, damit sie nicht in die Kulissen scheinen.
             var moon = RenderSettings.sun;
@@ -26,8 +28,6 @@ namespace Nachtschicht.EditorTools
                 RenderSettings.ambientGroundColor = new Color(0.1f, 0.11f, 0.13f);
 
             var door = DoorPhoto();
-            var stairs = PeepholePhoto("foto_spion", false);
-            var visitor = PeepholePhoto("foto_spion_besuch", true);
             var street = StreetPhoto();
             var camp = CampPhoto();
 
@@ -110,38 +110,24 @@ namespace Nachtschicht.EditorTools
             return photo;
         }
 
-        /// <summary>Blick durch den Türspion ins Treppenhaus.</summary>
+        /// <summary>Blick durch den Türspion in das echte Treppenhaus, bei schwachem Licht.</summary>
         static Texture2D PeepholePhoto(string name, bool occupied)
         {
             var set = Group("Kulisse");
-            var o = new Vector3(0, -40, 0);
-            var other = Mat("Kulisse_Nachbartuer", "#3f4a46", 0.3f);
-            var concrete = Mat("Kulisse_Stufe", "#7c7a72", 0.15f);
-            Box("Boden", set, o + new Vector3(-0.3f, -0.05f, 1.4f), new Vector3(2.4f, 0.1f, 3f), concrete, false);
-            Box("Rueckwand", set, o + new Vector3(0, 1.5f, 3.0f), new Vector3(5, 3.4f, 0.1f), wall, false);
-            Box("Linke Wand", set, o + new Vector3(-1.55f, 1.5f, 1.4f), new Vector3(0.1f, 3.4f, 3.4f), wall, false);
-            Box("Nachbartuer", set, o + new Vector3(-0.7f, 1.05f, 2.93f), new Vector3(0.9f, 2.1f, 0.06f), other, false);
-            Box("Nachbarklinke", set, o + new Vector3(-0.38f, 1.0f, 2.87f), new Vector3(0.1f, 0.025f, 0.03f), chrome, false);
-            Box("Nachbarspion", set, o + new Vector3(-0.7f, 1.55f, 2.89f), new Vector3(0.04f, 0.04f, 0.02f),
-                Mat("Kulisse_Punkt", "#000000", emission: new Color(2.4f, 1.7f, 0.7f)), false, 0.015f);
-            for (int i = 0; i < 8; i++)
-                Box("Stufe", set, o + new Vector3(0.95f, -0.02f - i * 0.17f, 0.7f + i * 0.27f), new Vector3(1.1f, 0.06f, 0.3f), concrete, false);
-            var rail = Mat("Kulisse_Gelaender", "#1b1d20", 0.5f, metallic: 0.6f);
-            for (int i = 0; i < 9; i++)
-                Box("Stab", set, o + new Vector3(0.42f, 0.5f - i * 0.17f, 0.65f + i * 0.27f), new Vector3(0.025f, 0.95f, 0.025f), rail, false);
-            Box("Handlauf", set, o + new Vector3(0.42f, 0.3f, 1.73f), new Vector3(0.05f, 0.05f, 2.6f), wood, false, 0.02f)
-                .transform.rotation = Quaternion.Euler(32.2f, 0, 0);
-            Box("Deckenlampe", set, o + new Vector3(0.1f, 2.6f, 2.2f), new Vector3(0.5f, 0.08f, 0.16f), trim, false, 0.03f);
-            PointLight("Notlicht", set, o + new Vector3(0.1f, 2.35f, 1.9f), "#b9cdb8", 1.6f, 4.5f, true);
+            var man = GameObject.Find("Mann auf der Treppe");
+            var hidden = man.GetComponentsInChildren<Renderer>();
+            foreach (var r in hidden) r.enabled = false;
 
-            if (occupied) // direkt vor der Tür, Kopf auf Augenhöhe
+            PointLight("Notlicht", set, new Vector3(1.9f, 2.45f, -5.4f), "#b9cdb8", occupied ? 1.1f : 1.5f, 5f, true);
+            if (occupied)
             {
-                Character(set, Figur.Aussendienst, o + new Vector3(0.02f, -0.12f, 0.56f), 180, time: 2f, headRoll: 13);
-                PointLight("Gesicht", set, o + new Vector3(0.28f, 1.2f, 0.05f), "#8fa6c4", 0.3f, 1.2f);
+                // Direkt vor der Tür, den Kopf schief, und er sieht genau in die Linse.
+                Character(set, Figur.Aussendienst, new Vector3(1.43f, -0.1f, -4.62f), 0, headRoll: 13);
+                PointLight("Gesicht", set, new Vector3(1.62f, 1.28f, -4.28f), "#c9d6e8", 0.35f, 0.9f);
             }
 
-            var photo = Shoot(name, o + new Vector3(0, 1.55f, -0.15f), o + new Vector3(0, occupied ? 1.3f : 1.08f, 2.2f), 88,
-                1024, 1024, true);
+            var photo = Shoot(name, new Vector3(1.4f, 1.55f, -4.19f), new Vector3(1.35f, 1.05f, -6.6f), 82, 640, 640, true);
+            foreach (var r in hidden) r.enabled = true;
             Object.DestroyImmediate(set.gameObject);
             return photo;
         }
