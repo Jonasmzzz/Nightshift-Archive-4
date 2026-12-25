@@ -8,7 +8,7 @@ Ziel: 60–90 Minuten, deutlich härter (18+), Überwachen als Hauptspiel statt 
 
 - [x] **U1. Kameras** (25.12., Spieltest offen) – Überwachungskameras am PC (Haustür, Treppe, Etage, Straße). Alle paar Minuten nachsehen, sonst kommt er herein; man versteht immer, was man falsch gemacht hat
 - [ ] **U2. Story neu** (Stream, Katalog, Mutter stehen; Auktion und neue Enden fehlen, siehe STORY.md) – tiefer und mitreißend: eine tote Frau, die Tochter von jemandem; Ende neu, nicht „blöd“; 60–90 Minuten
-- [ ] **U3. Darknet** (Netz mit Stream, Katalog, früheren Plätzen steht; Marktseiten fehlen) – gruselige erfundene Webseiten am PC (Organhandel, Gifte, Menschenhandel, Waffen) mit abschreckenden Bildern
+- [x] **U3. Darknet** (25.12.) – Netz mit Stream, Katalog, früheren Plätzen und vier erfundenen Marktseiten (Organe, Gifte, Menschen, Werkzeug) mit gerenderten Bildern; Rückmeldung offen
 - [x] **U4. Bilder** (25.12.) – gerenderte Tatortfotos mit Blut und Blitzlicht statt der gemalten Bilder; Rückmeldung offen
 - [ ] **U5. Apps** – Miner mit Spielwährung und Laden, Hacking-Werkzeug, eigenes Blockspiel
 - [ ] **U6. Inventar** – Hotbar, Hausschlüssel für neue Räume, kaufbare Kamera zum selbst Aufstellen

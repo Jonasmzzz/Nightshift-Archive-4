@@ -358,6 +358,26 @@ def grime():
             spray(d, rng, px, py, 6, 8, 3, (90, 6, 8, 220))
     save(over(layer(), l, 0.8), 'kratzer')
 
+def markt_schilder():
+    """Nummernschilder der Vermittlung und Etiketten der Apotheke."""
+    rng = random.Random(91)
+    def pappe(name, size, lines, base):
+        w, h = size
+        card = Image.new('RGB', size, base)
+        card = ImageChops.multiply(card, Image.merge('RGB', [noise(size, 6, rng).point(lambda v: 205 + v * 50 // 255)] * 3))
+        d = ImageDraw.Draw(card)
+        for text, y, points, bold in lines:
+            font = ImageFont.truetype('C:/Windows/Fonts/' + ('segoeprb.ttf' if bold else 'segoepr.ttf'), points)
+            d.text((w // 2, y), text, font=font, fill=(18, 12, 10), anchor='mm')
+        l = layer(size); ld = ImageDraw.Draw(l)
+        spray(ld, rng, w * 0.82, h * 0.75, w * 0.08, 60, 3)
+        save(over(card.convert('RGBA'), l, 0.8), name)
+    for number in ('11', '12', '13'):
+        pappe('karte_' + number, (512, 384), [('LOS', 80, 80, False), (number, 244, 210, True)], (196, 186, 160))
+    for name, big, small in (('etikett_9', 'Nr. 9', 'gute Nacht'), ('etikett_still', 'STILL', 'nicht schütteln'),
+                             ('etikett_wach', 'WACH', 'damit er nichts verpasst'), ('etikett_4', '4', 'passt')):
+        pappe(name, (512, 320), [(big, 120, 140, True), (small, 250, 44, False)], (205, 196, 170))
+
 def decals():
     rng = random.Random(5)
     # Lache
@@ -450,3 +470,4 @@ for src, name in ((raw + 'Male_Adult_08/m014', 'm014'), (raw + 'Female_Adult_01/
     save(hair, f'{name}_opacity')
 decals()
 grime()
+markt_schilder()

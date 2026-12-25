@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace Nachtschicht
 {
-    /// <summary>"Netz": die Seite, die nicht für einen bestimmt ist. Livestream, Katalog, frühere Plätze.</summary>
+    /// <summary>"Netz": die Seite, die nicht für einen bestimmt ist. Livestream, Katalog, frühere Plätze, Markt.</summary>
     public class NetApp
     {
         public const string Key = "netz";
@@ -14,6 +14,8 @@ namespace Nachtschicht
 
         /// <summary>Der Zuschauerchat bleibt stehen, auch wenn das Fenster zu war.</summary>
         public readonly List<string> Chat = new List<string>();
+
+        public bool Nudged;
 
         public NetApp(DesktopOS os) => this.os = os;
 
@@ -24,10 +26,10 @@ namespace Nachtschicht
         }
     }
 
-    public class NetView : MonoBehaviour
+    public partial class NetView : MonoBehaviour
     {
-        static readonly string[] Pages = { "live", "katalog", "plaetze" };
-        static readonly string[] Titles = { "●  LIVE: Platz 4", "Katalog", "Frühere Plätze" };
+        static readonly string[] Pages = { "live", "katalog", "plaetze", "markt" };
+        static readonly string[] Titles = { "●  LIVE: Platz 4", "Katalog", "Frühere Plätze", "Markt" };
 
         static readonly string[] Small =
         {
@@ -58,7 +60,7 @@ namespace Nachtschicht
         NetApp app;
         RectTransform page;
         TextMeshProUGUI address, chat, counter;
-        readonly Button[] tabs = new Button[3];
+        readonly Button[] tabs = new Button[4];
         RawImage screen;
         RenderTexture picture;
         float nextLine, hello = 1.5f;
@@ -104,7 +106,8 @@ namespace Nachtschicht
 
             if (id == "live") BuildLive();
             else if (id == "katalog") BuildCatalogue();
-            else BuildSeats();
+            else if (id == "plaetze") BuildSeats();
+            else BuildMarket();
             GameEvents.Raise("netPage", id);
         }
 
@@ -205,7 +208,8 @@ namespace Nachtschicht
             float minutes = Story.GameMinutes;
             int viewers = 1204 + (int)(minutes * 4) + (int)(Mathf.PerlinNoise(Time.time * 0.2f, 0.5f) * 60);
             bool sold = Story.HasFlag("act4");
-            int bid = sold ? 5000 : (int)Mathf.Clamp(1200 + (minutes - 140) * 52, 900, 4850) / 50 * 50;
+            int bonus = Story.HasFlag(Reported) ? ReportBonus : 0;
+            int bid = sold ? 5000 : (int)Mathf.Clamp(1200 + bonus + (minutes - 140) * 52, 900, 4850) / 50 * 50;
             int filled = bid / 250;
             counter.text = $"<color=#ff4a3d>● LIVE</color>   {viewers:N0} Zuschauer   ·   Kamera {(room.Covered ? "2" : "1")}\n\n" +
                            $"Auftrag „Außendienst“:  <b>{bid:N0} / 5.000 TSC</b>\n" +
@@ -238,6 +242,13 @@ namespace Nachtschicht
                 Say("gast_51", "<b>DREH DICH UM</b>");
             }
             if (!room.Lurking) lurkShouted = false;
+
+            // Wer den Markt noch nicht kennt, wird von den Zuschauern hingeschickt.
+            if (app.Chat.Count > 5 && !app.Nudged && !Story.HasFlag("sawMarket"))
+            {
+                app.Nudged = true;
+                Say("elster", "<b>schau mal in den markt. du stehst drin</b>");
+            }
 
             nextLine -= Time.deltaTime;
             if (nextLine > 0) return;

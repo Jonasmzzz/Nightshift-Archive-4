@@ -1144,6 +1144,69 @@
     {"id": "wanderung_sack", "on": "fileOpened", "target": "berge", "actions": [{"type": "wait", "value": 2}, {"type": "thought", "text": "Das ist keine Puppe."}, {"type": "music", "id": "dread", "value": 0.4}, {"type": "wait", "value": 5}, {"type": "thought", "text": "Gestellt. Das muss gestellt sein."}]},
     {"id": "finale_demir", "on": "fileOpened", "target": "s_demir", "actions": [{"type": "wait", "value": 3}, {"type": "thought", "text": "Platz 1. An der Wand steht „Schau hin“."}]},
     {"id": "lager_gesehen", "on": "fileOpened", "target": "s_lager", "actions": [{"type": "wait", "value": 3}, {"type": "sound", "id": "sting"}, {"type": "thought", "text": "Das ist mein Fenster."}]},
+    {
+      "id": "markt_organe", "on": "netPage", "target": "markt_organe",
+      "actions": [
+        {"type": "setFlag", "id": "sawMarket"},
+        {"type": "wait", "value": 3},
+        {"type": "thought", "text": "0 negativ. Das steht in meinem Vertrag. Sonst nirgends."},
+        {"type": "music", "id": "dread", "value": 0.45},
+        {"type": "wait", "value": 8},
+        {"type": "thought", "text": "Die verkaufen mich in Teilen. Und vorher sehen sie zu."}
+      ]
+    },
+    {
+      "id": "markt_apotheke", "on": "netPage", "target": "markt_apotheke",
+      "actions": [
+        {"type": "setFlag", "id": "sawMarket"},
+        {"type": "setFlag", "id": "sawPoison"},
+        {"type": "wait", "value": 3},
+        {"type": "thought", "text": "Die rote Tasse. Die stand schon da, als ich mich hingesetzt habe."},
+        {"type": "sound", "id": "sting"},
+        {"type": "wait", "value": 6},
+        {"type": "thought", "text": "Ich habe die halbe Nacht daraus getrunken."}
+      ]
+    },
+    {
+      "id": "markt_vermittlung", "on": "netPage", "target": "markt_vermittlung", "conditions": ["!act4"],
+      "actions": [
+        {"type": "setFlag", "id": "sawMarket"},
+        {"type": "setFlag", "id": "sawTobiListed"},
+        {"type": "wait", "value": 3},
+        {"type": "thought", "text": "Los 13. Sechsundzwanzig, wohnt allein, ruft zurück."},
+        {"type": "music", "id": "dread", "value": 0.55},
+        {"type": "wait", "value": 4},
+        {"type": "thought", "text": "Tobi."},
+        {"type": "wait", "value": 3},
+        {"type": "chat", "id": "tobi_liste"},
+        {"type": "objective", "text": "Tobi schreibt. [Tab]"}
+      ]
+    },
+    {
+      "id": "markt_werkzeug", "on": "netPage", "target": "markt_werkzeug",
+      "actions": [
+        {"type": "setFlag", "id": "sawMarket"},
+        {"type": "wait", "value": 3},
+        {"type": "thought", "text": "Ein Schlüssel, der passt. Er muss gar nicht klopfen."},
+        {"type": "wait", "value": 7},
+        {"type": "thought", "text": "Der Riegel. Nur der Riegel ist nicht auf seinem Schlüssel."}
+      ]
+    },
+    {
+      "id": "markt_melden", "on": "netPage", "target": "markt_melden",
+      "actions": [
+        {"type": "sound", "id": "notify"},
+        {"type": "wait", "value": 2},
+        {"type": "thought", "text": "Ich habe mich selbst gemeldet. An genau die."},
+        {"type": "music", "id": "panic", "value": 0.35}
+      ]
+    },
+    {
+      "id": "tobi_liste_beantwortet", "on": "chatFinished", "target": "tobi_liste",
+      "actions": [
+        {"type": "objective", "text": ""}
+      ]
+    },
     {"id": "rike_lebt", "on": "fileOpened", "target": "s_rike", "actions": [{"type": "setFlag", "id": "knowsRikeLives"}, {"type": "wait", "value": 2}, {"type": "music", "id": "dread", "value": 0.55}, {"type": "thought", "text": "01:47. Heute."}, {"type": "wait", "value": 4}, {"type": "thought", "text": "Sie lebt. Rike lebt noch."}]}
   ],
   "endings": [
@@ -1197,7 +1260,9 @@
         {"text": "Im Katalog stehen jeden Morgen neue Angebote. Du sortierst sehr gründlich."},
         {"text": "Karin Winter hat jetzt einen Firmennamen. Sie geht damit zu jeder Zeitung, die ihr die Tür öffnet.", "conditions": ["toldMother"]},
         {"text": "Karin Winter legt der Kripo den Namen Tiefenspeicher auf den Tisch. Dieses Mal hört jemand zu.", "conditions": ["motherPolice"]},
-        {"text": "Karin Winter ruft die Nummer jede Nacht um vier an. Sie glaubt noch an eine falsche Verbindung.", "conditions": ["liedMother"]}
+        {"text": "Karin Winter ruft die Nummer jede Nacht um vier an. Sie glaubt noch an eine falsche Verbindung.", "conditions": ["liedMother"]},
+        {"text": "Tobi hat nicht aufgemacht. Am Morgen liegen vier Kabelbinder auf seiner Fußmatte.", "conditions": ["tobiGewarnt"]},
+        {"text": "Tobi geht seit dem Morgen nicht mehr ans Telefon. In der Vermittlung steht bei Los 13 ein neues Wort: „vergeben“.", "conditions": ["tobiRunter", "!friendComes"]}
       ]
     },
     {
@@ -1232,7 +1297,9 @@
         {
           "text": "Drei Wochen später erscheint eine Anzeige: „Nacht-Archivar gesucht. Platz 4.“",
           "conditions": ["!uploadedEvidence"]
-        }
+        },
+        {"text": "Tobi hat nicht aufgemacht. Am Morgen liegen vier Kabelbinder auf seiner Fußmatte.", "conditions": ["tobiGewarnt"]},
+        {"text": "Tobi geht seit dem Morgen nicht mehr ans Telefon. In der Vermittlung steht bei Los 13 ein neues Wort: „vergeben“.", "conditions": ["tobiRunter", "!friendComes"]}
       ]
     },
     {
@@ -1262,7 +1329,9 @@
         {
           "text": "Drei Wochen später erscheint eine Anzeige: „Nacht-Archivar gesucht. Platz 4.“",
           "conditions": ["!uploadedEvidence"]
-        }
+        },
+        {"text": "Tobi hat nicht aufgemacht. Am Morgen liegen vier Kabelbinder auf seiner Fußmatte.", "conditions": ["tobiGewarnt"]},
+        {"text": "Tobi geht seit dem Morgen nicht mehr ans Telefon. In der Vermittlung steht bei Los 13 ein neues Wort: „vergeben“.", "conditions": ["tobiRunter", "!friendComes"]}
       ]
     },
     {
@@ -1284,7 +1353,9 @@
         {
           "text": "Am nächsten Abend setzt sich jemand Neues an Platz 4. In Archiv_03 liegen deine Fotos.",
           "conditions": ["!uploadedEvidence"]
-        }
+        },
+        {"text": "Tobi hat nicht aufgemacht. Am Morgen liegen vier Kabelbinder auf seiner Fußmatte.", "conditions": ["tobiGewarnt"]},
+        {"text": "Tobi geht seit dem Morgen nicht mehr ans Telefon. In der Vermittlung steht bei Los 13 ein neues Wort: „vergeben“.", "conditions": ["tobiRunter", "!friendComes"]}
       ]
     },
     {
@@ -1301,7 +1372,9 @@
           "text": "Tobi schreibt am Freitag, ob du kommst. Du überlegst lange, was du antworten darfst.",
           "conditions": ["toldFriendTruth"]
         },
-        {"text": "Um Mitternacht beginnt deine zweite Schicht."}
+        {"text": "Um Mitternacht beginnt deine zweite Schicht."},
+        {"text": "Tobi hat nicht aufgemacht. Am Morgen liegen vier Kabelbinder auf seiner Fußmatte.", "conditions": ["tobiGewarnt"]},
+        {"text": "Tobi geht seit dem Morgen nicht mehr ans Telefon. In der Vermittlung steht bei Los 13 ein neues Wort: „vergeben“.", "conditions": ["tobiRunter", "!friendComes"]}
       ]
     }
   ]

@@ -26,6 +26,9 @@ namespace Nachtschicht.EditorTools
             CrimeMaterials();
             var reflections = RenderSettings.reflectionIntensity;
             RenderSettings.reflectionIntensity = 0.25f;
+            // Sonst fotografiert man die Platzhalterfarbe, solange ein Shader noch übersetzt wird.
+            var async = ShaderUtil.allowAsyncCompilation;
+            ShaderUtil.allowAsyncCompilation = false;
 
             var list = new List<PhotoLibrary.Photo>();
             void Add(string key, Texture2D texture) => list.Add(new PhotoLibrary.Photo { key = key, texture = texture });
@@ -39,8 +42,10 @@ namespace Nachtschicht.EditorTools
             Add("stuhl", ShootEmptyChair());
             ShootBed(Add);
             Add("kueche", ShootKitchen());
+            ShootMarket(Add);
 
             RenderSettings.reflectionIntensity = reflections;
+            ShaderUtil.allowAsyncCompilation = async;
             return list;
         }
 

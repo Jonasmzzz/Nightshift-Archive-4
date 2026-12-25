@@ -10,6 +10,8 @@ einstuft, landet als Angebot im Katalog. **Du hast ausgewählt.**
 2. **Der Nachlass** – Rikes Sachen, die Hauskameras, das Foto der eigenen Tür. Er beginnt zu kommen.
 3. **Der Stream** – `_system_backup` offen. Auf dem Desktop liegt „Netz“: dein Zimmer, live, mit Zuschauerchat.
    Der Katalog zeigt die Menschen, die du eingestuft hast. Rikes Mutter schreibt dir.
+   Im Markt stehst du selbst im Angebot, und Tobi ist als Los 13 gelistet: Warnst du ihn, lebt er; tust du es
+   als Nachbarn ab, geht er runter.
 4. **Die Auktion** – Das Gebot auf deinen Außendienst steigt. Angebot der Firma: Such Platz 5 aus, dann wird dein
    Finale abgesagt. (noch nicht gebaut)
 5. **Die Fahrt** – Mit dem Auto durch die Nacht dorthin, wo der Server steht. (noch nicht gebaut)
