@@ -5,6 +5,44 @@ namespace Nachtschicht.EditorTools
     /// <summary>Die Hauskameras und der Mann, den man auf ihnen sieht.</summary>
     public static partial class ApartmentBuilder
     {
+        /// <summary>Der Livestream des Zimmers samt den beiden, die nur darin zu sehen sind.</summary>
+        static void BuildStream(FirstPersonController player)
+        {
+            var root = Group("Livestream");
+            var stream = root.gameObject.AddComponent<StreamRoom>();
+            player.playerCamera.cullingMask &= ~(1 << StreamRoom.Layer);
+
+            Camera Lens(string name, Vector3 eye, Vector3 look)
+            {
+                var camera = new GameObject(name).AddComponent<Camera>();
+                camera.transform.SetParent(root, true);
+                camera.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(look - eye));
+                camera.fieldOfView = 68;
+                camera.nearClipPlane = 0.22f; // die Linse auf dem Schrank sieht sich nicht selbst
+                camera.farClipPlane = 20f;
+                camera.clearFlags = CameraClearFlags.SolidColor;
+                camera.backgroundColor = Color.black;
+                camera.enabled = false;
+                return camera;
+            }
+
+            stream.shelf = Lens("Bild Schrank", new Vector3(1.66f, 2.16f, 0.9f), new Vector3(-0.5f, 0.75f, 1.2f));
+            stream.corner = Lens("Bild Ecke", new Vector3(-1.25f, 2.35f, -1.55f), new Vector3(-0.2f, 0.8f, 1.2f));
+
+            GameObject Hidden(Transform figure, string name)
+            {
+                figure.name = name;
+                foreach (var t in figure.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = StreamRoom.Layer;
+                foreach (var r in figure.GetComponentsInChildren<Renderer>(true))
+                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                return figure.gameObject;
+            }
+
+            stream.you = Hidden(Character(root, Figur.Verfolger, new Vector3(-0.3f, 0, 1.08f), 0, sitting: true), "Du");
+            var behind = Character(root, Figur.Aussendienst, new Vector3(-0.62f, 0, 0.48f), 12, headRoll: 14);
+            stream.lurker = Hidden(behind, "Hinter dir");
+        }
+
         static void BuildCameras(FirstPersonController player)
         {
             var root = Group("Hauskameras");

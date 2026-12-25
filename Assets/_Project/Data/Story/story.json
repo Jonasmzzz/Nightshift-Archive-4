@@ -553,6 +553,11 @@
         {"type": "wait", "value": 3},
         {"type": "thought", "text": "Die filmen uns. Jeden Platz."},
         {"type": "objective", "text": "Sieh dir an, was sie gespeichert haben."},
+        {"type": "wait", "value": 9},
+        {"type": "setFlag", "id": "netz"},
+        {"type": "sound", "id": "notify"},
+        {"type": "thought", "text": "Auf dem Desktop liegt eine Verknüpfung, die ich nicht angelegt habe."},
+        {"type": "objective", "text": "Öffne am PC „Netz“."},
         {"type": "wait", "value": 75},
         {"type": "music", "id": "tension", "value": 0.25},
         {"type": "setFlag", "id": "unknownBack"}
@@ -1131,7 +1136,10 @@
         {"type": "wait", "value": 20},
         {"type": "music", "id": "off"}
       ]
-    }
+    },
+    {"id": "netz_live", "on": "netPage", "target": "live", "actions": [{"type": "wait", "value": 2}, {"type": "thought", "text": "Das ist mein Zimmer. Jetzt gerade."}, {"type": "music", "id": "dread", "value": 0.45}, {"type": "wait", "value": 7}, {"type": "thought", "text": "Die sehen mir zu. Und sie bezahlen dafür."}, {"type": "wait", "value": 4}, {"type": "objective", "text": "Sieh dir im Netz den Katalog an.", "conditions": ["!sawCatalog"]}]},
+    {"id": "netz_katalog", "on": "netPage", "target": "katalog", "actions": [{"type": "setFlag", "id": "sawCatalog"}, {"type": "wait", "value": 2.5}, {"type": "thought", "text": "Das sind die Bilder, die ich einsortiert habe."}, {"type": "wait", "value": 6}, {"type": "thought", "text": "Ich habe sie ausgesucht. Jeden einzelnen."}, {"type": "checkpoint"}, {"type": "wait", "value": 14}, {"type": "chat", "id": "mutter_1"}, {"type": "objective", "text": "Jemand schreibt dir. [Tab]", "conditions": ["!act4"]}]},
+    {"id": "mutter_beantwortet", "on": "chatFinished", "target": "mutter_1", "actions": [{"type": "wait", "value": 3}, {"type": "objective", "text": ""}]}
   ],
   "endings": [
     {
@@ -1164,7 +1172,27 @@
         {
           "text": "Drei Wochen später erscheint eine Anzeige: „Nacht-Archivar gesucht. Platz 4.“",
           "conditions": ["!uploadedEvidence"]
-        }
+        },
+        {"text": "Der Stream zeigt noch eine Stunde lang ein leeres Zimmer. Niemand schaltet ab.", "conditions": ["sawCatalog"]},
+        {"text": "Karin Winter hat jetzt einen Firmennamen. Sie geht damit zu jeder Zeitung, die ihr die Tür öffnet.", "conditions": ["toldMother"]},
+        {"text": "Karin Winter legt der Kripo den Namen Tiefenspeicher auf den Tisch. Dieses Mal hört jemand zu.", "conditions": ["motherPolice"]},
+        {"text": "Karin Winter ruft die Nummer jede Nacht um vier an. Sie glaubt noch an eine falsche Verbindung.", "conditions": ["liedMother"]},
+        {"text": "Im Chat schreibt jemand: „Geld zurück.“", "conditions": ["sawCatalog"]},
+        {"text": "Karin Winter hat jetzt einen Firmennamen. Sie geht damit zu jeder Zeitung, die ihr die Tür öffnet.", "conditions": ["toldMother"]},
+        {"text": "Karin Winter legt der Kripo den Namen Tiefenspeicher auf den Tisch. Dieses Mal hört jemand zu.", "conditions": ["motherPolice"]},
+        {"text": "Karin Winter ruft die Nummer jede Nacht um vier an. Sie glaubt noch an eine falsche Verbindung.", "conditions": ["liedMother"]},
+        {"text": "Im Chat schreibt jemand: „Geld zurück.“", "conditions": ["sawCatalog"]},
+        {"text": "Karin Winter hat jetzt einen Firmennamen. Sie geht damit zu jeder Zeitung, die ihr die Tür öffnet.", "conditions": ["toldMother"]},
+        {"text": "Karin Winter legt der Kripo den Namen Tiefenspeicher auf den Tisch. Dieses Mal hört jemand zu.", "conditions": ["motherPolice"]},
+        {"text": "Karin Winter ruft die Nummer jede Nacht um vier an. Sie glaubt noch an eine falsche Verbindung.", "conditions": ["liedMother"]},
+        {"text": "Die Aufzeichnung steht am Mittag im Netz. 4,9 von 5.", "conditions": ["sawCatalog", "!uploadedEvidence"]},
+        {"text": "Karin Winter hat jetzt einen Firmennamen. Sie geht damit zu jeder Zeitung, die ihr die Tür öffnet.", "conditions": ["toldMother"]},
+        {"text": "Karin Winter legt der Kripo den Namen Tiefenspeicher auf den Tisch. Dieses Mal hört jemand zu.", "conditions": ["motherPolice"]},
+        {"text": "Karin Winter ruft die Nummer jede Nacht um vier an. Sie glaubt noch an eine falsche Verbindung.", "conditions": ["liedMother"]},
+        {"text": "Im Katalog stehen jeden Morgen neue Angebote. Du sortierst sehr gründlich."},
+        {"text": "Karin Winter hat jetzt einen Firmennamen. Sie geht damit zu jeder Zeitung, die ihr die Tür öffnet.", "conditions": ["toldMother"]},
+        {"text": "Karin Winter legt der Kripo den Namen Tiefenspeicher auf den Tisch. Dieses Mal hört jemand zu.", "conditions": ["motherPolice"]},
+        {"text": "Karin Winter ruft die Nummer jede Nacht um vier an. Sie glaubt noch an eine falsche Verbindung.", "conditions": ["liedMother"]}
       ]
     },
     {

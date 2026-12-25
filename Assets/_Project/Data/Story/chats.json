@@ -3,9 +3,11 @@
     {"id": "tobi", "name": "Tobi"},
     {"id": "chef", "name": "Kessler (Chef)"},
     {"id": "unknown", "name": "Unbekannt"},
-    {"id": "polizei", "name": "Notruf 110"}
+    {"id": "polizei", "name": "Notruf 110"},
+    {"id": "mutter", "name": "Karin Winter"}
   ],
   "conversations": [
+    {"id": "mutter_1", "contact": "mutter", "nodes": [{"id": "n1", "lines": [{"text": "Entschuldigen Sie die Uhrzeit.", "delay": 2}, {"text": "Diese Nummer stand auf einem Zettel im Zimmer meiner Tochter. Darunter: „Platz 4“.", "delay": 3.5}, {"text": "Sie heißt Rike. Sie ist seit sieben Wochen weg. Wissen Sie, wo sie ist?", "delay": 3}], "replies": [{"text": "Ich habe ein Video von ihr gesehen. Es tut mir so leid.", "next": "wahr", "flags": ["toldMother"]}, {"text": "Tut mir leid. Falsche Nummer.", "next": "luege", "flags": ["liedMother"]}, {"text": "Gehen Sie zur Polizei. Sagen Sie: Tiefenspeicher.", "next": "polizei", "flags": ["motherPolice"]}]}, {"id": "wahr", "lines": [{"text": "Nein.", "delay": 4}, {"text": "Was für ein Video.", "delay": 5}], "replies": [{"text": "Sie sitzt am Schreibtisch. Hinter ihr steht ein Mann. Dann ist sie weg.", "next": "alles"}, {"text": "Sehen Sie es sich niemals an.", "next": "nicht"}]}, {"id": "alles", "lines": [{"text": "Hatte sie Angst?", "delay": 6}, {"text": "Antworten Sie nicht.", "delay": 4}, {"text": "Ich habe sie großgezogen. Ich finde ihn.", "delay": 5}]}, {"id": "nicht", "lines": [{"text": "Dann weiß ich genug.", "delay": 6}, {"text": "Sie hat als Kind immer das Licht angelassen. Ich lasse es seit sieben Wochen an.", "delay": 5}, {"text": "Ich mache es heute nicht aus.", "delay": 4}]}, {"id": "luege", "lines": [{"text": "Ach so.", "delay": 3}, {"text": "Sie hat als Kind immer das Licht angelassen. Ich lasse es seit sieben Wochen an.", "delay": 5}, {"text": "Entschuldigen Sie. Schlafen Sie gut.", "delay": 3}]}, {"id": "polizei", "lines": [{"text": "Die Polizei sagt, sie ist erwachsen und darf gehen, wohin sie will.", "delay": 4}, {"text": "Aber jetzt habe ich ein Wort, das ich ihnen hinlegen kann. Danke.", "delay": 3.5}]}]},
     {
       "id": "tobi_start",
       "contact": "tobi",

@@ -37,7 +37,8 @@ namespace Nachtschicht
         PortalApp portal;
         ViewerApp viewer;
         CameraApp cameras;
-        GameObject cameraIcon;
+        GameObject cameraIcon, netIcon;
+        NetApp net;
 
         readonly List<DesktopWindow> windows = new List<DesktopWindow>();
         readonly Dictionary<string, Button> taskButtons = new Dictionary<string, Button>();
@@ -63,6 +64,7 @@ namespace Nachtschicht
             portal = new PortalApp(this);
             viewer = new ViewerApp(this);
             cameras = new CameraApp(this);
+            net = new NetApp(this);
             Build();
 
             Story.RegisterAction("mail", a => DeliverMail(a.id));
@@ -122,6 +124,7 @@ namespace Nachtschicht
                 if (file != null && !IsVisible(file)) w.Close();
             }
             cameraIcon.SetActive(Story.HasFlag("cameras") || Story.HasFlag("act2"));
+            netIcon.SetActive(Story.HasFlag("netz") || Story.HasFlag("act4"));
             Changed?.Invoke();
             int unread = Inbox.Count(m => !m.read);
             mailBadge.SetActive(unread > 0);
@@ -147,6 +150,10 @@ namespace Nachtschicht
             AddIcon(root, 2, UISprites.Upload, "#36a271", "Aktenportal", () => portal.Open());
             cameraIcon = AddIcon(root, 3, UISprites.Video, "#a8433c", "Kameras", () => cameras.Open()).transform.parent.gameObject;
             cameraIcon.SetActive(false);
+            // Zweite Spalte; dieses Symbol hat niemand selbst angelegt.
+            netIcon = AddIcon(root, 0, UISprites.Signal, "#6b1f22", "Netz", () => net.Open()).transform.parent.gameObject;
+            ((RectTransform)netIcon.transform).anchoredPosition += new Vector2(140, 0);
+            netIcon.SetActive(false);
 
             var badge = UIFactory.Panel("Badge", mailTile.transform, PcTheme.Bad, false);
             badge.sprite = UISprites.Circle;

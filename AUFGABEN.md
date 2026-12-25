@@ -7,8 +7,8 @@ Liste vom 25.12.2026. Wird einzeln abgearbeitet.
 Ziel: 60–90 Minuten, deutlich härter (18+), Überwachen als Hauptspiel statt nur Akten sortieren.
 
 - [x] **U1. Kameras** (25.12., Spieltest offen) – Überwachungskameras am PC (Haustür, Treppe, Etage, Straße). Alle paar Minuten nachsehen, sonst kommt er herein; man versteht immer, was man falsch gemacht hat
-- [ ] **U2. Story neu** – tiefer und mitreißend: eine tote Frau, die Tochter von jemandem; Ende neu, nicht „blöd“; 60–90 Minuten
-- [ ] **U3. Darknet** – gruselige erfundene Webseiten am PC (Organhandel, Gifte, Menschenhandel, Waffen) mit abschreckenden Bildern
+- [ ] **U2. Story neu** (Stream, Katalog, Mutter stehen; Auktion und neue Enden fehlen, siehe STORY.md) – tiefer und mitreißend: eine tote Frau, die Tochter von jemandem; Ende neu, nicht „blöd“; 60–90 Minuten
+- [ ] **U3. Darknet** (Netz mit Stream, Katalog, früheren Plätzen steht; Marktseiten fehlen) – gruselige erfundene Webseiten am PC (Organhandel, Gifte, Menschenhandel, Waffen) mit abschreckenden Bildern
 - [ ] **U4. Bilder** – Archivfotos wie aus dem Darknet: Tatort-Stil, verstörend
 - [ ] **U5. Apps** – Miner mit Spielwährung und Laden, Hacking-Werkzeug, eigenes Blockspiel
 - [ ] **U6. Inventar** – Hotbar, Hausschlüssel für neue Räume, kaufbare Kamera zum selbst Aufstellen
