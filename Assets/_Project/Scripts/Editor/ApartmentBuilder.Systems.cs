@@ -112,6 +112,7 @@ namespace Nachtschicht.EditorTools
             };
             game.AddComponent<InputRouter>();
             game.AddComponent<HUD>();
+            game.AddComponent<VhsOverlay>();
             game.AddComponent<PhoneController>();
             game.AddComponent<WorldActions>().flickerLights = Object.FindObjectsByType<FlickerLight>();
 

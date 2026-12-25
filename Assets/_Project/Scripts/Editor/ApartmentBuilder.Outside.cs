@@ -397,8 +397,10 @@ namespace Nachtschicht.EditorTools
                 b.Box(curtain, new Vector3(x + 0.53f + i * 0.072f, sill + 0.68f, z + 0.3f + (i % 2) * 0.03f),
                     new Vector3(0.068f, 1.36f, 0.02f));
 
-            Quad("Gestalt", outside, new Vector3(x + 0.27f, sill + 0.45f, z + 0.27f), new Vector2(0.66f, 0.92f), Figure())
-                .AddComponent<AppearsUnseen>().hideFlag = "figureGone"; // "flag" bleibt "knocked"
+            var watcher = Character(outside, Figur.Aussendienst, new Vector3(x + 0.27f, sill - 0.9f, z + 0.42f), 180);
+            watcher.name = "Gestalt";
+            Breathe(watcher, 14);
+            watcher.gameObject.AddComponent<AppearsUnseen>().hideFlag = "figureGone"; // "flag" bleibt "knocked"
             PointLight("Fensterschein gegenueber", outside, new Vector3(x, sill + 0.5f, z - 0.45f), "#ffb468", 1.6f, 3.2f);
         }
 

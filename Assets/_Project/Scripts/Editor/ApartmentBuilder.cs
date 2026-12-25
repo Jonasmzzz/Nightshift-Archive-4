@@ -43,6 +43,7 @@ namespace Nachtschicht.EditorTools
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             CreateMaterials();
+            PrepareCharacters();
             BuildShell();
             BuildFrontDoor();
             BuildDesk();

@@ -375,6 +375,7 @@ namespace Nachtschicht
                 SliderRow(row++, "Randabdunklung", GameSettings.Vignette, percent);
                 ToggleRow(row++, "Farbsäume (Linsenfehler)", GameSettings.Aberration);
                 ToggleRow(row++, "Scanlines auf dem Monitor", GameSettings.Scanlines);
+                ToggleRow(row++, "VHS-Look (Rauschen und Zeilen)", GameSettings.Vhs);
                 ToggleRow(row++, "Vollbild", GameSettings.Fullscreen);
                 ToggleRow(row++, "VSync", GameSettings.VSync);
             }

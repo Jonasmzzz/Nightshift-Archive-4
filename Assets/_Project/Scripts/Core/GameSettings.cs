@@ -57,13 +57,14 @@ namespace Nachtschicht
         public static readonly Option Vignette = new Option("vignette", 0.5f);
         public static readonly Option Aberration = new Option("aberration", 1);
         public static readonly Option Scanlines = new Option("scanlines", 1);
+        public static readonly Option Vhs = new Option("vhs", 1);
         public static readonly Option Fullscreen = new Option("fullscreen", 1);
         public static readonly Option VSync = new Option("vsync", 1);
 
         static readonly Option[] All =
         {
             Master, Ambience, Effects, Tension, MouseSensitivity, InvertY, HeadBob, FieldOfView,
-            Brightness, Quality, FilmGrain, Vignette, Aberration, Scanlines, Fullscreen, VSync
+            Brightness, Quality, FilmGrain, Vignette, Aberration, Scanlines, Vhs, Fullscreen, VSync
         };
 
         public static void ResetAll()

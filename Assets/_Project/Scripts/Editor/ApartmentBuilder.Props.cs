@@ -404,35 +404,6 @@ namespace Nachtschicht.EditorTools
             box.gameObject.AddComponent<FuseBox>();
         }
 
-        // ================= Menschen (nur Umrisse) =================
-
-        /// <summary>Eine schlichte Gestalt mit Kapuze; bei Drehung 0 schaut sie nach +Z.</summary>
-        static Transform Person(Transform parent, Vector3 feet, float yaw, bool sitting, Material material)
-        {
-            var person = Group("Person", parent);
-            person.position = feet;
-            void Part(Vector3 center, Vector3 size, float radius, float tilt = 0) =>
-                Box("Teil", person, feet + center, size, material, false, radius).transform.rotation = Quaternion.Euler(tilt, 0, 0);
-
-            float hip = sitting ? 0.52f : 0.9f;
-            foreach (float x in new[] { -0.1f, 0.1f })
-            {
-                if (sitting)
-                {
-                    Part(new Vector3(x, hip, 0.2f), new Vector3(0.15f, 0.15f, 0.46f), 0.07f);
-                    Part(new Vector3(x, 0.26f, 0.42f), new Vector3(0.13f, 0.52f, 0.13f), 0.06f);
-                }
-                else Part(new Vector3(x, 0.45f, 0), new Vector3(0.15f, 0.92f, 0.16f), 0.07f);
-                Part(new Vector3(x * 2.6f, hip + 0.3f, sitting ? 0.08f : 0), new Vector3(0.1f, 0.58f, 0.12f), 0.05f, sitting ? -24f : 0);
-            }
-            Part(new Vector3(0, hip + 0.33f, 0), new Vector3(0.42f, 0.64f, 0.24f), 0.11f);
-            Part(new Vector3(0, hip + 0.66f, 0), new Vector3(0.36f, 0.16f, 0.2f), 0.078f);
-            Part(new Vector3(0, hip + 0.84f, 0.02f), new Vector3(0.2f, 0.25f, 0.22f), 0.098f);
-            Part(new Vector3(0, hip + 0.87f, -0.03f), new Vector3(0.25f, 0.27f, 0.22f), 0.105f);
-            person.RotateAround(feet, Vector3.up, yaw);
-            return person;
-        }
-
         static void BuildRadiator(Transform parent)
         {
             var radiator = Group("Heizung", parent);

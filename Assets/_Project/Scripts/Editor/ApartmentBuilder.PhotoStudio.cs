@@ -135,7 +135,10 @@ namespace Nachtschicht.EditorTools
             PointLight("Notlicht", set, o + new Vector3(0.1f, 2.35f, 1.9f), "#b9cdb8", 1.6f, 4.5f, true);
 
             if (occupied) // direkt vor der Tür, Kopf auf Augenhöhe
-                Person(set, o + new Vector3(0.03f, -0.02f, 0.5f), 180, false, Mat("Kulisse_Person", "#0d0e11", 0.1f));
+            {
+                Character(set, Figur.Aussendienst, o + new Vector3(0.02f, -0.12f, 0.56f), 180, time: 2f, headRoll: 13);
+                PointLight("Gesicht", set, o + new Vector3(0.28f, 1.2f, 0.05f), "#8fa6c4", 0.3f, 1.2f);
+            }
 
             var photo = Shoot(name, o + new Vector3(0, 1.55f, -0.15f), o + new Vector3(0, occupied ? 1.3f : 1.08f, 2.2f), 88,
                 1024, 1024, true);
@@ -198,7 +201,9 @@ namespace Nachtschicht.EditorTools
                 Box("Flamme", set, o + new Vector3(0.84f + i * 0.06f, 0.15f + (i == 1 ? 0.06f : 0), 0.5f),
                         new Vector3(0.055f, i == 1 ? 0.22f : 0.14f, 0.055f), flame, false, 0.012f)
                     .transform.rotation = Quaternion.Euler(0, 30 * i, (i - 1) * -14);
-            Person(set, o + new Vector3(1.65f, -0.2f, 0.75f), -115, true, Mat("Kulisse_Jacke", "#2f4a68", 0.1f));
+            Character(set, Figur.Rike, o + new Vector3(1.65f, -0.2f, 0.75f), -115, sitting: true);
+            Box("Sitzstamm", set, o + new Vector3(1.68f, 0.13f, 0.77f), new Vector3(0.62f, 0.27f, 0.3f), wood, false, 0.1f)
+                .transform.rotation = Quaternion.Euler(0, -115, 0);
             PointLight("Feuerschein", set, o + new Vector3(0.9f, 0.5f, 0.3f), "#ff9a45", 1.8f, 4f, true);
             SpotLight("Abendlicht", set, o + new Vector3(-3, 4, -3), new Vector3(38, 40, 0), "#ffd0b0", 14f, 14f, 70, true);
             PointLight("Daemmerung", set, o + new Vector3(2.4f, 1.6f, -1f), "#8fb4ff", 3f, 4f);
@@ -217,10 +222,8 @@ namespace Nachtschicht.EditorTools
             void Add(string key, Texture2D texture) => list.Add(new PhotoLibrary.Photo { key = key, texture = texture });
 
             // Scheibe und Gestalt stören die Aufnahmen; die Kamera auf dem Schrank sieht sich nicht selbst.
-            var hide = new[]
-            {
-                GameObject.Find("Scheibe").GetComponent<Renderer>(), GameObject.Find("Gestalt").GetComponent<Renderer>()
-            };
+            var hide = new System.Collections.Generic.List<Renderer> { GameObject.Find("Scheibe").GetComponent<Renderer>() };
+            hide.AddRange(GameObject.Find("Gestalt").GetComponentsInChildren<Renderer>());
             foreach (var r in hide) r.enabled = false;
             var spycam = GameObject.Find("Versteckte Kamera");
             spycam.SetActive(false);
@@ -228,17 +231,16 @@ namespace Nachtschicht.EditorTools
             var set = Group("Kulisse");
             var screen = Quad("Schirmbild", set, ScreenCenter + new Vector3(0, 0, -0.004f), new Vector2(0.72f, 0.405f),
                 Mat("Kulisse_Schirm", "#2a3f66", unlit: true));
-            var shadow = Mat("Kulisse_Umriss", "#1a1b20", 0.12f);
             var chair = new Vector3(-0.3f, 0, 1.08f);
             var behind = new Vector3(-0.62f, 0, 0.52f);
             var spy = new Vector3(1.66f, 2.16f, 0.9f);
             var desk = new Vector3(-0.5f, 0.75f, 1.35f);
 
-            var sitting = Person(set, chair, 0, true, shadow);
+            var sitting = Character(set, Figur.Verfolger, chair, 0, sitting: true);
             Add("cam_room", Shoot("cam_platz4", spy, desk, 66, 800, 500, false, true));
 
             // Von drüben mit dem langen Objektiv: man sitzt am Platz, dahinter steht jemand.
-            var standing = Person(set, behind, 12, false, shadow);
+            var standing = Character(set, Figur.Aussendienst, behind, 12, headRoll: 10);
             // Die helle Rückwand hinter den beiden macht die Umrisse lesbar.
             PointLight("Gegenlicht", set, new Vector3(-0.2f, 1.7f, -0.9f), "#dfe6ff", 2.2f, 3.2f);
             PointLight("Gesichtslicht", set, new Vector3(0.25f, 1.5f, 1.55f), "#7f9cff", 0.5f, 1.4f);
@@ -252,9 +254,9 @@ namespace Nachtschicht.EditorTools
             for (int i = 0; i < 24; i++)
             {
                 var people = Group("Bild", set);
-                if (i < 15) Person(people, chair, i % 5 == 4 ? -4 : 0, true, shadow);
-                else if (i < 18) Person(people, chair + new Vector3(0.3f, 0, -0.15f), 140, false, shadow);
-                if (i >= 9 && i < 18) Person(people, behind, 14, false, shadow);
+                if (i < 15) Character(people, Figur.Rike, chair, i % 5 == 4 ? -4 : 0, sitting: true);
+                else if (i < 18) Character(people, Figur.Rike, chair + new Vector3(0.3f, 0, -0.15f), 140);
+                if (i >= 9 && i < 18) Character(people, Figur.Aussendienst, behind, 14, headRoll: 10);
                 Add("winter_" + i, Shoot("winter_" + i, spy, desk, 66, 480, 300, false, true));
                 Object.DestroyImmediate(people.gameObject);
             }
@@ -265,7 +267,8 @@ namespace Nachtschicht.EditorTools
             {
                 float walk = Mathf.Clamp01(i / 15f);
                 var feet = new Vector3(Mathf.Lerp(-7.5f, -2.1f, walk), Walk, 9.35f);
-                var person = Person(set, feet, i < 16 ? 90 : i < 18 ? 135 : 180, false, shadow);
+                var person = Character(set, Figur.Aussendienst, feet, i < 16 ? 90 : i < 18 ? 135 : 180,
+                    i < 16 ? "m_walk_neutral" : null, i < 16 ? i % 8 * 0.133f : 1f);
                 Add("strassenclip_" + i, Shoot("strassenclip_" + i, new Vector3(-0.3f, 1.9f, 2.6f),
                     new Vector3(-3.3f, Street + 1f, 9.5f), 34, 480, 300, false, true));
                 Object.DestroyImmediate(person.gameObject);
