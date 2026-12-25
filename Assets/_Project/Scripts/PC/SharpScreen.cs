@@ -19,7 +19,9 @@ namespace Nachtschicht
             bool sharp = seat.Focused && !GameState.InMenu;
             if (sharp) uiCamera.fieldOfView = mainCamera.fieldOfView;
             uiCamera.enabled = sharp;
-            mainCamera.cullingMask = sharp ? ~(1 << UiLayer) : ~0;
+            // Was nur im Livestream zu sehen ist, sieht man nie mit eigenen Augen.
+            int eyes = ~(1 << StreamRoom.Layer);
+            mainCamera.cullingMask = sharp ? eyes & ~(1 << UiLayer) : eyes;
         }
     }
 }
