@@ -124,7 +124,7 @@ namespace Nachtschicht
                 AudioManager.Play("step" + Random.Range(0, 4), stone ? 0.34f : 0.2f, stone ? pitch * 1.25f : pitch);
                 // Nicht bei jedem Schritt knarrt eine Diele.
                 if (!stone && Random.value < 0.55f)
-                    AudioManager.Play("knarz" + Random.Range(0, 6), Random.Range(0.1f, 0.24f), pitch);
+                    AudioManager.Play("knarz" + Random.Range(0, 6), Random.Range(0.14f, 0.28f), pitch);
             }
 
             float amount = GameSettings.HeadBob.On ? bobAmplitude : 0;

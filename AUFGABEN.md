@@ -6,7 +6,7 @@ Liste vom 25.12.2026. Wird einzeln abgearbeitet, von oben nach unten.
 - [x] **2. Musik** – drei Stücke, Herzschlag im Versteck, vier laute Schreckschläge, eigener Regler (25.12.)
 - [x] **3. Flur** – Treppenhaus im Mehrfamilienhaus: Nachbartüren, Stromkasten, Versteck, Treppe, Haustür, Straße (25.12.)
 - [x] **4. Regen** – leiser, dumpf statt zischend (25.12.)
-- [ ] **5. Knarzen** – klingt wie Rülpsen, soll nach Holzboden klingen
+- [x] **5. Knarzen** – Dielen mit trockenen Holz-Knacksern (25.12.)
 - [ ] **6. Story und Ende** – tiefer und spannender, z. B. liegt eine tote Frau da
 - [ ] **7. Bilder in den Dateien** – gruseliger, realistischer, härter (Horror, nichts Sexuelles)
 - [x] **8. Plötzlich ist jemand da** – zufällige Jumpscares: hinter dir, rennt auf dich zu, Fenster, Blackout, Vollbild (25.12.)

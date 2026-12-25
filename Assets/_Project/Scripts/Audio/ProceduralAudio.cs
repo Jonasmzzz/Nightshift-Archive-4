@@ -51,7 +51,7 @@ namespace Nachtschicht
                 case "switch": return Clip(id, Clicks(rng, 0.1f, 0f));
                 case "click": return Clip(id, Clicks(rng, 0.05f, 0f), 0.4f);
                 case "key": return Clip(id, Step(rng, 0.045f, 0.5f), 0.5f);
-                case "creak": return Clip(id, Creak(rng, 0.6f + variant * 0.17f, 55f + variant * 11f, 120f - variant * 19f, 0.8f + variant * 0.1f));
+                case "creak": return Clip(id, Boards(rng, 2 + variant % 3));
                 case "sting": return Clip(id, Sting(rng));
                 case "tap": return Clip(id, Tap(rng), 0.7f);
                 case "keys": return Clip(id, Keys(rng), 0.6f);
@@ -218,7 +218,7 @@ namespace Nachtschicht
         {
             var d = Buffer(3.6f);
             var step = Step(r, 0.28f, 0.05f);
-            var board = Creak(r, 0.4f, 70f, 130f, 0.75f);
+            var board = Board(r);
             float loudest = 0.0001f;
             foreach (var v in board) loudest = Mathf.Max(loudest, Mathf.Abs(v));
             float gait = 0.46f + (float)r.NextDouble() * 0.22f;
@@ -266,12 +266,73 @@ namespace Nachtschicht
             return d;
         }
 
-        /// <summary>Eine alte Diele unter Gewicht.</summary>
+        /// <summary>
+        /// Eine alte Diele unter Gewicht: ein dumpfer Tritt aufs Holz und ein paar trockene, unregelmäßige
+        /// Knackser. Bewusst keine tiefe, gleichmäßige Pulsfolge – die klingt wie eine Stimme.
+        /// </summary>
         static float[] Board(System.Random r)
         {
-            float seconds = 0.24f + (float)r.NextDouble() * 0.3f;
-            float from = 45f + r.Next(60), to = from * (0.6f + (float)r.NextDouble() * 1.2f);
-            return Creak(r, seconds, from, to, 0.8f + (float)r.NextDouble() * 0.5f);
+            float seconds = 0.3f + (float)r.NextDouble() * 0.28f;
+            var d = Buffer(seconds);
+            float wood = 190f + r.Next(90);
+            // Die Biegung des Bretts: kurz, tief, unauffällig.
+            Ring(d, 0f, wood * 0.52f, 34f, 0.5f);
+
+            int cracks = 4 + r.Next(6);
+            float at = 0.015f;
+            for (int c = 0; c < cracks && at < seconds - 0.08f; c++)
+            {
+                float k = at / seconds;
+                float gain = (0.25f + (float)r.NextDouble() * 0.75f) * (1f - k * 0.6f);
+                float bend = 1f + ((float)r.NextDouble() - 0.5f) * 0.16f;
+                // Holz klingt "unharmonisch": Teiltöne in krummen Verhältnissen, die schnell abklingen.
+                Ring(d, at, wood * bend, 55f, gain);
+                Ring(d, at, wood * bend * 2.41f, 80f, gain * 0.6f);
+                Ring(d, at, wood * bend * 4.13f, 130f, gain * 0.35f);
+                Snap(r, d, at, gain * 0.45f);
+                at += 0.012f + (float)(r.NextDouble() * r.NextDouble()) * 0.11f;
+            }
+            return d;
+        }
+
+        /// <summary>Mehrere Dielen nacheinander: jemand verlagert das Gewicht.</summary>
+        static float[] Boards(System.Random r, int count)
+        {
+            var d = Buffer(0.3f * count + 0.5f);
+            float at = 0;
+            for (int b = 0; b < count; b++)
+            {
+                var board = Board(r);
+                int offset = (int)(at * Rate);
+                float gain = 1f - b * 0.18f;
+                for (int i = 0; i < board.Length && offset + i < d.Length; i++) d[offset + i] += board[i] * gain;
+                at += 0.16f + (float)r.NextDouble() * 0.16f;
+            }
+            return d;
+        }
+
+        /// <summary>Ein angeschlagener, abklingender Ton.</summary>
+        static void Ring(float[] d, float start, float freq, float decay, float gain)
+        {
+            for (int i = (int)(start * Rate); i < d.Length; i++)
+            {
+                float t = i / (float)Rate - start;
+                float fade = Mathf.Exp(-t * decay);
+                if (fade < 0.002f) break;
+                d[i] += Mathf.Sin(2 * Mathf.PI * freq * t) * fade * Mathf.Clamp01(t * 1500f) * gain;
+            }
+        }
+
+        /// <summary>Ein winziger trockener Bruch (wenige Millisekunden Rauschen).</summary>
+        static void Snap(System.Random r, float[] d, float start, float gain)
+        {
+            float low = 0;
+            int from = (int)(start * Rate);
+            for (int i = from; i < d.Length && i < from + Rate / 200; i++)
+            {
+                low += 0.45f * (Noise(r) - low);
+                d[i] += low * gain * Mathf.Exp(-(i - from) / (Rate * 0.0012f));
+            }
         }
 
         /// <summary>
