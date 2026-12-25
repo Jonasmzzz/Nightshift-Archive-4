@@ -72,12 +72,18 @@ namespace Nachtschicht
         void NewShift()
         {
             if (starting) return;
+#if UNITY_EDITOR
+            SaveSystem.TestRun = false;
+#endif
             if (SaveSystem.HasSave) Show(confirm, true);
             else Begin(null);
         }
 
         void Continue()
         {
+#if UNITY_EDITOR
+            SaveSystem.TestRun = false;
+#endif
             var save = SaveSystem.Load();
             if (!starting && save != null) Begin(save);
         }
@@ -240,7 +246,38 @@ namespace Nachtschicht
 
             var footer = UIFactory.Text(root, "Am besten mit Kopfhörern", 20, Muted, TextAlignmentOptions.BottomLeft);
             footer.rectTransform.Place(0, 0, 144, 56, 700, 30);
+#if UNITY_EDITOR
+            BuildTestPanel(root);
+#endif
         }
+
+#if UNITY_EDITOR
+        /// <summary>Nur im Editor: an beliebiger Stelle der Geschichte einsteigen.</summary>
+        void BuildTestPanel(Transform root)
+        {
+            var box = UIFactory.Panel("Testmenue", root, PanelColor).Rounded(14);
+            float height = 140 + TestStart.Names.Length * 54;
+            box.rectTransform.Place(1, 0.5f, -60, 0, 520, height);
+
+            var title = UIFactory.Text(box.transform, "<b>TEST: Start wählen</b>", 27, Accent, TextAlignmentOptions.Center);
+            title.rectTransform.Place(0.5f, 1, 0, -16, 480, 40);
+            var note = UIFactory.Text(box.transform, "Nur im Editor. Dein Spielstand bleibt unverändert.", 17, Muted,
+                TextAlignmentOptions.Center);
+            note.rectTransform.Place(0.5f, 1, 0, -56, 480, 30);
+
+            for (int i = 0; i < TestStart.Names.Length; i++)
+            {
+                int index = i;
+                var button = UIFactory.Button(box.transform, TestStart.Names[i], ButtonColor, Ink, 21, () =>
+                {
+                    if (starting) return;
+                    SaveSystem.TestRun = true;
+                    Begin(TestStart.Build(index));
+                });
+                ((RectTransform)button.transform).Place(0.5f, 1, 0, -100 - i * 54, 470, 46);
+            }
+        }
+#endif
 
         void BuildPauseMenu()
         {
@@ -270,6 +307,14 @@ namespace Nachtschicht
             var note = UIFactory.Text(pauseMenu.transform,
                 "Das Spiel speichert auch von selbst an Checkpoints.", 20, Muted, TextAlignmentOptions.Center);
             note.rectTransform.Place(0.5f, 0.5f, 0, -240, 800, 30);
+#if UNITY_EDITOR
+            MenuButton(pauseMenu.transform, "Test: anderen Start wählen", 0.5f, 0.5f, 0, -320, false, () =>
+            {
+                GameSettings.Save();
+                SaveGame.Instance.Save();
+                GameSession.Restart();
+            });
+#endif
         }
 
         /// <summary>Rückfrage, bevor "Neue Schicht" den Spielstand überschreibt.</summary>

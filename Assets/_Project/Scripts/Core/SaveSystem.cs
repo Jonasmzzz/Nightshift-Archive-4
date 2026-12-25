@@ -12,6 +12,11 @@ namespace Nachtschicht
         /// <summary>Vom Hauptmenü gesetzt ("Fortsetzen"); der StoryDirector holt ihn beim Start ab.</summary>
         public static SaveData Pending;
 
+#if UNITY_EDITOR
+        /// <summary>Testlauf aus dem Editor-Menü: der echte Spielstand bleibt unangetastet.</summary>
+        public static bool TestRun;
+#endif
+
         static string FilePath => Path.Combine(Application.persistentDataPath, "spielstand.json");
 
         public static bool HasSave => Load() != null;
@@ -33,6 +38,9 @@ namespace Nachtschicht
 
         public static bool Write(SaveData data)
         {
+#if UNITY_EDITOR
+            if (TestRun) return false;
+#endif
             try
             {
                 data.savedAt = DateTime.Now.ToString("dd.MM.  HH:mm");
@@ -53,6 +61,9 @@ namespace Nachtschicht
         public static void Delete()
         {
             Pending = null;
+#if UNITY_EDITOR
+            if (TestRun) return;
+#endif
             try
             {
                 if (File.Exists(FilePath)) File.Delete(FilePath);
@@ -64,6 +75,12 @@ namespace Nachtschicht
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => Pending = null;
+        static void ResetStatics()
+        {
+            Pending = null;
+#if UNITY_EDITOR
+            TestRun = false;
+#endif
+        }
     }
 }

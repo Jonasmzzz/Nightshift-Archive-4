@@ -1,0 +1,272 @@
+#if UNITY_EDITOR
+// Nur im Unity-Editor: Diese Datei ist im fertigen Spiel nicht enthalten.
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Nachtschicht
+{
+    /// <summary>
+    /// Testmenü "Start wählen". Spielt die Geschichte bis zur gewählten Stelle im Schnelldurchlauf nach
+    /// (Flags, Mails, Chats, markierte Dateien) und baut daraus einen Spielstand. Das Ereignis an der
+    /// Stelle selbst läuft dann ganz normal ab. Ändert sich story.json, ändern sich die Startpunkte mit.
+    /// </summary>
+    public static class TestStart
+    {
+        public static readonly string[] Names =
+        {
+            "Akt 1 · Schichtbeginn",
+            "Akt 1 · Das Klopfen",
+            "Akt 2 · Die neue Datei",
+            "Akt 2 · Der Nachlass (Stapel 05)",
+            "Akt 3 · Unbekannte Nummer",
+            "Akt 3 · Stromausfall",
+            "Akt 3 · _system_backup ist offen",
+            "Akt 4 · Finale mit Countdown",
+            "Akt 4 · Beweise gesendet"
+        };
+
+        /// <summary>null = ganz normaler Schichtbeginn.</summary>
+        public static SaveData Build(int index)
+        {
+            if (index <= 0) return null;
+            var run = new Run();
+
+            run.Event("intro");
+            run.ReadMail("chef_auftrag");
+            run.Event("auftrag_gelesen");
+            run.Mark("strand", "rechnung", "geburtstag");
+            run.Event("zwischenstand");
+            run.Mark("rezept");
+            if (index == 1) return run.Live("klopfen");
+
+            run.Event("klopfen");
+            run.Event("spion_nachgesehen");
+            run.Event("zurueck_zum_platz");
+            run.Event("chef_fragt");
+            run.Event("chef_beantwortet_offen");
+            run.Event("chef_erledigt");
+            run.Mark("clip", "strasse");
+            run.Upload("batch_04");
+            run.Event("stapel_hochgeladen");
+            run.Event("finale_a");
+            if (index == 2) return run.Live("neue_datei");
+
+            run.Event("neue_datei");
+            run.Open("flur_foto");
+            run.Event("enthuellung");
+            run.Event("tuer_nachgesehen");
+            run.Event("foto_geloescht");
+            if (index == 3) return run.Live("stapel05_kommt");
+
+            run.Event("stapel05_kommt");
+            run.Mark("w_zelt", "w_packliste", "w_mama", "w_clip");
+            run.Event("strassenclip");
+            run.Event("tobi_recherche");
+            run.Upload("batch_05");
+            run.Event("stapel05_hochgeladen");
+            run.Event("akt2_ende");
+            if (index == 4) return run.Live("akt3_start");
+
+            run.Event("akt3_start");
+            run.Event("tobi_hinweis");
+            run.Event("name_bekannt");
+            if (index == 5) return run.Live("stromausfall");
+
+            run.Event("stromausfall");
+            run.Event("strom_zurueck");
+            run.Flag("powerOut", false);
+            run.Flag("visitorComing", false);
+            run.Unlock("system_backup");
+            if (index == 6) return run.Live("backup_offen");
+
+            run.Event("backup_offen");
+            run.Event("unbekannt_zurueck");
+            run.Event("schluessel_da");
+            if (index == 7) return run.Live("akt4_start");
+
+            run.Event("akt4_start");
+            run.Event("akt4_nachrichten");
+            run.Event("akt4_uhr");
+            run.Upload("beweise");
+            run.Flag("uploadedEvidence", true);
+            return run.Live("beweise_extern");
+        }
+
+        /// <summary>Der nachgespielte Durchlauf.</summary>
+        class Run
+        {
+            readonly StoryDirector story = StoryDirector.Instance;
+            readonly SaveData data = new SaveData();
+            float minutes;
+
+            /// <summary>Antworten, die nicht die erste sein sollen.</summary>
+            static readonly Dictionary<string, int> Choices = new Dictionary<string, int>
+            {
+                { "tobi_winter", 1 }, { "unknown_2", 1 }
+            };
+
+            string Time => $"{(int)(minutes / 60) % 24:00}:{(int)minutes % 60:00}";
+
+            public void Flag(string flag, bool on)
+            {
+                if (!on) data.story.flags.Remove(flag);
+                else if (!data.story.flags.Contains(flag)) data.story.flags.Add(flag);
+            }
+
+            bool Met(string[] conditions)
+            {
+                if (conditions == null) return true;
+                foreach (var c in conditions)
+                {
+                    if (string.IsNullOrEmpty(c)) continue;
+                    bool negated = c[0] == '!';
+                    if (data.story.flags.Contains(negated ? c.Substring(1) : c) == negated) return false;
+                }
+                return true;
+            }
+
+            static StoryEvent Find(StoryDirector story, string id)
+            {
+                var e = Array.Find(story.Story.events, x => x.id == id);
+                if (e == null) Debug.LogWarning("[Teststart] Ereignis fehlt: " + id);
+                return e;
+            }
+
+            /// <summary>Wendet ein Ereignis sofort an, ohne Wartezeiten, Töne und Meldungen.</summary>
+            public void Event(string id)
+            {
+                var e = Find(story, id);
+                if (e == null) return;
+                data.story.fired.Add(id);
+                minutes += 3;
+                foreach (var a in e.actions)
+                {
+                    if (!Met(a.conditions)) continue;
+                    switch (a.type)
+                    {
+                        case "setFlag": Flag(a.id, true); break;
+                        case "clearFlag": Flag(a.id, false); break;
+                        case "setAct": data.story.act = (int)a.value; break;
+                        case "setTime": minutes = Mathf.Max(minutes, a.value); break;
+                        case "countdown": data.story.countdown = a.value; break;
+                        case "objective": data.story.objective = a.text; break;
+                        case "mail": Mail(a.id); break;
+                        case "chat": Chat(a.id); break;
+                        case "loop": Loop(a.id, a.value); break;
+                    }
+                }
+            }
+
+            /// <summary>Hier beginnt das Spiel: Dieses Ereignis läuft wirklich ab.</summary>
+            public SaveData Live(string id)
+            {
+                var e = Find(story, id);
+                if (e != null)
+                {
+                    data.story.fired.Add(id);
+                    var start = new RunningSave { id = id };
+                    // Beim Testen nicht lange auf den Anfang warten.
+                    if (e.actions.Length > 0 && e.actions[0].type == "wait") start.wait = Mathf.Min(e.actions[0].value, 4f);
+                    data.story.running.Add(start);
+                }
+                data.story.minutes = minutes;
+                if (data.story.act < 1) data.story.act = 1;
+                World();
+                return data;
+            }
+
+            void World()
+            {
+                var world = data.world;
+                var player = UnityEngine.Object.FindFirstObjectByType<FirstPersonController>();
+                world.position = player.transform.position;
+                world.yaw = player.Yaw;
+                world.seated = true;
+                foreach (var s in UnityEngine.Object.FindObjectsByType<LightSwitch>())
+                    if (s.isOn) world.lightsOn.Add(s.lightName);
+                foreach (var door in UnityEngine.Object.FindObjectsByType<FrontDoor>())
+                    world.doorLocked = door.locked;
+                data.phone.battery = 61;
+            }
+
+            void Loop(string id, float volume)
+            {
+                data.story.loops.RemoveAll(l => l.id == id);
+                if (volume > 0) data.story.loops.Add(new LoopSave { id = id, volume = volume });
+            }
+
+            void Mail(string id)
+            {
+                if (data.desktop.inbox.Exists(m => m.id == id)) return;
+                // Ältere Post ist gelesen; nur was gerade erst kam, leuchtet noch.
+                foreach (var old in data.desktop.inbox) old.read = true;
+                data.desktop.inbox.Insert(0, new MailSave { id = id, time = Time });
+            }
+
+            public void ReadMail(string id)
+            {
+                var mail = data.desktop.inbox.Find(m => m.id == id);
+                if (mail != null) mail.read = true;
+            }
+
+            public void Open(string file)
+            {
+                if (!data.desktop.opened.Contains(file)) data.desktop.opened.Add(file);
+            }
+
+            public void Mark(params string[] files)
+            {
+                foreach (var id in files)
+                {
+                    Open(id);
+                    var file = Array.Find(story.Files.files, f => f.id == id);
+                    if (file != null) data.desktop.marks.Add(new MarkSave { file = id, category = file.category });
+                }
+            }
+
+            public void Upload(string assignment) => data.desktop.uploaded.Add(assignment);
+
+            public void Unlock(string folder)
+            {
+                data.desktop.unlocked.Add(folder);
+                Flag("unlocked_" + folder, true);
+            }
+
+            /// <summary>Ein Gespräch komplett nachspielen, samt eigener Antworten und deren Flags.</summary>
+            void Chat(string id)
+            {
+                var conversation = Array.Find(story.Chats.conversations, c => c.id == id);
+                if (conversation == null || data.phone.started.Contains(id) || conversation.nodes.Length == 0) return;
+                data.phone.started.Add(id);
+
+                var thread = data.phone.threads.Find(t => t.contact == conversation.contact);
+                if (thread == null)
+                {
+                    thread = new ThreadSave { contact = conversation.contact };
+                    data.phone.threads.Add(thread);
+                }
+                thread.lastActivity = ++data.phone.activity;
+
+                var node = conversation.nodes[0];
+                for (int guard = 0; node != null && guard < 20; guard++)
+                {
+                    foreach (var line in node.lines)
+                        thread.messages.Add(new MessageSave { text = line.text, time = Time });
+                    var next = node.next;
+                    if (node.replies.Length > 0)
+                    {
+                        int pick = Choices.TryGetValue(id, out var wanted) ? Mathf.Min(wanted, node.replies.Length - 1) : 0;
+                        var reply = node.replies[pick];
+                        thread.messages.Add(new MessageSave { text = reply.text, own = true, time = Time });
+                        if (reply.flags != null)
+                            foreach (var flag in reply.flags) Flag(flag, true);
+                        next = reply.next;
+                    }
+                    node = string.IsNullOrEmpty(next) ? null : Array.Find(conversation.nodes, n => n.id == next);
+                }
+            }
+        }
+    }
+}
+#endif
