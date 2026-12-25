@@ -6,6 +6,9 @@ namespace Nachtschicht
     /// <summary>Zurück ins Hauptmenü und Beenden.</summary>
     public static class GameSession
     {
+        /// <summary>Nach dem Neuladen gleich den letzten Spielstand fortsetzen (nach dem Tod).</summary>
+        public static bool ContinueOnLoad;
+
         /// <summary>Lädt die Szene neu; dort erscheint wieder das Hauptmenü.</summary>
         public static void Restart()
         {

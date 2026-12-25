@@ -36,6 +36,8 @@ namespace Nachtschicht
         MailApp mail;
         PortalApp portal;
         ViewerApp viewer;
+        CameraApp cameras;
+        GameObject cameraIcon;
 
         readonly List<DesktopWindow> windows = new List<DesktopWindow>();
         readonly Dictionary<string, Button> taskButtons = new Dictionary<string, Button>();
@@ -60,6 +62,7 @@ namespace Nachtschicht
             mail = new MailApp(this);
             portal = new PortalApp(this);
             viewer = new ViewerApp(this);
+            cameras = new CameraApp(this);
             Build();
 
             Story.RegisterAction("mail", a => DeliverMail(a.id));
@@ -118,6 +121,7 @@ namespace Nachtschicht
                 var file = FindFile(w.Key.Substring(5));
                 if (file != null && !IsVisible(file)) w.Close();
             }
+            cameraIcon.SetActive(Story.HasFlag("cameras") || Story.HasFlag("act2"));
             Changed?.Invoke();
             int unread = Inbox.Count(m => !m.read);
             mailBadge.SetActive(unread > 0);
@@ -141,6 +145,8 @@ namespace Nachtschicht
             AddIcon(root, 0, UISprites.Folder, "#e0a23c", "Dateien", () => explorer.Open());
             var mailTile = AddIcon(root, 1, UISprites.Mail, "#3f86d8", "Mail", () => mail.Open());
             AddIcon(root, 2, UISprites.Upload, "#36a271", "Aktenportal", () => portal.Open());
+            cameraIcon = AddIcon(root, 3, UISprites.Video, "#a8433c", "Kameras", () => cameras.Open()).transform.parent.gameObject;
+            cameraIcon.SetActive(false);
 
             var badge = UIFactory.Panel("Badge", mailTile.transform, PcTheme.Bad, false);
             badge.sprite = UISprites.Circle;

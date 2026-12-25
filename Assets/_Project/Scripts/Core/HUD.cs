@@ -295,7 +295,8 @@ namespace Nachtschicht
         public void OpenPeephole()
         {
             var story = StoryDirector.Instance;
-            var picture = story != null && story.HasFlag("visitor") && peepholeVisitor != null ? peepholeVisitor : peepholeImage;
+            bool someone = story != null && story.HasFlag("visitor") || Stalker.Instance != null && Stalker.Instance.IsAtDoor;
+            var picture = someone && peepholeVisitor != null ? peepholeVisitor : peepholeImage;
             peepholeView.texture = picture != null ? (Texture)picture : ProceduralImages.Get("spion");
             GameState.Overlay = true;
             peephole.alpha = 1;

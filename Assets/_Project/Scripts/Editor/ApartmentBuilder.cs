@@ -59,6 +59,7 @@ namespace Nachtschicht.EditorTools
             BuildSystems(player);
             BuildZones(player.controller.transform);
             BuildScares(player.controller);
+            BuildCameras(player.controller);
             BuildPhotos();
 
             PlayerSettings.runInBackground = true;

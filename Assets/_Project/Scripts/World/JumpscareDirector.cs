@@ -47,10 +47,13 @@ namespace Nachtschicht
         float stairsTime;
         float videoTime, videoDelay;
 
+        public static JumpscareDirector Instance { get; private set; }
+
         static StoryDirector Story => StoryDirector.Instance;
 
         void Awake()
         {
+            Instance = this;
             view = player.playerCamera;
             BuildStage();
         }
@@ -80,6 +83,14 @@ namespace Nachtschicht
             if (type == "stoodUp") stoodUp = true;
             else if (type == "inspect" && id == "window") windowChecked = true;
             else if (type == "peephole") Peeked();
+        }
+
+        /// <summary>Er ist in der Wohnung: sofort, ohne Falle und ohne Ruhepause davor.</summary>
+        public IEnumerator Attack()
+        {
+            while (busy) yield return null;
+            busy = true;
+            yield return Run(ScreenScare(Pick("aussendienst")));
         }
 
         // ---- Fallen ----

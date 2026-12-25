@@ -114,7 +114,10 @@
         {"type": "loop", "id": "drone", "value": 0},
         {"type": "wait", "value": 4},
         {"type": "objective", "text": "Geh zurück an den PC."},
-        {"type": "checkpoint"}
+        {"type": "checkpoint"},
+        { "type": "wait", "value": 6 },
+        { "type": "setFlag", "id": "cameras" },
+        { "type": "mail", "id": "hausverwaltung" }
       ]
     },
     {
@@ -270,7 +273,9 @@
         {"type": "wait", "value": 3},
         {"type": "cancelChats", "id": "chef"},
         {"type": "chat", "id": "chef_foto"},
-        {"type": "objective", "text": "Kessler hat geschrieben. Antworte ihm [Tab]."}
+        {"type": "objective", "text": "Kessler hat geschrieben. Antworte ihm [Tab]."},
+        { "type": "wait", "value": 12 },
+        { "type": "thought", "text": "Ich sollte alle paar Minuten auf die Hauskameras sehen." }
       ]
     },
     {

@@ -50,6 +50,21 @@ namespace Nachtschicht
             CursorControl.Set("menu", true);
             Show(mainMenu, true);
             AudioManager.Instance.SetLoop("music_tension", 0.35f, 4f);
+
+            if (GameSession.ContinueOnLoad)
+            {
+                GameSession.ContinueOnLoad = false;
+                cover.alpha = 1;
+                StartCoroutine(ContinueNextFrame());
+            }
+        }
+
+        IEnumerator ContinueNextFrame()
+        {
+            yield return null; // erst müssen alle Systeme gestartet sein
+            yield return null;
+            Continue();
+            if (!starting) cover.alpha = 0; // kein Spielstand: im Menü bleiben
         }
 
         void OnDestroy() => InputRouter.Unhandled -= Pause;
