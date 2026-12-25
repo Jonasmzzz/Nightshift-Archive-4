@@ -20,8 +20,8 @@
       "type": "image",
       "date": "04.06.2021 15:12",
       "size": "2,1 MB",
-      "image": "dog",
-      "text": "Bildunterschrift im Dateikopf: \"Balu, erster Sommer\""
+      "image": "stuhl",
+      "text": "Ein Stuhl in einem Keller. Die Seile hängen noch daran. Bildunterschrift im Dateikopf: „wieder frei“."
     },
     {
       "id": "einkauf",
@@ -39,8 +39,8 @@
       "type": "image",
       "date": "19.09.2022 17:48",
       "size": "3,4 MB",
-      "image": "mountain",
-      "text": "Keine weiteren Angaben."
+      "image": "sack",
+      "text": "Die Datei heißt Wanderung. Das ist keine Wanderung."
     },
     {
       "id": "bewerbung",
@@ -76,9 +76,9 @@
       "type": "image",
       "date": "02.08.2024 14:20",
       "size": "2,8 MB",
-      "image": "beach",
-      "category": "privat",
-      "text": "Zwei Personen am Strand. Eine winkt nicht in die Kamera, sondern an ihr vorbei."
+      "image": "bett",
+      "category": "auffaellig",
+      "text": "Zwei Menschen schlafen. Aufgenommen in ihrem Schlafzimmer, vom Fußende aus. Auf der Decke liegt etwas."
     },
     {
       "id": "rechnung",
@@ -93,13 +93,13 @@
     {
       "id": "geburtstag",
       "folder": "archiv_04",
-      "name": "oma_80.jpg",
+      "name": "IMG_3312.jpg",
       "type": "image",
       "date": "12.03.2025 16:05",
       "size": "3,1 MB",
-      "image": "birthday",
-      "category": "privat",
-      "text": "Kuchen, sieben Kerzen, eine sehr geduldige Jubilarin."
+      "image": "kueche",
+      "category": "auffaellig",
+      "text": "Eine Frau am Küchentisch. Sie sieht auf ihr Handy. Sie hat nicht gemerkt, wer in der Tür steht."
     },
     {
       "id": "rezept",
@@ -114,13 +114,14 @@
     {
       "id": "clip",
       "folder": "archiv_04",
-      "name": "urlaub_clip.mp4",
+      "name": "nacht_clip.mp4",
       "type": "video",
       "date": "03.08.2024 19:11",
       "size": "18 MB",
-      "image": "beach",
-      "category": "privat",
-      "text": "Wellen. Jemand lacht hinter der Kamera."
+      "image": "schlafclip",
+      "category": "auffaellig",
+      "text": "Jemand geht mit der Kamera auf das Bett zu. Man hört nur sein Atmen.",
+      "fps": 3
     },
     {
       "id": "strasse",
@@ -281,7 +282,12 @@
       "date": "12.01.2025 11:20",
       "size": "2 KB",
       "text": "DIENSTANWEISUNG AUSSENDIENST\n\nStufe 1 (Platz verlassen): Sitzungsleitung informieren.\nStufe 2 (unwahre Angaben, Kontakt nach außen): Treppenhaus besetzen.\nStufe 3 (Zugriff auf _system_backup): Platz aufsuchen.\n\nDer Wohnungsschlüssel liegt seit Vertragsunterzeichnung vor (Anlage 7).\nSitzung vor Ort beenden. Datenträger sichern und dem nächsten Platz als Nachlass zuteilen.\n\nVor Zeugen und Einsatzkräften: abbrechen."
-    }
+    },
+    {"id": "s_demir", "folder": "system_backup", "name": "platz1_finale.jpg", "type": "image", "date": "03.10. 03:58", "size": "2,2 MB", "image": "demir", "text": "A. Demir, Platz 1. Er sitzt noch auf dem Stuhl."},
+    {"id": "s_brandt", "folder": "system_backup", "name": "platz2_finale.jpg", "type": "image", "date": "17.02. 04:11", "size": "2,6 MB", "image": "brandt", "text": "L. Brandt, Platz 2. Die Abdrücke an der Wand sind von ihren eigenen Händen."},
+    {"id": "s_wanne", "folder": "system_backup", "name": "kundenwunsch_07.jpg", "type": "image", "date": "11.05. 02:26", "size": "2,4 MB", "image": "wanne", "text": "Dateikopf: „Wunsch erfüllt. Kunde zufrieden.“"},
+    {"id": "s_lager", "folder": "system_backup", "name": "ausruestung.jpg", "type": "image", "date": "23.12. 22:05", "size": "1,8 MB", "image": "werkzeug", "text": "Werkzeug auf einem Tisch, ein Schlüssel, ein Ausdruck. Auf dem Ausdruck ist dein Haus. Ein Fenster ist rot eingekreist."},
+    {"id": "s_rike", "folder": "system_backup", "name": "zugabe_winter.jpg", "type": "image", "date": "heute 01:47", "size": "2,0 MB", "image": "rike_heute", "text": "R. Winter. Das Datum im Bild ist von heute Nacht."}
   ],
   "assignments": [
     {

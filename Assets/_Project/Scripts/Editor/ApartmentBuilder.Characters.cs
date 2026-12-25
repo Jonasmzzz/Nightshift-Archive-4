@@ -14,13 +14,19 @@ namespace Nachtschicht.EditorTools
         const string CharacterDir = Root + "/ThirdParty/Rocketbox/Figuren";
         const string MotionDir = Root + "/ThirdParty/Rocketbox/Bewegungen";
 
-        /// <summary>Außendienst: der ältere Mann. Du: der Mann im Kapuzenpulli (auch der Verfolger). Rike: die Frau.</summary>
-        enum Figur { Aussendienst, Verfolger, Rike }
+        /// <summary>
+        /// Außendienst: der ältere Mann. Du: der Mann im Kapuzenpulli (auch der Verfolger). Rike: die Frau.
+        /// Die übrigen kommen nur auf den Fotos vor.
+        /// </summary>
+        enum Figur { Aussendienst, Verfolger, Rike, Demir, Brandt, Mieterin }
 
         static string ModelPath(Figur who) => CharacterDir + "/" + (who switch
         {
             Figur.Aussendienst => "Male_Adult_03",
             Figur.Verfolger => "Male_Adult_20",
+            Figur.Demir => "Male_Adult_08",
+            Figur.Brandt => "Female_Adult_01",
+            Figur.Mieterin => "Female_Adult_12",
             _ => "Female_Adult_07"
         }) + "_facial.fbx";
 
@@ -81,7 +87,7 @@ namespace Nachtschicht.EditorTools
         static Transform Character(Transform parent, Figur who, Vector3 feet, float yaw, string motion = null,
             float time = 1f, bool sitting = false, float headRoll = 0)
         {
-            motion ??= who == Figur.Rike ? "f_idle_neutral_01" : "m_idle_neutral_01";
+            motion ??= who == Figur.Rike || who == Figur.Brandt || who == Figur.Mieterin ? "f_idle_neutral_01" : "m_idle_neutral_01";
 
             var holder = Group(who.ToString(), parent);
             holder.position = feet;

@@ -9,7 +9,7 @@ Ziel: 60–90 Minuten, deutlich härter (18+), Überwachen als Hauptspiel statt 
 - [x] **U1. Kameras** (25.12., Spieltest offen) – Überwachungskameras am PC (Haustür, Treppe, Etage, Straße). Alle paar Minuten nachsehen, sonst kommt er herein; man versteht immer, was man falsch gemacht hat
 - [ ] **U2. Story neu** (Stream, Katalog, Mutter stehen; Auktion und neue Enden fehlen, siehe STORY.md) – tiefer und mitreißend: eine tote Frau, die Tochter von jemandem; Ende neu, nicht „blöd“; 60–90 Minuten
 - [ ] **U3. Darknet** (Netz mit Stream, Katalog, früheren Plätzen steht; Marktseiten fehlen) – gruselige erfundene Webseiten am PC (Organhandel, Gifte, Menschenhandel, Waffen) mit abschreckenden Bildern
-- [ ] **U4. Bilder** – Archivfotos wie aus dem Darknet: Tatort-Stil, verstörend
+- [x] **U4. Bilder** (25.12.) – gerenderte Tatortfotos mit Blut und Blitzlicht statt der gemalten Bilder; Rückmeldung offen
 - [ ] **U5. Apps** – Miner mit Spielwährung und Laden, Hacking-Werkzeug, eigenes Blockspiel
 - [ ] **U6. Inventar** – Hotbar, Hausschlüssel für neue Räume, kaufbare Kamera zum selbst Aufstellen
 - [ ] **U7. Autofahrt** – gegen Ende ins Auto steigen und durch die Nacht fahren (Retro-Horror)
@@ -26,7 +26,7 @@ Downloads (Modelle) vorher mit Name, Quelle und Größe bestätigen lassen.
 - [x] **4. Regen** – leiser, dumpf statt zischend (25.12.)
 - [x] **5. Knarzen** – Dielen mit trockenen Holz-Knacksern (25.12.)
 - [ ] **6. Story und Ende** – geht in U2 auf
-- [ ] **7. Bilder in den Dateien** – geht in U4 auf
+- [x] **7. Bilder in den Dateien** – in U4 erledigt
 - [x] **8. Plötzlich ist jemand da** – Jumpscares, an Handlungen gekoppelt (25.12.)
 - [ ] **9. Mehr Audio** – z. B. manchmal Stimmen, die reden
 - [x] **10. Hitboxen** – Zielhilfe, auch aus der Nähe (25.12.)

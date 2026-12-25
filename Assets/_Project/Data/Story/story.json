@@ -1139,7 +1139,12 @@
     },
     {"id": "netz_live", "on": "netPage", "target": "live", "actions": [{"type": "wait", "value": 2}, {"type": "thought", "text": "Das ist mein Zimmer. Jetzt gerade."}, {"type": "music", "id": "dread", "value": 0.45}, {"type": "wait", "value": 7}, {"type": "thought", "text": "Die sehen mir zu. Und sie bezahlen dafür."}, {"type": "wait", "value": 4}, {"type": "objective", "text": "Sieh dir im Netz den Katalog an.", "conditions": ["!sawCatalog"]}]},
     {"id": "netz_katalog", "on": "netPage", "target": "katalog", "actions": [{"type": "setFlag", "id": "sawCatalog"}, {"type": "wait", "value": 2.5}, {"type": "thought", "text": "Das sind die Bilder, die ich einsortiert habe."}, {"type": "wait", "value": 6}, {"type": "thought", "text": "Ich habe sie ausgesucht. Jeden einzelnen."}, {"type": "checkpoint"}, {"type": "wait", "value": 14}, {"type": "chat", "id": "mutter_1"}, {"type": "objective", "text": "Jemand schreibt dir. [Tab]", "conditions": ["!act4"]}]},
-    {"id": "mutter_beantwortet", "on": "chatFinished", "target": "mutter_1", "actions": [{"type": "wait", "value": 3}, {"type": "objective", "text": ""}]}
+    {"id": "mutter_beantwortet", "on": "chatFinished", "target": "mutter_1", "actions": [{"type": "wait", "value": 3}, {"type": "objective", "text": ""}]},
+    {"id": "keller_stuhl", "on": "fileOpened", "target": "hund", "actions": [{"type": "wait", "value": 2.5}, {"type": "thought", "text": "Was zum ... Das sind Flecken auf dem Boden."}, {"type": "wait", "value": 4}, {"type": "thought", "text": "Wir sollen nur einstufen. Nicht hinschauen."}]},
+    {"id": "wanderung_sack", "on": "fileOpened", "target": "berge", "actions": [{"type": "wait", "value": 2}, {"type": "thought", "text": "Das ist keine Puppe."}, {"type": "music", "id": "dread", "value": 0.4}, {"type": "wait", "value": 5}, {"type": "thought", "text": "Gestellt. Das muss gestellt sein."}]},
+    {"id": "finale_demir", "on": "fileOpened", "target": "s_demir", "actions": [{"type": "wait", "value": 3}, {"type": "thought", "text": "Platz 1. An der Wand steht „Schau hin“."}]},
+    {"id": "lager_gesehen", "on": "fileOpened", "target": "s_lager", "actions": [{"type": "wait", "value": 3}, {"type": "sound", "id": "sting"}, {"type": "thought", "text": "Das ist mein Fenster."}]},
+    {"id": "rike_lebt", "on": "fileOpened", "target": "s_rike", "actions": [{"type": "setFlag", "id": "knowsRikeLives"}, {"type": "wait", "value": 2}, {"type": "music", "id": "dread", "value": 0.55}, {"type": "thought", "text": "01:47. Heute."}, {"type": "wait", "value": 4}, {"type": "thought", "text": "Sie lebt. Rike lebt noch."}]}
   ],
   "endings": [
     {

@@ -47,9 +47,9 @@ namespace Nachtschicht
 
         static readonly (string file, string title, string note)[] Offers =
         {
-            ("strand", "Paar, Sommerurlaub", "Wohnort aus den Bilddaten. Die Frau sieht an der Kamera vorbei."),
-            ("geburtstag", "Gerda M., 80", "Lebt allein. Schlüssel liegt laut Familienchat unter dem Blumentopf."),
-            ("clip", "Stimme hinter der Kamera", "Arbeitet nachts. Fährt danach mit dem Rad."),
+            ("strand", "Paar, 2. OG", "Schlafen tief. Zweitschlüssel beim Hausmeister."),
+            ("geburtstag", "M. Kranz, 34", "Lebt allein. Schlüssel liegt unter dem Blumentopf."),
+            ("clip", "Schläfer, 16 Sekunden", "Wacht nicht auf. Auch nicht, wenn man ganz nah herangeht."),
             ("strasse", "Mann, 2. OG, Fenster zur Straße", "Sitzt mit dem Rücken zum Fenster. Du kennst ihn."),
             ("w_zelt", "R. Winter", "Zuschlag erteilt. 3. November.")
         };
@@ -160,20 +160,36 @@ namespace Nachtschicht
                 UIFactory.Height(UIFactory.Text(list, "Noch keine Auswahl. Platz 4 arbeitet.", 18, PcTheme.Muted), 30);
         }
 
+        static readonly (string image, string title, string note)[] Seats =
+        {
+            ("demir", "A. Demir  ·  Platz 1  ·  Finale abgeschlossen",
+                "Hat die Kameras nach der zweiten Stunde abgeklebt. Hat nichts genützt.\nAufzeichnung 1.900 TSC · 4,1 von 5"),
+            ("brandt", "L. Brandt  ·  Platz 2  ·  Finale abgeschlossen",
+                "Wollte Platz 5 nicht benennen. Zuschauer: „langweilig, aber das Ende lohnt“.\nAufzeichnung 2.400 TSC · 4,4 von 5"),
+            ("rike_heute", "R. Winter  ·  Platz 4  ·  <color=#e7a445>ZUGABE läuft</color>",
+                "Publikumsliebling. 2.911 Zuschauer beim Finale. Auf Wunsch der Zuschauer nicht beendet.\nAufnahme von heute Nacht."),
+            ("wanne", "Kundenwunsch 07  ·  Zuschlag 6.800 TSC",
+                "„Bitte im Bad. Das Wasser zuerst.“\nGeliefert."),
+            ("werkzeug", "Aus dem Lager  ·  für die laufende Staffel",
+                "Säge, Brecheisen, Verbandskasten (damit es länger dauert), ein Schlüssel.\nGebote auf die Reihenfolge offen.")
+        };
+
         void BuildSeats()
         {
-            const string red = "<color=#e0626a>", grey = "<color=#8d9bb3>";
-            var text = UIFactory.Text(page,
-                "<size=22><b>Platz 4 · bisherige Staffeln</b></size>\n\n" +
-                $"<b>A. Demir</b>   {red}Finale abgeschlossen</color>\n{grey}Hat die Kameras nach der zweiten Stunde abgeklebt. Hat nichts genützt.\n" +
-                "Aufzeichnung 1.900 TSC · 4,1 von 5</color>\n\n" +
-                $"<b>L. Brandt</b>   {red}Finale abgeschlossen</color>\n{grey}Wollte Platz 5 nicht benennen. Zuschauer: „langweilig, aber das Ende lohnt“.\n" +
-                "Aufzeichnung 2.400 TSC · 4,4 von 5</color>\n\n" +
-                $"<b>R. Winter</b>   {red}Finale abgeschlossen</color>\n{grey}Publikumsliebling. 2.911 Zuschauer um 03:58.\n" +
-                "Aufzeichnung 3.200 TSC · 4,9 von 5 · „man hört sie noch, als das Bild schon aus ist“</color>\n\n" +
-                $"<b>Du</b>   <color=#2f9366>läuft</color>",
-                17, PcTheme.Text);
-            text.rectTransform.Stretch(10, 10, 6, 6);
+            var list = UIFactory.ScrollList(page, out var root, 10, 10);
+            root.Stretch();
+            foreach (var seat in Seats)
+            {
+                var row = UIFactory.Panel("Seat", list, PcTheme.Card, false).Rounded(8);
+                UIFactory.Height(row, 214);
+                var shot = UIFactory.Rect("Bild", row.transform).Place(0, 0.5f, 8, 0, 318, 198)
+                    .gameObject.AddComponent<RawImage>();
+                shot.texture = ProceduralImages.Get(seat.image);
+                var text = UIFactory.Text(row.transform,
+                    $"<color=#e0626a><b>{seat.title}</b></color>\n<size=15>{seat.note}</size>", 18, PcTheme.Text,
+                    TextAlignmentOptions.TopLeft);
+                text.rectTransform.Stretch(340, 10, 10, 10);
+            }
         }
 
         // ---- Laufender Betrieb ----

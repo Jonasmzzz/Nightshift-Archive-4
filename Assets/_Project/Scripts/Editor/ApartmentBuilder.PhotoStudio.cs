@@ -30,6 +30,7 @@ namespace Nachtschicht.EditorTools
             var door = DoorPhoto();
             var street = StreetPhoto();
             var camp = CampPhoto();
+            var crimes = CrimePhotos();
 
             moon.enabled = true;
             RenderSettings.fog = fog;
@@ -43,29 +44,11 @@ namespace Nachtschicht.EditorTools
                 new PhotoLibrary.Photo { key = "zelt", texture = camp }
             };
             photos.AddRange(real);
-            foreach (var key in new[] { "beach", "mountain", "dog", "birthday" })
-                photos.Add(new PhotoLibrary.Photo { key = key, texture = Painted("foto_" + key, key, 800, 500) });
-            // Der Urlaubsclip: eine kurze Schleife aus Einzelbildern (eine Wellenbewegung).
-            for (int i = 0; i < 16; i++)
-                photos.Add(new PhotoLibrary.Photo
-                {
-                    key = "beach_" + i,
-                    texture = Painted("clip_" + i, "beach", 480, 300, i / 16f * Mathf.PI * 2f / 1.6f)
-                });
+            photos.AddRange(crimes);
 
             GameObject.Find("Game").AddComponent<PhotoLibrary>().photos = photos.ToArray();
             GameObject.Find("Game").GetComponent<HUD>().peepholeImage = stairs;
             GameObject.Find("Game").GetComponent<HUD>().peepholeVisitor = visitor;
-        }
-
-        static Texture2D Painted(string name, string key, int width, int height, float time = 0)
-        {
-            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
-            texture.SetPixels(PhotoPainter.Paint(key, width, height, time));
-            var path = $"{Root}/Art/Generated/{name}.png";
-            File.WriteAllBytes(path, texture.EncodeToPNG());
-            Object.DestroyImmediate(texture);
-            return ImportPhoto(path);
         }
 
         static Texture2D ImportPhoto(string path)

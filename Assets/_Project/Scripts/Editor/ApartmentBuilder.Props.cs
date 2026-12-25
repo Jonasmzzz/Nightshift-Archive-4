@@ -441,9 +441,6 @@ namespace Nachtschicht.EditorTools
         {
             var decor = Group("Wandschmuck", parent);
 
-            Picture(decor, "mountain", new Vector3(1.38f, 1.55f, 2.19f), new Vector2(0.48f, 0.3f), Quaternion.identity);
-            Picture(decor, "beach", new Vector3(-2.19f, 1.55f, -1.05f), new Vector2(0.56f, 0.35f), Quaternion.Euler(0, -90, 0));
-            Picture(decor, "dog", new Vector3(-2.19f, 1.62f, -0.35f), new Vector2(0.34f, 0.215f), Quaternion.Euler(0, -90, 0));
 
             // Wanduhr, bleibt auf kurz nach Mitternacht.
             var clock = new Vector3(1.42f, 2.05f, 2.195f);
@@ -457,18 +454,6 @@ namespace Nachtschicht.EditorTools
             // Steckdosen
             foreach (var x in new[] { 1.02f, 1.12f })
                 Box("Steckdose", decor, new Vector3(x, 0.24f, 2.195f), new Vector3(0.078f, 0.078f, 0.012f), trim, false, 0.008f);
-        }
-
-        /// <summary>Gerahmtes Bild; "rotation" dreht die Vorderseite (Standard: nach -Z).</summary>
-        static void Picture(Transform parent, string key, Vector3 position, Vector2 size, Quaternion rotation)
-        {
-            var group = Group("Bild " + key, parent);
-            var frame = Box("Rahmen", group, position, new Vector3(size.x + 0.05f, size.y + 0.05f, 0.022f), black, false, 0.006f);
-            frame.transform.rotation = rotation;
-
-            var material = Mat("Bild_" + key, "#8c8c8c", 0.3f);
-            material.SetTexture("_BaseMap", Painted("foto_" + key, key, 800, 500));
-            Quad("Foto", group, position + rotation * new Vector3(0, 0, -0.012f), size, material, rotation);
         }
 
         static void BuildHallwayProps()

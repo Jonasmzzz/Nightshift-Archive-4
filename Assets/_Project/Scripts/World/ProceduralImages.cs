@@ -36,10 +36,6 @@ namespace Nachtschicht
             var c = new Canvas2D();
             switch (key)
             {
-                case "beach": Beach(c, time); break;
-                case "birthday": Birthday(c); break;
-                case "dog": Dog(c); break;
-                case "mountain": Mountain(c); break;
                 case "street": Street(c); break;
                 case "door": Door(c); break;
                 case "spion": Spion(c); break;
@@ -109,74 +105,6 @@ namespace Nachtschicht
             }
 
             static byte Clamp(int v) => (byte)Mathf.Clamp(v, 0, 255);
-        }
-
-        static void Beach(Canvas2D c, float time)
-        {
-            c.Gradient(100, 100, "#cfe6ee", "#4d8fc4");
-            c.Ellipse(250, 165, 17, 17, "#ffe7a0");
-            c.Rect(0, 55, Width, 48, "#2f7f9e");
-            for (int i = 0; i < 26; i++)
-            {
-                int x = (int)((i * 47 + time * 22) % (Width + 30)) - 15;
-                int y = 60 + (i * 13) % 40;
-                c.Rect(x, y, 14, 1, "#a8dbe4");
-            }
-            int surf = Mathf.RoundToInt(Mathf.Sin(time * 2f) * 4f);
-            c.Rect(0, 55 + surf, Width, 3, "#e9f6f4");
-            c.Rect(0, 0, Width, 55 + surf, "#d9bd84");
-            c.Rect(70, 18, 3, 52, "#6b4a30");
-            c.Triangle(71, 62, 34, 20, "#c5453c");
-            c.Rect(190, 30, 8, 24, "#3b3f55");
-            c.Ellipse(194, 59, 5, 5, "#c99572");
-            c.Rect(206, 30, 7, 18, "#8a3f4f");
-            c.Ellipse(209, 53, 4, 4, "#c99572");
-        }
-
-        static void Birthday(Canvas2D c)
-        {
-            c.Fill("#8a6a52");
-            c.Rect(0, 0, Width, 60, "#4a3226");
-            c.Rect(60, 55, 200, 14, "#e8dfcf");
-            c.Rect(125, 69, 70, 34, "#e7b9b0");
-            c.Rect(125, 86, 70, 5, "#a8505a");
-            for (int i = 0; i < 7; i++)
-            {
-                c.Rect(132 + i * 9, 103, 3, 16, "#f5f0e0");
-                c.Ellipse(133 + i * 9, 123, 2, 4, "#ffc861");
-            }
-            c.Ellipse(50, 150, 18, 23, "#c9484f");
-            c.Ellipse(84, 165, 16, 20, "#4a78b5");
-            c.Ellipse(265, 155, 19, 24, "#d9a63c");
-            c.Ellipse(230, 100, 16, 18, "#d8a888");
-            c.Ellipse(230, 114, 17, 9, "#cfcfcf");
-            c.Rect(210, 69, 40, 18, "#5d6e58");
-        }
-
-        static void Dog(Canvas2D c)
-        {
-            c.Gradient(90, 110, "#d7e9f0", "#7fb2d8");
-            c.Rect(0, 0, Width, 92, "#5c8a45");
-            c.Ellipse(165, 70, 48, 28, "#a5723f");
-            c.Ellipse(212, 102, 24, 23, "#a5723f");
-            c.Ellipse(195, 112, 8, 17, "#6e4726");
-            c.Ellipse(233, 96, 12, 9, "#c99a68");
-            c.Ellipse(242, 98, 4, 3, "#1c1410");
-            c.Ellipse(219, 108, 3, 3, "#1c1410");
-            foreach (int x in new[] { 130, 148, 182, 198 }) c.Rect(x, 30, 9, 28, "#8d5f33");
-            c.Ellipse(108, 90, 18, 6, "#a5723f");
-            c.Ellipse(70, 34, 10, 10, "#d9463e");
-        }
-
-        static void Mountain(Canvas2D c)
-        {
-            c.Gradient(0, Height, "#f0c9a0", "#46557f");
-            c.Triangle(90, 40, 110, 110, "#4b4a5e");
-            c.Triangle(90, 122, 31, 28, "#e8ecf2");
-            c.Triangle(225, 40, 125, 135, "#383a4e");
-            c.Triangle(225, 143, 34, 32, "#dfe4ee");
-            c.Rect(0, 0, Width, 42, "#2c3b2e");
-            for (int x = 8; x < Width; x += 17) c.Triangle(x, 34, 7, 22 + x % 13, "#1d2a22");
         }
 
         static void Street(Canvas2D c)
