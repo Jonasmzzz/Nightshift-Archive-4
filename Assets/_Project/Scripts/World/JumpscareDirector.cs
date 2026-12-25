@@ -323,7 +323,7 @@ namespace Nachtschicht
             var eye = cam.position;
             side = Flat(side);
             float distance = 0.47f;
-            if (Physics.Raycast(eye, side, out var wall, distance + 0.2f, ~0, QueryTriggerInteraction.Ignore))
+            if (Physics.Raycast(eye, side, out var wall, distance + 0.2f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
                 distance = Mathf.Max(0.3f, wall.distance - 0.12f);
 
             var target = eye + side * distance - Vector3.up * 0.03f;
@@ -466,11 +466,11 @@ namespace Nachtschicht
             feet = spot;
             var eye = view.transform.position;
             var head = new Vector3(spot.x, eye.y - 0.1f, spot.z);
-            if (Physics.Linecast(eye, head, ~0, QueryTriggerInteraction.Ignore)) return false;
-            if (!Physics.Raycast(head, Vector3.down, out var ground, 2.4f, ~0, QueryTriggerInteraction.Ignore)) return false;
+            if (Physics.Linecast(eye, head, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) return false;
+            if (!Physics.Raycast(head, Vector3.down, out var ground, 2.4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) return false;
             if (ground.distance < 1.1f) return false;
             feet = ground.point;
-            return !Physics.CheckCapsule(feet + Vector3.up * 0.45f, feet + Vector3.up * 1.4f, 0.16f, ~0,
+            return !Physics.CheckCapsule(feet + Vector3.up * 0.45f, feet + Vector3.up * 1.4f, 0.16f, Physics.DefaultRaycastLayers,
                 QueryTriggerInteraction.Ignore);
         }
 
@@ -482,7 +482,7 @@ namespace Nachtschicht
             if (Mathf.Abs(view.transform.forward.y) > 0.45f) return false;
             var ahead = Flat(view.transform.forward);
             float free = 8.5f;
-            if (Physics.SphereCast(eye, 0.18f, ahead, out var hit, free, ~0, QueryTriggerInteraction.Ignore))
+            if (Physics.SphereCast(eye, 0.18f, ahead, out var hit, free, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
                 free = hit.distance;
             if (free < minimum) return false;
             return Standing(player.transform.position + ahead * (free - 0.35f), out feet);

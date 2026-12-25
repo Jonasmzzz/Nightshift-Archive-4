@@ -43,6 +43,9 @@ namespace Nachtschicht
         void Awake()
         {
             controller = GetComponent<CharacterController>();
+            // Die Augen sitzen in der eigenen Kapsel: ohne diese Ebene trifft der Blick nach unten
+            // den eigenen Körper statt Lichtschalter oder Riegel.
+            gameObject.layer = LayerMask.NameToLayer("Ignore Raycast");
             cameraRest = playerCamera.transform.localPosition;
             yaw = transform.eulerAngles.y;
         }
