@@ -18,13 +18,22 @@ namespace Nachtschicht
         public void OnDrag(PointerEventData eventData)
         {
             if (!ToLocal(eventData, out var local)) return;
+            window.localPosition = Inside(window, local + grabOffset);
+        }
+
+        /// <summary>
+        /// Das Fenster bleibt ganz auf der Arbeitsfläche: nie hinter der Taskleiste, nie über den Monitorrand.
+        /// </summary>
+        static Vector2 Inside(RectTransform window, Vector2 target)
+        {
             var area = ((RectTransform)window.parent).rect;
-            var target = local + grabOffset;
             float halfW = window.rect.width * 0.5f, halfH = window.rect.height * 0.5f;
-            // Ein Stück Titelleiste bleibt immer greifbar.
-            target.x = Mathf.Clamp(target.x, area.xMin - halfW + 80, area.xMax + halfW - 80);
-            target.y = Mathf.Clamp(target.y, area.yMin - halfH + 90, area.yMax - halfH);
-            window.localPosition = target;
+            target.x = window.rect.width >= area.width
+                ? area.center.x : Mathf.Clamp(target.x, area.xMin + halfW, area.xMax - halfW);
+            // Passt es in der Höhe nicht, bleibt die Titelleiste oben erreichbar.
+            target.y = window.rect.height >= area.height
+                ? area.yMax - halfH : Mathf.Clamp(target.y, area.yMin + halfH, area.yMax - halfH);
+            return target;
         }
 
         bool ToLocal(PointerEventData eventData, out Vector2 local) =>

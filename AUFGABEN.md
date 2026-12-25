@@ -12,7 +12,7 @@ Liste vom 25.12.2026. Wird einzeln abgearbeitet, von oben nach unten.
 - [x] **8. Plötzlich ist jemand da** – zufällige Jumpscares: hinter dir, rennt auf dich zu, Fenster, Blackout, Vollbild (25.12.)
 - [ ] **9. Mehr Audio** – z. B. manchmal Stimmen, die reden
 - [x] **10. Hitboxen** – Zielhilfe: kleine Dinge lassen sich auch knapp daneben benutzen (25.12.)
-- [ ] **11. Fehler am PC** – Fenster rutschen über die Taskleiste
+- [x] **11. Fehler am PC** – Fenster bleiben auf der Arbeitsfläche (25.12.)
 - [ ] **12. Guckloch** – Rauschen und eine Animation, wie man hineinschaut
 - [x] **Zusatz (25.12.)** – Geräusche mit Varianten und viel seltener, Haus und Treppenhaus mit echten Texturen und Modellen
 - [ ] **13. Draußen** – mehr Geschehen, Lichter gehen an und aus
