@@ -301,9 +301,16 @@ namespace Nachtschicht
             peephole.alpha = 1;
         }
 
+        /// <summary>Jetzt steht doch jemand davor (Schreckmoment, während man noch schaut).</summary>
+        public void ShowPeepholeVisitor()
+        {
+            if (peepholeVisitor != null) peepholeView.texture = peepholeVisitor;
+        }
+
         public bool ClosePeephole()
         {
             if (!GameState.Overlay) return false;
+            if (GameState.Scare) return true;
             GameState.Overlay = false;
             peephole.alpha = 0;
             return true;

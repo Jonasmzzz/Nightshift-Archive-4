@@ -310,6 +310,8 @@ namespace Nachtschicht
             return window;
         }
 
+        public bool IsWindowOpen(string key) => windows.Exists(w => w.Key == key);
+
         public void CloseAllWindows()
         {
             foreach (var w in windows.ToArray()) w.Close();

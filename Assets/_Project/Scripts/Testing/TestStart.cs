@@ -78,6 +78,7 @@ namespace Nachtschicht
             run.Flag("powerOut", false);
             run.Flag("visitorComing", false);
             run.Unlock("system_backup");
+            run.Flag(JumpscareDirector.LurkFlag("treppe"), false);
             if (index == 6) return run.Live("backup_offen");
 
             run.Event("backup_offen");
@@ -154,6 +155,9 @@ namespace Nachtschicht
                         case "mail": Mail(a.id); break;
                         case "chat": Chat(a.id); break;
                         case "loop": Loop(a.id, a.value); break;
+                        case "jumpscare":
+                            if (JumpscareDirector.IsTrap(a.id)) Flag(JumpscareDirector.LurkFlag(a.id), true);
+                            break;
                     }
                 }
             }
@@ -179,7 +183,7 @@ namespace Nachtschicht
             void World()
             {
                 var world = data.world;
-                var player = UnityEngine.Object.FindFirstObjectByType<FirstPersonController>();
+                var player = UnityEngine.Object.FindAnyObjectByType<FirstPersonController>();
                 world.position = player.transform.position;
                 world.yaw = player.Yaw;
                 world.seated = true;

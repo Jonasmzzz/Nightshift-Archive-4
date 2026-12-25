@@ -7,14 +7,20 @@ using UnityEngine.UI;
 namespace Nachtschicht
 {
     /// <summary>
-    /// Die Jumpscares. Zeitpunkt und Art sind jedes Mal neu ausgewürfelt, nie zweimal dieselbe hintereinander.
-    /// Manche lauern erst: Sie warten, bis man sich umdreht, aufsteht oder aus dem Fenster sieht.
-    /// Feste Stellen der Geschichte rufen sie über die Aktion "jumpscare" auf (id = Art, text = Gestalt,
-    /// value = höchste Verzögerung in Sekunden).
+    /// Die Jumpscares. Keiner platzt aus dem Nichts herein: Ein Ereignis der Geschichte legt ihn auf die Lauer
+    /// (Aktion "jumpscare", id = Name der Falle), und erst eine eigene Handlung löst ihn aus – nachdem es vorher
+    /// so aussah, als wäre da niemand. Jede Falle schnappt nur einmal zu und steckt in Flags (wird gespeichert).
+    /// id "screen" ist für Stellen, an denen er ohnehin vor einem steht (text = Gestalt, value = Verzögerung).
     /// </summary>
     public class JumpscareDirector : MonoBehaviour
     {
-        public enum Kind { None, Screen, Behind, Rush, Window, Blackout, StandUp }
+        // spion: zweiter Blick durch den Türspion. fenster: wegsehen und wieder hinsehen. stuhl: beim Aufstehen.
+        // treppe: nach der Sicherung rennt er los. video: während Rikes Aufnahme läuft.
+        static readonly string[] Traps = { "spion", "fenster", "stuhl", "treppe", "video" };
+        const string Lurking = "lauert_", Done = "erschreckt_";
+
+        public static bool IsTrap(string id) => System.Array.IndexOf(Traps, id) >= 0;
+        public static string LurkFlag(string id) => Lurking + id;
 
         public FirstPersonController player;
         public ScareFigure[] figures;
@@ -22,18 +28,26 @@ namespace Nachtschicht
         public Transform windowSpot;
 
         const float StageDepth = -60f;
+        /// <summary>So lange ist nach einem Schreck mindestens Ruhe.</summary>
+        const float Calm = 60f;
 
         Camera view, stage;
         RenderTexture stageImage;
         CanvasGroup stageGroup, blackGroup;
         RectTransform stageRect;
+        FuseBox fuseBox;
 
-        float nextAt = -1, armedUntil, ambientAt;
-        Kind armed, last;
-        bool busy, stoodUp;
-        ScareFigure lurking;
-        float lurkTime;
-        bool whispered;
+        float calmUntil, ambientAt = -1;
+        bool busy, stoodUp, windowChecked;
+
+        int peeks;                          // Blicke durch den Spion, seit er lauert
+        float peekTime;
+        int windowStep;                     // 0 noch nicht hingesehen, 1 hingesehen, 2 wieder weggesehen
+        float windowTime, windowGaze, windowDelay;
+        float stairsTime;
+        float videoTime, videoDelay;
+
+        static StoryDirector Story => StoryDirector.Instance;
 
         void Awake()
         {
@@ -43,8 +57,16 @@ namespace Nachtschicht
 
         void Start()
         {
+            fuseBox = FindAnyObjectByType<FuseBox>();
             GameEvents.Raised += OnSignal;
-            StoryDirector.Instance.RegisterAction("jumpscare", a => StartCoroutine(Scripted(a.id, a.text, a.value)));
+            Story.RegisterAction("jumpscare", a =>
+            {
+                if (IsTrap(a.id))
+                {
+                    if (!Story.HasFlag(Done + a.id)) Story.SetFlag(Lurking + a.id);
+                }
+                else StartCoroutine(Sudden(a.text, a.value));
+            });
         }
 
         void OnDestroy()
@@ -56,59 +78,152 @@ namespace Nachtschicht
         void OnSignal(string type, string id)
         {
             if (type == "stoodUp") stoodUp = true;
+            else if (type == "inspect" && id == "window") windowChecked = true;
+            else if (type == "peephole") Peeked();
         }
 
-        // ---- Zufall ----
+        // ---- Fallen ----
+
+        static bool Lurks(string trap) => Story.HasFlag(Lurking + trap);
+
+        bool Free => !GameState.Seated && !GameState.Overlay && !GameState.PhoneOpen;
 
         bool Quiet()
         {
-            var story = StoryDirector.Instance;
-            if (story == null || !story.Running || !story.HasFlag("knocked")) return true;
+            if (Story == null || !Story.Running || !Story.HasFlag("knocked")) return true;
             if (GameState.Blocked || GameState.Ended || GameState.Locked || GameState.Hidden) return true;
-            if (story.HasFlag("visitor") || story.HasFlag("fled")) return true;
-            return story.Countdown > 0 && story.Countdown < 25f;
-        }
-
-        static float Pause()
-        {
-            int act = StoryDirector.Instance.Act;
-            if (act >= 4) return Random.Range(35f, 90f);
-            if (act == 3) return Random.Range(55f, 150f);
-            return Random.Range(75f, 200f);
+            if (Story.HasFlag("visitor") || Story.HasFlag("fled")) return true;
+            return Story.Countdown > 0 && Story.Countdown < 25f;
         }
 
         void Update()
         {
-            stoodUp &= !busy;
-            if (busy) return;
-            if (Quiet())
+            if (busy || Quiet())
             {
-                if (lurking != null) Vanish();
-                armed = Kind.None;
-                if (nextAt > 0) nextAt = Mathf.Max(nextAt, Time.time + 12f);
-                stoodUp = false;
+                stoodUp = windowChecked = false;
                 return;
             }
-
-            if (nextAt < 0)
-            {
-                nextAt = Time.time + Random.Range(30f, 110f);
-                ambientAt = Time.time + Random.Range(45f, 100f);
-            }
+            Expire();
             Ambient();
-
-            if (armed == Kind.None)
+            if (Time.time >= calmUntil)
             {
-                if (Time.time >= nextAt) Arm();
+                if (!busy) Chair();
+                if (!busy) Window();
+                if (!busy) Stairs();
+                if (!busy) Video();
             }
-            else TryArmed();
-            stoodUp = false;
+            stoodUp = windowChecked = false;
+        }
+
+        /// <summary>Was zu seinem Akt nicht mehr passt, wird nicht nachgeholt.</summary>
+        void Expire()
+        {
+            foreach (var trap in Traps)
+                if (Lurks(trap) && (Story.Act >= 4 || Story.Act >= 3 && (trap == "spion" || trap == "fenster")))
+                    Story.SetFlag(Lurking + trap, false);
+        }
+
+        void Spring(string trap, IEnumerator scare)
+        {
+            Story.SetFlag(Lurking + trap, false);
+            Story.SetFlag(Done + trap);
+            Fire(scare);
+        }
+
+        /// <summary>Erster Blick: niemand. Dann klopft es. Zweiter Blick: ...</summary>
+        void Peeked()
+        {
+            if (busy || Quiet() || !Lurks("spion") || Time.time < calmUntil) return;
+            if (peeks > 0 && Time.time - peekTime < 2f) return;
+            peekTime = Time.time;
+            if (++peeks == 1) StartCoroutine(Lure());
+            else Spring("spion", PeepholeScare(Pick("aussendienst")));
+        }
+
+        /// <summary>Lockt einen zurück an die Tür.</summary>
+        IEnumerator Lure()
+        {
+            yield return new WaitForSeconds(Random.Range(5f, 8f));
+            if (Quiet() || !Lurks("spion") || peeks != 1 || GameState.Overlay) yield break;
+            AudioManager.Instance.PlayAtAnchor("knock", "door", 0.7f);
+            yield return new WaitForSeconds(1.6f);
+            if (Lurks("spion") && peeks == 1) HUD.Instance.Think("Das kam von der Tür.", 2.5f);
+        }
+
+        void Chair()
+        {
+            if (Lurks("stuhl") && stoodUp) Spring("stuhl", StandUpScare(Pick("verfolger")));
+        }
+
+        /// <summary>Hinsehen (nichts), wegsehen, wieder hinsehen.</summary>
+        void Window()
+        {
+            if (!Lurks("fenster"))
+            {
+                windowStep = 0;
+                windowGaze = 0;
+                return;
+            }
+            bool looking = Free && LooksAtWindow();
+            if (windowStep == 0)
+            {
+                windowGaze = looking ? windowGaze + Time.deltaTime : 0;
+                if (!windowChecked && windowGaze < 1.2f) return;
+                windowStep = 1;
+                windowTime = Time.time;
+                windowGaze = 0;
+                windowDelay = Random.Range(0.25f, 0.9f);
+            }
+            else if (windowStep == 1)
+            {
+                var to = windowSpot.position - view.transform.position;
+                if (!InRoom() || Vector3.Angle(view.transform.forward, to) > 70f) windowStep = 2;
+            }
+            else if (Time.time - windowTime > 4f)
+            {
+                windowGaze = looking ? windowGaze + Time.deltaTime : 0;
+                if (windowGaze > windowDelay) Spring("fenster", WindowScare(Pick("rike")));
+            }
+        }
+
+        /// <summary>Die Sicherung ist drin, alles gut. Bis man sich umdreht.</summary>
+        void Stairs()
+        {
+            if (!Lurks("treppe"))
+            {
+                stairsTime = 0;
+                return;
+            }
+            stairsTime += Time.deltaTime;
+            if (stairsTime < 2.5f || !Free) return;
+            // Am liebsten im Flur oder Treppenhaus; wer schnell zurück ist, den erwischt es im Zimmer.
+            if (InRoom() && stairsTime < 25f) return;
+            if (fuseBox != null)
+            {
+                var box = fuseBox.transform.position - view.transform.position;
+                if (box.magnitude < 2f && Vector3.Angle(view.transform.forward, box) < 70f) return;
+            }
+            if (RushSpot(out var from, 2.4f)) Spring("treppe", RushScare(Pick("verfolger"), from));
+        }
+
+        void Video()
+        {
+            if (!Lurks("video"))
+            {
+                videoTime = videoDelay = 0;
+                return;
+            }
+            if (!GameState.Seated || GameState.PhoneOpen || !DesktopOS.Instance.IsWindowOpen("file_s_video")) return;
+            if (videoDelay <= 0) videoDelay = Random.Range(8f, 13f);
+            videoTime += Time.deltaTime;
+            if (videoTime >= videoDelay) Spring("video", ScreenScare(Pick("rike")));
         }
 
         /// <summary>Leise Kleinigkeiten dazwischen, die nichts ankündigen.</summary>
         void Ambient()
         {
-            if (Time.time < ambientAt || armed != Kind.None) return;
+            if (ambientAt < 0) ambientAt = Time.time + Random.Range(45f, 100f);
+            if (Time.time < ambientAt) return;
             ambientAt = Time.time + Random.Range(70f, 180f);
             string[] sounds = { "whisper", "creak", "tap", "knock", "steps_hall", "breath" };
             string[] places = { "door", "hallway", "window", "stairs", "desk" };
@@ -118,74 +233,8 @@ namespace Nachtschicht
             AudioManager.Instance.PlayAtAnchor(sounds[pick], place, Random.Range(0.25f, 0.55f));
         }
 
-        void Arm()
-        {
-            var options = new List<Kind>();
-            void Add(Kind kind, int weight)
-            {
-                if (kind == last) return;
-                for (int i = 0; i < weight; i++) options.Add(kind);
-            }
-
-            if (GameState.Seated)
-            {
-                Add(Kind.Screen, 2);
-                Add(Kind.StandUp, 3);
-            }
-            else if (GameState.Overlay || GameState.PhoneOpen) Add(Kind.Screen, 2);
-            else
-            {
-                Add(Kind.Behind, 4);
-                Add(Kind.Rush, 3);
-                Add(Kind.Blackout, 2);
-                Add(Kind.Screen, 1);
-                if (InRoom()) Add(Kind.Window, 3);
-            }
-            if (options.Count == 0) options.Add(Kind.Screen);
-
-            armed = options[Random.Range(0, options.Count)];
-            armedUntil = Time.time + Random.Range(35f, 70f);
-            whispered = false;
-        }
-
-        void TryArmed()
-        {
-            bool free = !GameState.Seated && !GameState.Overlay && !GameState.PhoneOpen;
-            if (lurking == null && Time.time > armedUntil)
-            {
-                // Hat nicht gepasst: bald etwas anderes.
-                armed = Kind.None;
-                nextAt = Time.time + Random.Range(10f, 30f);
-                return;
-            }
-
-            switch (armed)
-            {
-                case Kind.Screen:
-                    Fire(ScreenScare(Pick()));
-                    break;
-                case Kind.StandUp:
-                    if (stoodUp) Fire(StandUpScare(Pick()));
-                    break;
-                case Kind.Behind:
-                    Lurk(free);
-                    break;
-                case Kind.Rush:
-                    if (free && RushSpot(out var from, 3.2f)) Fire(RushScare(Pick("aussendienst", "verfolger"), from));
-                    break;
-                case Kind.Window:
-                    if (free && LooksAtWindow()) Fire(WindowScare(Pick("rike", "aussendienst")));
-                    break;
-                case Kind.Blackout:
-                    if (free) Fire(BlackoutScare(Pick()));
-                    break;
-            }
-        }
-
         void Fire(IEnumerator scare)
         {
-            last = armed;
-            armed = Kind.None;
             busy = true;
             StartCoroutine(Run(scare));
         }
@@ -194,35 +243,23 @@ namespace Nachtschicht
         {
             yield return scare;
             GameState.Scare = false;
+            HUD.Instance.ClosePeephole();
             blackGroup.alpha = stageGroup.alpha = 0;
             stage.enabled = false;
             foreach (var f in figures) f.Hide();
-            lurking = null;
             busy = false;
-            nextAt = Time.time + Pause();
+            calmUntil = Time.time + Calm;
             ambientAt = Mathf.Max(ambientAt, Time.time + 30f);
         }
 
-        IEnumerator Scripted(string kindName, string figureId, float maxDelay)
+        /// <summary>Ohne Falle: Er steht laut Geschichte gerade wirklich vor einem.</summary>
+        IEnumerator Sudden(string figureId, float maxDelay)
         {
             yield return new WaitForSeconds(Random.Range(0.4f, Mathf.Max(0.5f, maxDelay)));
             float giveUp = Time.time + 25f;
             while ((busy || GameState.Blocked) && Time.time < giveUp) yield return null;
             if (busy || GameState.Ended || GameState.Hidden) yield break;
-
-            if (!System.Enum.TryParse(kindName, true, out Kind kind)) kind = Kind.Screen;
-            var figure = string.IsNullOrEmpty(figureId) ? Pick() : Pick(figureId);
-            bool free = !GameState.Seated && !GameState.Overlay && !GameState.PhoneOpen && !GameState.Locked;
-            if (lurking != null) Vanish();
-
-            IEnumerator scare;
-            Vector3 from = default;
-            if (kind == Kind.Blackout && free) scare = BlackoutScare(figure);
-            else if (kind == Kind.Rush && free && RushSpot(out from, 2.4f)) scare = RushScare(figure, from);
-            else if (kind == Kind.Window && free && InRoom()) scare = WindowScare(figure);
-            else scare = ScreenScare(figure);
-            armed = kind;
-            Fire(scare);
+            Fire(ScreenScare(string.IsNullOrEmpty(figureId) ? Pick() : Pick(figureId)));
         }
 
         ScareFigure Pick(params string[] ids)
@@ -265,6 +302,17 @@ namespace Nachtschicht
             }
             stageGroup.alpha = 0;
             yield return Black(0.14f);
+        }
+
+        /// <summary>Durch den Spion: erst die leere Treppe, dann steht er da, dann ist er im Gesicht.</summary>
+        IEnumerator PeepholeScare(ScareFigure figure)
+        {
+            GameState.Scare = true; // wegschauen geht jetzt nicht mehr
+            yield return new WaitForSeconds(Random.Range(0.8f, 1.6f));
+            HUD.Instance.ShowPeepholeVisitor();
+            AudioManager.Play("breath", 0.9f);
+            yield return new WaitForSeconds(Random.Range(0.6f, 0.9f));
+            yield return ScreenScare(figure);
         }
 
         /// <summary>Sie steht unmittelbar vor einem und der Blick wird zu ihr gerissen.</summary>
@@ -315,51 +363,6 @@ namespace Nachtschicht
             during?.Invoke();
             yield return new WaitForSeconds(seconds);
             blackGroup.alpha = 0;
-        }
-
-        /// <summary>Steht lautlos hinter einem und wartet, bis man sich umdreht.</summary>
-        void Lurk(bool free)
-        {
-            if (lurking == null)
-            {
-                if (!free) return;
-                var back = -Flat(view.transform.forward);
-                if (!Standing(player.transform.position + back * 0.95f, out var feet)) return;
-                lurking = Pick("aussendienst", "rike");
-                lurking.Show(feet, Quaternion.LookRotation(-back).eulerAngles.y);
-                lurkTime = Time.time;
-                if (Random.value < 0.5f) AudioManager.PlayAt("breath", lurking.Eyes, 0.6f);
-                return;
-            }
-
-            var to = lurking.Eyes - view.transform.position;
-            float angle = Vector3.Angle(view.transform.forward, to);
-            // Gerade eben hingestellt: erst gilt es, wenn er wirklich außer Sicht war.
-            if (free && Time.time - lurkTime > 0.4f && angle < 42f)
-            {
-                var figure = lurking;
-                lurking = null;
-                Fire(FaceScare(figure, to, 0.07f));
-                return;
-            }
-            if (!whispered && Time.time - lurkTime > 9f)
-            {
-                whispered = true;
-                AudioManager.PlayAt("whisper", lurking.Eyes, 1f);
-            }
-            // Wer weggeht, ohne hinzusehen, erfährt nie, dass er da war.
-            if (!free || to.magnitude > 2.4f || Time.time - lurkTime > 16f)
-            {
-                Vanish();
-                armed = Kind.None;
-                nextAt = Time.time + Random.Range(30f, 80f);
-            }
-        }
-
-        void Vanish()
-        {
-            lurking.Hide();
-            lurking = null;
         }
 
         IEnumerator StandUpScare(ScareFigure figure)
@@ -435,17 +438,6 @@ namespace Nachtschicht
                 float pitch = angles.x > 180 ? angles.x - 360 : angles.x;
                 player.SetPose(player.transform.position, angles.y, pitch);
             });
-        }
-
-        /// <summary>Alles schwarz. Schritte. Und als man wieder sieht, steht er da.</summary>
-        IEnumerator BlackoutScare(ScareFigure figure)
-        {
-            GameState.Scare = true;
-            blackGroup.alpha = 1;
-            AudioManager.Play("drop", 0.8f);
-            yield return new WaitForSeconds(Random.Range(0.9f, 2.2f));
-            blackGroup.alpha = 0;
-            yield return FaceScare(figure, view.transform.forward, 0);
         }
 
         // ---- Prüfungen ----
