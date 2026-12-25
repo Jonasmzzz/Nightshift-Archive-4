@@ -1,17 +1,35 @@
 # Verbesserungen und Anpassungen
 
-Liste vom 25.12.2026. Wird einzeln abgearbeitet, von oben nach unten.
+Liste vom 25.12.2026. Wird einzeln abgearbeitet.
+
+## Umbau (25.12., neue Wünsche, haben Vorrang)
+
+Ziel: 60–90 Minuten, deutlich härter (18+), Überwachen als Hauptspiel statt nur Akten sortieren.
+
+- [ ] **U1. Kameras** – Überwachungskameras am PC (Haustür, Treppe, Etage, Straße). Alle paar Minuten nachsehen, sonst kommt er herein; man versteht immer, was man falsch gemacht hat
+- [ ] **U2. Story neu** – tiefer und mitreißend: eine tote Frau, die Tochter von jemandem; Ende neu, nicht „blöd“; 60–90 Minuten
+- [ ] **U3. Darknet** – gruselige erfundene Webseiten am PC (Organhandel, Gifte, Menschenhandel, Waffen) mit abschreckenden Bildern
+- [ ] **U4. Bilder** – Archivfotos wie aus dem Darknet: Tatort-Stil, verstörend
+- [ ] **U5. Apps** – Miner mit Spielwährung und Laden, Hacking-Werkzeug, eigenes Blockspiel
+- [ ] **U6. Inventar** – Hotbar, Hausschlüssel für neue Räume, kaufbare Kamera zum selbst Aufstellen
+- [ ] **U7. Autofahrt** – gegen Ende ins Auto steigen und durch die Nacht fahren (Retro-Horror)
+
+Grenzen: nichts Sexuelles, keine Kinder als Opfer, keine echten Fotos von Opfern, keine echten Anleitungen.
+Vorbilder liefern nur Spielideen; Namen, Aussehen und Inhalte sind eigene.
+Downloads (Modelle) vorher mit Name, Quelle und Größe bestätigen lassen.
+
+## Erste Liste
 
 - [x] **1. Charaktermodelle** – Microsoft Rocketbox im Retro-Look, VHS-Filter, neue Archivfotos (25.12.)
 - [x] **2. Musik** – drei Stücke, Herzschlag im Versteck, vier laute Schreckschläge, eigener Regler (25.12.)
 - [x] **3. Flur** – Treppenhaus im Mehrfamilienhaus: Nachbartüren, Stromkasten, Versteck, Treppe, Haustür, Straße (25.12.)
 - [x] **4. Regen** – leiser, dumpf statt zischend (25.12.)
 - [x] **5. Knarzen** – Dielen mit trockenen Holz-Knacksern (25.12.)
-- [ ] **6. Story und Ende** – tiefer und spannender, z. B. liegt eine tote Frau da
-- [ ] **7. Bilder in den Dateien** – gruseliger, realistischer, härter (Horror, nichts Sexuelles)
-- [x] **8. Plötzlich ist jemand da** – zufällige Jumpscares: hinter dir, rennt auf dich zu, Fenster, Blackout, Vollbild (25.12.)
+- [ ] **6. Story und Ende** – geht in U2 auf
+- [ ] **7. Bilder in den Dateien** – geht in U4 auf
+- [x] **8. Plötzlich ist jemand da** – Jumpscares, an Handlungen gekoppelt (25.12.)
 - [ ] **9. Mehr Audio** – z. B. manchmal Stimmen, die reden
-- [x] **10. Hitboxen** – Zielhilfe: kleine Dinge lassen sich auch knapp daneben benutzen (25.12.)
+- [x] **10. Hitboxen** – Zielhilfe, auch aus der Nähe (25.12.)
 - [x] **11. Fehler am PC** – Fenster bleiben auf der Arbeitsfläche (25.12.)
 - [ ] **12. Guckloch** – Rauschen und eine Animation, wie man hineinschaut
 - [x] **Zusatz (25.12.)** – Geräusche mit Varianten und viel seltener, Haus und Treppenhaus mit echten Texturen und Modellen
