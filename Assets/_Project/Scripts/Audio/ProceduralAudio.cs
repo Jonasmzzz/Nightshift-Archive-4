@@ -13,7 +13,14 @@ namespace Nachtschicht
 
         public static AudioClip Create(string id)
         {
+            // "knock~2" ist die dritte Variante von "knock".
             var rng = new System.Random(id.GetHashCode());
+            int variant = 0, mark = id.IndexOf('~');
+            if (mark > 0)
+            {
+                int.TryParse(id.Substring(mark + 1), out variant);
+                id = id.Substring(0, mark);
+            }
             // Schritte und Dielen in Varianten ("step0" ..., "knarz0" ...), damit nichts stur wiederholt.
             if (id.StartsWith("knarz")) return Clip(id, Board(rng));
             if (id.StartsWith("step") && id != "steps_hall") return Clip(id, Footfall(rng));
@@ -24,27 +31,31 @@ namespace Nachtschicht
                 case "music_panic": return Loop(id, MusicSynth.Panic());
                 case "music_heart": return Loop(id, MusicSynth.Heart());
                 // Schreckschläge bis knapp an die Aussteuerungsgrenze (0,85 x 1,15), aber nicht darüber.
-                case "hit": return Clip(id, MusicSynth.Hit(), 1.15f);
-                case "screech": return Clip(id, MusicSynth.Screech(), 1.05f);
+                case "hit": return Clip(id, MusicSynth.Hit(variant), 1.15f);
+                case "screech": return Clip(id, MusicSynth.Screech(variant), 1.05f);
                 case "riser": return Clip(id, MusicSynth.Riser(), 1.05f);
-                case "drop": return Clip(id, MusicSynth.Drop(), 1.1f);
+                case "drop": return Clip(id, MusicSynth.Drop(variant), 1.1f);
+                case "scream": return Clip(id, MusicSynth.Scream(variant), 1.17f);
+                case "glass": return Clip(id, MusicSynth.Glass(variant), 1.15f);
+                case "whisper": return Clip(id, MusicSynth.Whisper(variant), 0.55f);
+                case "breath": return Clip(id, MusicSynth.Breath(variant), 0.6f);
                 case "rain": return Loop(id, Rain(rng, 6f));
                 case "fan": return Loop(id, Fan(rng, 4f));
                 case "drone": return Loop(id, Drone(rng, 8f));
                 case "vibrate": return Clip(id, Vibrate(rng));
                 case "notify": return Clip(id, Tones(0.45f, (880f, 0f), (1318f, 0.11f)));
                 case "mail": return Clip(id, Tones(0.6f, (660f, 0f), (990f, 0.14f)));
-                case "knock": return Clip(id, Knock(rng));
+                case "knock": return Clip(id, Knock(rng, variant));
                 case "steps_hall": return Clip(id, HallSteps(rng));
                 case "door_lock": return Clip(id, Clicks(rng, 0.45f, 0f, 0.16f));
                 case "switch": return Clip(id, Clicks(rng, 0.1f, 0f));
                 case "click": return Clip(id, Clicks(rng, 0.05f, 0f), 0.4f);
                 case "key": return Clip(id, Step(rng, 0.045f, 0.5f), 0.5f);
-                case "creak": return Clip(id, Creak(rng, 0.6f, 55f, 120f, 0.8f));
+                case "creak": return Clip(id, Creak(rng, 0.6f + variant * 0.17f, 55f + variant * 11f, 120f - variant * 19f, 0.8f + variant * 0.1f));
                 case "sting": return Clip(id, Sting(rng));
                 case "tap": return Clip(id, Tap(rng), 0.7f);
                 case "keys": return Clip(id, Keys(rng), 0.6f);
-                case "door_open": return Clip(id, Creak(rng, 1.8f, 28f, 75f, 0.7f), 0.8f);
+                case "door_open": return Clip(id, Creak(rng, 1.8f - variant * 0.35f, 28f + variant * 9f, 75f - variant * 13f, 0.7f + variant * 0.14f), 0.8f);
                 case "siren": return Clip(id, Siren(), 0.55f);
                 case "alarm": return Clip(id, Tones(1.3f, (740f, 0f), (554f, 0.22f), (740f, 0.5f), (554f, 0.72f)), 0.7f);
                 case "error": return Clip(id, Tones(0.35f, (220f, 0f), (185f, 0.1f)));
@@ -156,10 +167,16 @@ namespace Nachtschicht
             return d;
         }
 
-        static float[] Knock(System.Random r)
+        static float[] Knock(System.Random r, int variant)
         {
-            var d = Buffer(1.3f);
-            float[] hits = { 0f, 0.34f, 0.66f };
+            var d = Buffer(1.5f);
+            // Dreimal ruhig, zweimal schwer, hastig, oder mit Pause vor dem letzten.
+            float[][] patterns =
+            {
+                new[] { 0f, 0.34f, 0.66f }, new[] { 0f, 0.55f }, new[] { 0f, 0.17f, 0.33f, 0.5f }, new[] { 0f, 0.28f, 1.05f }
+            };
+            float[] hits = patterns[variant % patterns.Length];
+            float body = 92f - variant * 8f;
             float low = 0;
             for (int i = 0; i < d.Length; i++)
             {
@@ -170,7 +187,7 @@ namespace Nachtschicht
                     if (t < h) continue;
                     float local = t - h;
                     float env = Mathf.Exp(-local * 22f);
-                    d[i] += (Mathf.Sin(2 * Mathf.PI * 92 * local) + Mathf.Sin(2 * Mathf.PI * 187 * local) * 0.4f + low * 2.2f) * env;
+                    d[i] += (Mathf.Sin(2 * Mathf.PI * body * local) + Mathf.Sin(2 * Mathf.PI * body * 2.03f * local) * 0.4f + low * 2.2f) * env;
                 }
             }
             return d;
@@ -196,9 +213,10 @@ namespace Nachtschicht
             var board = Creak(r, 0.4f, 70f, 130f, 0.75f);
             float loudest = 0.0001f;
             foreach (var v in board) loudest = Mathf.Max(loudest, Mathf.Abs(v));
+            float gait = 0.46f + (float)r.NextDouble() * 0.22f;
             for (int s = 0; s < 6; s++)
             {
-                int offset = (int)(s * 0.56f * Rate);
+                int offset = (int)(s * Mathf.Min(gait, 0.56f) * Rate);
                 float gain = 0.35f + s * 0.13f; // kommt näher
                 for (int i = 0; i < step.Length && offset + i < d.Length; i++) d[offset + i] += step[i] * gain;
                 if (s % 2 == 0) continue;

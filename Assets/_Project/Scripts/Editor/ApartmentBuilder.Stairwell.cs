@@ -28,12 +28,12 @@ namespace Nachtschicht.EditorTools
             stairLamps.Clear();
             var root = Group("Treppenhaus");
 
-            stairWall = AssetLibrary.Surface("Treppenhaus_Wand", "painted_plaster_wall", 2.4f, "#a7a08a", 0.5f, 0.9f);
-            stairDado = AssetLibrary.Surface("Treppenhaus_Sockel", "painted_plaster_wall", 1.6f, "#4f5f52", 0.7f, 0.6f);
-            stairStone = AssetLibrary.Surface("Treppenhaus_Stein", "white_plaster_02", 1.4f, "#6d675e", 0.55f, 0.5f);
-            stairWood = AssetLibrary.Surface("Treppenhaus_Stufe", "wooden_floor_02", 1.3f, "#74584a", 0.7f);
-            stairIron = Mat("Treppenhaus_Eisen", "#1b1d20", 0.5f, metallic: 0.6f);
-            neighbourPaint = Mat("Nachbartuer", "#4a4038", 0.35f);
+            stairWall = AssetLibrary.Surface("Treppenhaus_Wand", "peeling_painted_wall", 2.6f, "#a8cfd2", 0.5f, 1.1f);
+            stairDado = AssetLibrary.Surface("Treppenhaus_Sockel", "painted_concrete", 1.8f, "#8e9ca0", 0.9f, 0.9f);
+            stairStone = AssetLibrary.Surface("Treppenhaus_Stein", "terrazzo_tiles", 1.1f, "#9ab4d0", 0.95f, 0.7f);
+            stairWood = AssetLibrary.Surface("Treppenhaus_Stufe", "walnut_veneer", 0.9f, "#8a6048", 0.9f, 0.6f);
+            stairIron = AssetLibrary.Surface("Treppenhaus_Eisen", "rusty_painted_metal", 0.7f, "#3a3d40", 0.9f, 0.8f);
+            neighbourPaint = AssetLibrary.Surface("Nachbartuer", "wood_peeling_paint_weathered", 1.5f, "#d0b29a", 0.6f);
             stairGlass = Mat("Treppenfenster", "#1a2436", 0.9f, emission: new Color(0.05f, 0.08f, 0.15f));
             stairBulb = Mat("Treppenlampe", "#cfc8b4", emission: Color.black);
             stairButton = Mat("Treppentaster", "#ff7a2a", emission: new Color(2.4f, 0.75f, 0.15f));
@@ -46,6 +46,64 @@ namespace Nachtschicht.EditorTools
             BuildStairLighting(Group("Treppenlicht", root));
             BuildFacade(Group("Eigenes Haus"));
             BuildStreetAccess(Group("Buergersteig"));
+            BuildStairProps(Group("Kram", root));
+        }
+
+        // ---- Gegenstände (Modelle von Poly Haven) ----
+
+        /// <summary>Modell mit Unterkante auf "floorPoint", nie größer als "maxSize".</summary>
+        static GameObject Prop(string id, Transform parent, Vector3 floorPoint, float yaw, float maxSize = 3f)
+        {
+            var go = Model(id, parent, floorPoint, yaw);
+            var bounds = BoundsOf(go);
+            float longest = Mathf.Max(bounds.size.x, bounds.size.y, bounds.size.z);
+            if (longest > maxSize) go.transform.localScale *= maxSize / longest;
+            bounds = BoundsOf(go);
+            go.transform.position += floorPoint - new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
+            return go;
+        }
+
+        /// <summary>An der Wand: die Mitte des Modells liegt auf "center".</summary>
+        static GameObject Mounted(string id, Transform parent, Vector3 center, float yaw, float maxSize)
+        {
+            var go = Prop(id, parent, center, yaw, maxSize);
+            go.transform.position += center - BoundsOf(go).center;
+            return go;
+        }
+
+        static void BuildStairProps(Transform parent)
+        {
+            // Dein Stockwerk
+            Solid(parent, Prop("wooden_crate_02", parent, new Vector3(3.08f, Floor2, -4.5f), 8, 0.6f));
+            Prop("cardboard_box_01", parent, BoundsTop(parent, new Vector3(3.08f, Floor2 + 0.45f, -4.5f)), -12, 0.45f);
+            Prop("plastic_broom", parent, new Vector3(3.22f, Floor2, -5.95f), 20, 1.4f);
+            Prop("wooden_bucket_01", parent, new Vector3(2.85f, Floor2, -5.95f), 0, 0.4f);
+            Mounted("utility_box_01", parent, new Vector3(-1.2f, 1.55f, LandingSouth + 0.09f), 0, 0.55f);
+            Mounted("hanging_picture_frame_01", parent, new Vector3(3.37f, 1.65f, -4.45f), -90, 0.6f);
+            // Erster Stock: Kinderstiefel bei Nowak, Müll bei Haas
+            Prop("rubber_boots", parent, new Vector3(3.05f, Floor1, -4.72f), -70, 0.4f);
+            Prop("trashbag", parent, new Vector3(-1.3f, Floor1, -4.5f), 30, 0.7f);
+            Prop("trashbag", parent, new Vector3(-1.28f, Floor1, -5.95f), -55, 0.55f);
+            Mounted("hanging_picture_frame_01", parent, new Vector3(-1.57f, Floor1 + 1.7f, -4.4f), 90, 0.6f);
+            // Hausflur: hier steht etwas, das niemandem im Haus gehört
+            Solid(parent, Prop("wheelchair_01", parent, new Vector3(2.75f, Ground, -5.75f), -40, 1.15f));
+            Mounted("power_box_01", parent, new Vector3(2.12f, Ground + 1.5f, 0.3f), -90, 0.8f);
+            Prop("street_rat", parent, new Vector3(0.75f, Half1, -9.35f), 110, 0.35f);
+            Prop("street_rat", parent, new Vector3(2.05f, Ground, -0.9f), -20, 0.3f);
+            Prop("trashbag", parent, new Vector3(0.9f, Ground, 1.75f), 70, 0.65f);
+
+            // Rohre in den Ecken, Kabel unter der Decke
+            foreach (var at in new[] { new Vector3(3.33f, Bottom, -6.13f), new Vector3(3.27f, Bottom, -6.13f), new Vector3(-1.54f, Bottom, -4.21f) })
+                Rod("Rohr", parent, at, 0.022f, StairTop - Bottom, stairIron, 12);
+            Cable(parent, new Vector3(-1.2f, 1.82f, LandingSouth + 0.02f), new Vector3(-1.2f, 2.5f, LandingSouth + 0.02f),
+                new Vector3(-0.9f, 2.84f, LandingSouth + 0.05f), new Vector3(1.1f, 2.86f, -5.3f), 0.008f);
+        }
+
+        /// <summary>Punkt auf der Kiste, damit der Karton darauf nicht schwebt.</summary>
+        static Vector3 BoundsTop(Transform parent, Vector3 fallback)
+        {
+            var crate = parent.Find("wooden_crate_02");
+            return crate == null ? fallback : new Vector3(fallback.x, BoundsOf(crate.gameObject).max.y, fallback.z);
         }
 
         // ---- Hilfen ----
@@ -139,7 +197,9 @@ namespace Nachtschicht.EditorTools
                 Box("Stufe", parent, new Vector3(x, top - rise * 0.5f, z), new Vector3(width, rise + 0.02f, Mathf.Abs(run)),
                     stairStone, false, 0.006f);
                 Box("Tritt", parent, new Vector3(x, top + 0.008f, z), new Vector3(width, 0.03f, Mathf.Abs(run) + 0.02f),
-                    stairWood, false, 0.008f);
+                    stairStone, false, 0.008f);
+                Box("Kante", parent, new Vector3(x, top + 0.014f, zTop + run * (i + 1)), new Vector3(width, 0.022f, 0.035f),
+                    stairIron, false, 0.008f);
             }
 
             var from = new Vector3(x, yTop, zTop);
@@ -159,7 +219,7 @@ namespace Nachtschicht.EditorTools
 
             // Geländer an der Innenseite
             Box("Handlauf", parent, new Vector3(railX, middle.y + 0.92f, middle.z), new Vector3(0.05f, 0.05f, length),
-                stairWood, false, 0.02f).transform.rotation = along;
+                stairWood, false, 0.024f).transform.rotation = along;
             for (int i = 0; i <= steps; i++)
             {
                 var at = Vector3.Lerp(from, to, i / (float)steps);
@@ -238,8 +298,6 @@ namespace Nachtschicht.EditorTools
             BuildFuseBox(fuses, new Vector3(-0.75f, 1.5f, LandingSouth + 0.02f), -90f);
             Sign(fuses, "Zähler 2. OG links", new Vector3(-0.75f, 1.82f, LandingSouth + 0.02f), Vector3.forward, 0.55f, ink);
 
-            Model("cardboard_box_01", parent, new Vector3(2.95f, Floor2, -4.45f), 14);
-            Model("cardboard_box_01", parent, new Vector3(2.95f, Floor2 + 0.342f, -4.46f), -5, 0.8f);
             BuildPram(parent, new Vector3(1.8f, Ground, -7.2f));
             BuildStairCamera(parent);
         }
@@ -259,8 +317,19 @@ namespace Nachtschicht.EditorTools
             }
 
             Part("Blatt", 0, 1.05f, 0.022f, new Vector3(0.95f, 2.1f, 0.04f), neighbourPaint);
-            foreach (var (y, h) in new[] { (1.8f, 0.3f), (0.55f, 0.66f) })
-                Part("Kassette", 0, y, 0.045f, new Vector3(0.62f, h, 0.012f), neighbourPaint);
+            foreach (var (y, h) in new[] { (1.72f, 0.46f), (0.56f, 0.7f) })
+            foreach (float column in new[] { -0.2f, 0.2f })
+            {
+                Part("Fuellung", column, y, 0.047f, new Vector3(0.27f, h - 0.08f, 0.012f), neighbourPaint);
+                foreach (float edge in new[] { -0.15f, 0.15f })
+                    Part("Leiste", column + edge, y, 0.05f, new Vector3(0.028f, h, 0.022f), neighbourPaint);
+                foreach (float edge in new[] { -h * 0.5f, h * 0.5f })
+                    Part("Leiste", column, y + edge, 0.05f, new Vector3(0.33f, 0.028f, 0.022f), neighbourPaint);
+            }
+            Part("Briefschlitz", 0, 1.12f, 0.05f, new Vector3(0.28f, 0.06f, 0.012f), metal);
+            Part("Schlitz", 0, 1.12f, 0.058f, new Vector3(0.22f, 0.012f, 0.004f), black);
+            Part("Beschlag", 0.39f, 1.0f, 0.05f, new Vector3(0.05f, 0.2f, 0.012f), metal);
+            Part("Zylinder", 0.39f, 0.93f, 0.062f, new Vector3(0.022f, 0.022f, 0.014f), chrome);
             foreach (float x in new[] { -0.52f, 0.52f }) Part("Zarge", x, 1.08f, 0.03f, new Vector3(0.09f, 2.16f, 0.06f), trim);
             Part("Zarge", 0, 2.16f, 0.03f, new Vector3(1.13f, 0.09f, 0.06f), trim);
             Part("Klinke", 0.34f, 1.02f, 0.07f, new Vector3(0.13f, 0.024f, 0.03f), chrome);
@@ -300,10 +369,8 @@ namespace Nachtschicht.EditorTools
             var at = new Vector3(-1.5f, 2.55f, -6.08f);
             root.position = at;
             var aim = Quaternion.LookRotation(new Vector3(1.4f, 1.2f, LandingNorth) - at);
-            Box("Gehaeuse", root, at, new Vector3(0.07f, 0.06f, 0.1f), black, false, 0.01f).transform.rotation = aim;
-            Box("Linse", root, at + aim * new Vector3(0, 0, 0.055f), new Vector3(0.03f, 0.03f, 0.012f), chrome, false, 0.013f)
-                .transform.rotation = aim;
-            Box("Leuchte", root, at + aim * new Vector3(0.026f, 0.018f, 0.056f), Vector3.one * 0.013f,
+            Mounted("security_camera_01", root, at, aim.eulerAngles.y, 0.32f);
+            Box("Leuchte", root, at + aim * new Vector3(0.03f, 0.02f, 0.13f), Vector3.one * 0.016f,
                 Mat("KameraLed", "#ff3a28", unlit: true), false, 0.003f);
             root.gameObject.AddComponent<BoxCollider>().size = Vector3.one * 0.3f;
             Inspect(root, "treppenkamera", "In die Ecke schauen", "Eine kleine Linse. Mit rotem Punkt. Sie zeigt genau auf meine Tür.",
@@ -360,7 +427,7 @@ namespace Nachtschicht.EditorTools
 
             // Briefkästen
             var boxes = Group("Briefkaesten", parent);
-            var tin = Mat("Briefkasten", "#6c7078", 0.5f, metallic: 0.5f);
+            var tin = Mat("Briefkasten", "#43474f", 0.6f, metallic: 0.65f);
             var names = new[] { "Yilmaz", "Brandt", "Haas", "Nowak", "Seidel", "Winter", "Kurz", "—" };
             for (int i = 0; i < names.Length; i++)
             {
@@ -378,7 +445,7 @@ namespace Nachtschicht.EditorTools
             // Haustür: Angel rechts, geht nach innen auf.
             var hinge = Group("Haustuer", parent);
             hinge.position = new Vector3(1.95f, Ground, 2.3f);
-            var paint = Mat("Haustuer", "#35251b", 0.45f);
+            var paint = AssetLibrary.Surface("Haustuer", "wood_peeling_paint_weathered", 1.4f, "#b89478", 0.7f);
             var slab = Block("Blatt", hinge, 0.855f, 1.945f, Ground + 0.01f, Ground + 2.29f, 2.27f, 2.33f, paint);
             var pane = Mat("Haustuerglas", "#0b111c", 0.92f, emission: new Color(0.008f, 0.014f, 0.03f));
             Block("Glas", hinge, 1.05f, 1.75f, Ground + 1.35f, Ground + 2.05f, 2.262f, 2.338f, pane, false);
@@ -401,7 +468,9 @@ namespace Nachtschicht.EditorTools
         {
             void Ceiling(Vector3 at, float intensity, float range, bool shadows)
             {
-                var lamp = Rod("Lampe", parent, at + Vector3.up * 0.04f, 0.11f, 0.05f, stairBulb, 24);
+                var lamp = Rod("Lampe", parent, at + Vector3.up * 0.02f, 0.042f, 0.09f, stairBulb, 16);
+                var cage = Prop("caged_hanging_light", parent, at + Vector3.down * 0.06f, 0, 0.42f);
+                foreach (var part in cage.GetComponentsInChildren<Renderer>()) part.shadowCastingMode = ShadowCastingMode.Off;
                 lamp.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
                 stairLamps.Add(lamp.GetComponent<Renderer>());
                 // Scheinwerfer nach unten: so leuchtet nichts durch die Decke nach oben.
@@ -452,7 +521,7 @@ namespace Nachtschicht.EditorTools
 
         static void BuildFacade(Transform parent)
         {
-            var plaster = Plaster("Aussen_EigenesHaus", "#6a6259");
+            var plaster = AssetLibrary.Surface("Aussen_EigenesHaus", "red_brick_plaster_patch_02", 2.6f, "#8d7f74", 0.45f, 1.1f);
             const float z0 = 2.36f, z1 = 2.46f, top = 5.8f;
             void Piece(float x0, float x1, float y0, float y1) => Block("Fassade", parent, x0, x1, y0, y1, z0, z1, plaster, false);
 

@@ -32,7 +32,7 @@ namespace Nachtschicht
         {
             InputRouter.RegisterBack(20, () =>
             {
-                if (!GameState.Seated || moving || GameState.Locked) return false;
+                if (!GameState.Seated || moving || GameState.Locked || GameState.Scare) return false;
                 Stand();
                 return true;
             });

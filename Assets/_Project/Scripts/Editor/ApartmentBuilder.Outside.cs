@@ -489,7 +489,10 @@ namespace Nachtschicht.EditorTools
         static void BuildStreetThings(GeometryBatch b, System.Random random)
         {
             Car(b, Mat("Aussen_Lack_Rot", "#5c1418", 0.86f, metallic: 0.55f), -2.7f, 4.95f, false);
-            Car(b, Mat("Aussen_Lack_Silber", "#8b9099", 0.86f, metallic: 0.75f), 3.6f, 5f, true);
+            // Unter der Plane vor dem Haus steht seit Wochen ein Wagen, den niemand vermisst.
+            var covered = Model("covered_car", null, new Vector3(3.9f, Street, 5.15f), 90);
+            foreach (var part in covered.GetComponentsInChildren<Renderer>())
+                part.sharedMaterial.SetColor("_BaseColor", new Color(0.3f, 0.34f, 0.4f));
             Car(b, Mat("Aussen_Lack_Blau", "#16264a", 0.86f, metallic: 0.55f), -8.4f, 4.95f, true);
             Car(b, Mat("Aussen_Lack_Weiss", "#a9aca8", 0.8f, metallic: 0.2f), 9.4f, 5f, false);
 

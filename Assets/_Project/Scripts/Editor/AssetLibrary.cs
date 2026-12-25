@@ -62,7 +62,7 @@ namespace Nachtschicht.EditorTools
                 .Select(f => f.Replace('\\', '/')).ToList();
 
             // Bei mehreren Materialien (Einband/Papier ...) nur die Texturen des passenden Teils nehmen.
-            var parts = new[] { "cover", "paper", "leaves", "pot" };
+            var parts = new[] { "cover", "paper", "leaves", "pot", "artwork" };
             var part = parts.FirstOrDefault(p => slot.ToLowerInvariant().Contains(p));
             if (part != null) files = files.Where(f => Path.GetFileName(f).Contains("_" + part + "_")).ToList();
 
@@ -83,7 +83,8 @@ namespace Nachtschicht.EditorTools
 
             var lower = slot.ToLowerInvariant();
             if (lower.EndsWith("glass")) MakeGlass(m);
-            else if (lower.EndsWith("light") || lower.EndsWith("bulb"))
+            // Der Drahtkorb der Hängelampe ist kein Leuchtmittel, obwohl sein Name so endet.
+            else if ((lower.EndsWith("light") && !lower.Contains("hanging")) || lower.EndsWith("bulb"))
             {
                 m.EnableKeyword("_EMISSION");
                 m.SetColor("_EmissionColor", new Color(2.6f, 1.6f, 0.7f));

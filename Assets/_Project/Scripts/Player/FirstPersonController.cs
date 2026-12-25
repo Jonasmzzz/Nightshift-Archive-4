@@ -49,7 +49,7 @@ namespace Nachtschicht
 
         void Update()
         {
-            if (GameState.Seated || GameState.Overlay || GameState.Ended || GameState.Blocked || GameState.Locked)
+            if (GameState.Seated || GameState.Overlay || GameState.Ended || GameState.Blocked || GameState.Locked || GameState.Scare)
             {
                 skipLook = 3;
                 return;

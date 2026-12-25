@@ -33,6 +33,8 @@ Rolle: erfahrener Unity-Entwickler (C#, URP, UI/Canvas) und Technical Narrative 
 - Vor Änderungen prüfen, ob der Nutzer gerade im Play-Modus spielt (dann nicht stoppen oder neu kompilieren).
 - Ton wird zur Laufzeit erzeugt (`ProceduralAudio`); echte Clips lassen sich am `AudioManager` unter `overrides` eintragen.
 - Musik und Schreckschläge kommen aus `MusicSynth`; in `story.json` per Aktion `music` (`tension`, `dread`, `panic`, `off`) und `sound` (`hit`, `screech`, `riser`, `drop`). Laute Schläge sparsam einsetzen.
+- Jumpscares (Wunsch des Nutzers: 18+, heftig, nicht vorhersehbar; nichts Sexuelles): `JumpscareDirector` würfelt Zeitpunkt und Art (nie zweimal dieselbe), Gestalten mit `*_horror.png`-Texturen baut `ApartmentBuilder.Scares.cs`. Story-Aktion `jumpscare` (id = `screen`/`rush`/`window`/`blackout`/`behind`, text = Gestalt, value = höchste Verzögerung). Während eines Schreckmoments gilt `GameState.Scare`.
+- Geräusche nicht häufen: Der Nutzer fand sie nervig. Schläge aus der Story haben 25 s Mindestabstand, Musik verstummt nach etwa 30 s von selbst, häufige Geräusche haben Varianten (`AudioManager.Variants`).
 - Eigene Unity-Nachrichtennamen (`Reset`, `Awake` …) nicht für statische Hilfsmethoden in MonoBehaviours verwenden.
 - Eingaben per MCP testen: nur aus `InputSystem.onBeforeUpdate` (Dynamic-Update) einspeisen, sonst landen sie im Editor-Zustand.
 

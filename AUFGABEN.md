@@ -9,9 +9,10 @@ Liste vom 25.12.2026. Wird einzeln abgearbeitet, von oben nach unten.
 - [ ] **5. Knarzen** – klingt wie Rülpsen, soll nach Holzboden klingen
 - [ ] **6. Story und Ende** – tiefer und spannender, z. B. liegt eine tote Frau da
 - [ ] **7. Bilder in den Dateien** – gruseliger, realistischer, härter (Horror, nichts Sexuelles)
-- [ ] **8. Plötzlich ist jemand da** – steht beim Umdrehen im Zimmer oder rennt hinter einem her, mit lauter Musik
+- [x] **8. Plötzlich ist jemand da** – zufällige Jumpscares: hinter dir, rennt auf dich zu, Fenster, Blackout, Vollbild (25.12.)
 - [ ] **9. Mehr Audio** – z. B. manchmal Stimmen, die reden
 - [ ] **10. Hitboxen** – Lichtschalter usw. besser anklickbar
 - [ ] **11. Fehler am PC** – Fenster rutschen über die Taskleiste
 - [ ] **12. Guckloch** – Rauschen und eine Animation, wie man hineinschaut
+- [x] **Zusatz (25.12.)** – Geräusche mit Varianten und viel seltener, Haus und Treppenhaus mit echten Texturen und Modellen
 - [ ] **13. Draußen** – mehr Geschehen, Lichter gehen an und aus

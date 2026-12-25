@@ -74,7 +74,7 @@ namespace Nachtschicht
 
         void Update()
         {
-            raycaster.enabled = GameState.Seated && !GameState.Blocked && !GameState.Ended && !powerOff && !GameState.Locked;
+            raycaster.enabled = GameState.Seated && !GameState.Blocked && !GameState.Ended && !powerOff && !GameState.Locked && !GameState.Scare;
             clock.text = $"<b>{Story.TimeString}</b>\n<size=13><color=#8d9bb3>24.12.</color></size>";
             scanlines.SetActive(GameSettings.Scanlines.On);
 

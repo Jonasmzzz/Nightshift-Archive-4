@@ -81,7 +81,7 @@ namespace Nachtschicht
 
         public void Open()
         {
-            if (GameState.PhoneOpen || GameState.Overlay || GameState.Ended || GameState.Blocked || GameState.Locked) return;
+            if (GameState.PhoneOpen || GameState.Overlay || GameState.Ended || GameState.Blocked || GameState.Locked || GameState.Scare) return;
             GameState.PhoneOpen = true;
             CursorControl.Set("phone", true);
             AudioManager.Play("click", 0.6f);

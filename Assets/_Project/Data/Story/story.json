@@ -218,7 +218,6 @@
       "on": "fileOpened",
       "target": "flur_foto",
       "actions": [
-        {"type": "sound", "id": "hit"},
         {"type": "music", "id": "dread", "value": 0.6},
         {"type": "loop", "id": "drone", "value": 0.7},
         {"type": "wait", "value": 2.5},
@@ -235,7 +234,8 @@
         {"type": "music", "id": "tension", "value": 0.3},
         {"type": "thought", "text": "Ich muss nachsehen."},
         {"type": "objective", "text": "Sieh durch den Türspion."},
-        {"type": "checkpoint"}
+        {"type": "checkpoint"},
+        {"type": "jumpscare", "id": "blackout", "text": "aussendienst", "value": 45}
       ]
     },
     {
@@ -339,7 +339,7 @@
         {"type": "thought", "text": "01:08. Heute. Das ist meine Straße."},
         {"type": "wait", "value": 5},
         {"type": "sound", "id": "tap", "text": "window", "value": 1},
-        {"type": "sound", "id": "screech", "value": 0.55},
+        {"type": "jumpscare", "id": "window", "text": "rike", "value": 9},
         {"type": "music", "id": "tension", "value": 0.5},
         {"type": "wait", "value": 1.5},
         {"type": "setFlag", "id": "sawClip"},
@@ -444,7 +444,6 @@
       "actions": [
         {"type": "flicker", "id": "desk", "value": 2},
         {"type": "wait", "value": 2},
-        {"type": "sound", "id": "riser"},
         {"type": "wait", "value": 2},
         {"type": "setFlag", "id": "powerOut"},
         {"type": "sound", "id": "drop"},
@@ -493,7 +492,6 @@
       "actions": [
         {"type": "wait", "value": 0.45},
         {"type": "sound", "id": "hit"},
-        {"type": "sound", "id": "screech"},
         {"type": "music", "id": "panic", "value": 0.7},
         {"type": "thought", "text": "Da steht jemand. Direkt davor. Er schaut genau in den Spion."},
         {"type": "wait", "value": 6},
@@ -545,7 +543,6 @@
         {"type": "setFlag", "id": "backupOpen"},
         {"type": "checkpoint"},
         {"type": "loop", "id": "drone", "value": 0.45},
-        {"type": "sound", "id": "hit"},
         {"type": "music", "id": "tension", "value": 0.55},
         {"type": "wait", "value": 3},
         {"type": "thought", "text": "Die filmen uns. Jeden Platz."},
@@ -586,16 +583,15 @@
       "target": "s_bild2",
       "conditions": ["!act4"],
       "actions": [
-        {"type": "sound", "id": "riser"},
         {"type": "wait", "value": 4},
         {"type": "thought", "text": "Auf dem Bild steht jemand hinter mir."},
-        {"type": "sound", "id": "screech", "value": 0.8},
         {"type": "music", "id": "dread", "value": 0.55},
         {"type": "wait", "value": 3},
         {"type": "thought", "text": "[Q] Ich muss mich umsehen."},
         {"type": "setFlag", "id": "sawBehind"},
         {"type": "wait", "value": 12},
-        {"type": "music", "id": "tension", "value": 0.25}
+        {"type": "music", "id": "tension", "value": 0.25},
+        {"type": "jumpscare", "id": "rush", "text": "verfolger", "value": 40}
       ]
     },
     {
@@ -611,8 +607,8 @@
       "conditions": ["!act4"],
       "actions": [
         {"type": "wait", "value": 13},
-        {"type": "sound", "id": "hit"},
         {"type": "music", "id": "dread", "value": 0.5},
+        {"type": "jumpscare", "id": "screen", "text": "rike", "value": 14},
         {"type": "thought", "text": "Um 03:58 steht sie auf. Und dann ist sie weg."},
         {"type": "wait", "value": 18},
         {"type": "setFlag", "id": "unknownBack"}
@@ -662,7 +658,6 @@
         {"type": "clearFlag", "id": "visitor"},
         {"type": "loop", "id": "drone", "value": 0.6},
         {"type": "sysalert", "text": "SITZUNG WIDERRUFEN\n\nPlatz 4: unerlaubter Zugriff.\nDer Außendienst wurde verständigt.\nBitte bleiben Sie am Platz."},
-        {"type": "sound", "id": "hit"},
         {"type": "music", "id": "panic", "value": 0.45},
         {"type": "objective", "text": "Sichere die Beweise im Aktenportal. Dann: abschließen, im Schrank verstecken oder unten durch die Haustür fliehen."},
         {"type": "checkpoint"},
@@ -771,7 +766,6 @@
       "target": "40",
       "conditions": ["!imTreppenhaus"],
       "actions": [
-        {"type": "sound", "id": "riser"},
         {"type": "music", "id": "panic", "value": 1},
         {"type": "sound", "id": "steps_hall", "text": "hallway", "value": 1},
         {"type": "wait", "value": 4},
@@ -787,7 +781,6 @@
       "actions": [
         {"type": "setFlag", "id": "tooLate"},
         {"type": "sound", "id": "keys", "text": "door", "value": 1},
-        {"type": "sound", "id": "screech", "value": 0.8},
         {"type": "wait", "value": 1},
         {"type": "thought", "text": "Ein Schlüssel. Er hat einen Schlüssel."}
       ]
@@ -798,8 +791,7 @@
       "conditions": ["visitor", "act4"],
       "actions": [
         {"type": "wait", "value": 0.8},
-        {"type": "sound", "id": "hit"},
-        {"type": "sound", "id": "screech"},
+        {"type": "jumpscare", "id": "screen", "text": "aussendienst", "value": 1},
         {"type": "thought", "text": "Er. Mit meinem Schlüssel in der Hand."}
       ]
     },
@@ -980,9 +972,8 @@
         {"type": "wait", "value": 2},
         {"type": "sound", "id": "steps_hall", "text": "hallway", "value": 1},
         {"type": "flicker", "id": "desk", "value": 2},
+        {"type": "jumpscare", "id": "screen", "text": "aussendienst", "value": 2},
         {"type": "wait", "value": 2.5},
-        {"type": "sound", "id": "hit"},
-        {"type": "sound", "id": "screech"},
         {"type": "fade", "id": "out", "value": 0.4},
         {"type": "wait", "value": 1.5},
         {"type": "ending", "id": "beendet"}
@@ -1075,10 +1066,9 @@
       "target": "manClose",
       "conditions": ["!act4"],
       "actions": [
-        {"type": "sound", "id": "hit"},
-        {"type": "sound", "id": "screech"},
         {"type": "clearFlag", "id": "manOnStairs"},
         {"type": "stairlight", "id": "off"},
+        {"type": "jumpscare", "id": "screen", "text": "aussendienst", "value": 0.5},
         {"type": "wait", "value": 1.6},
         {"type": "thought", "text": "Er war direkt vor mir. Dann war er weg."}
       ]
@@ -1091,9 +1081,8 @@
       "actions": [
         {"type": "lock", "id": "on"},
         {"type": "countdown", "value": 0},
-        {"type": "sound", "id": "hit"},
-        {"type": "sound", "id": "screech"},
         {"type": "stairlight", "id": "off"},
+        {"type": "jumpscare", "id": "screen", "text": "aussendienst", "value": 0.5},
         {"type": "wait", "value": 1.4},
         {"type": "setFlag", "id": "outcomeCaught"}
       ]
@@ -1106,7 +1095,6 @@
       "actions": [
         {"type": "stairlight", "id": "on"},
         {"type": "setFlag", "id": "manOnStairs"},
-        {"type": "sound", "id": "screech", "value": 0.7},
         {"type": "music", "id": "panic", "value": 1},
         {"type": "wait", "value": 1},
         {"type": "thought", "text": "Auf der Treppe steht er. Er sieht mich."},

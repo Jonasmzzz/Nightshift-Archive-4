@@ -33,7 +33,11 @@ namespace Nachtschicht
         {
             loops[id] = volume;
             // Musik setzt schneller ein als die leisen Spannungs-Schleifen.
-            AudioManager.Instance.SetLoop(id, volume, id.StartsWith("music_") ? 1.5f : 4f, true);
+            bool music = id.StartsWith("music_");
+            AudioManager.Instance.SetLoop(id, music ? volume * 0.75f : volume, music ? 1.5f : 4f, true);
+            // Musik ist ein Akzent, kein Dauerlauf: nach einer Weile wird es wieder still.
+            if (music && volume > 0)
+                AudioManager.Instance.Expire(id, UnityEngine.Random.Range(22f, 34f) * (StoryDirector.Instance.HasFlag("act4") ? 3f : 1f));
         }
 
         void Start()

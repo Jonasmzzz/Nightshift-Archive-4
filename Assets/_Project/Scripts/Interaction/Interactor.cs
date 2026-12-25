@@ -16,7 +16,7 @@ namespace Nachtschicht
             var kb = Keyboard.current;
             bool pressed = kb != null && kb.eKey.wasPressedThisFrame;
 
-            if (GameState.Blocked)
+            if (GameState.Blocked || GameState.Scare)
             {
                 hud.SetPrompt(null);
                 return;
