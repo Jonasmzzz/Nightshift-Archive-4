@@ -78,7 +78,7 @@ namespace Nachtschicht
 
         void Start()
         {
-            SetLoop("rain", 0.75f, 2f);
+            SetLoop("rain", 0.42f, 2f);
             SetLoop("fan", 0.3f, 2f);
             StartCoroutine(Prepare());
         }

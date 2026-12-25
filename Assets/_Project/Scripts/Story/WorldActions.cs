@@ -96,7 +96,7 @@ namespace Nachtschicht
             audio.SetLoop("fan", 0, 1.5f);
             audio.SetLoop("drone", 0, 4f, true);
             audio.StopMusic(3f);
-            audio.SetLoop("rain", 0.25f, 4f);
+            audio.SetLoop("rain", 0.16f, 4f);
             yield return new WaitForSeconds(1.5f);
 
             var story = StoryDirector.Instance;

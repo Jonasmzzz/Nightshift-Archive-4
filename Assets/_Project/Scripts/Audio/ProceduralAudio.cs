@@ -93,18 +93,26 @@ namespace Nachtschicht
 
         static float[] Buffer(float seconds) => new float[(int)(seconds * Rate)];
 
+        /// <summary>
+        /// Regen hinter geschlossenem Fenster: dumpf, ohne Zischen, mit langsam schwellenden Böen
+        /// und vereinzelten weichen Tropfen an der Scheibe (keine Pieptöne).
+        /// </summary>
         static float[] Rain(System.Random r, float seconds)
         {
             var d = Buffer(seconds);
-            float low = 0, soft = 0, drop = 0, dropFreq = 0;
+            float soft = 0, softer = 0, body = 0, drop = 0, tick = 0;
+            float period = seconds - 0.5f; // so lang ist die Schleife nach dem Überblenden
             for (int i = 0; i < d.Length; i++)
             {
-                float n = Noise(r);
-                low += 0.18f * (n - low);
-                soft += 0.02f * (n - soft);
-                if (r.NextDouble() < 0.0009) { drop = (float)r.NextDouble() * 0.5f; dropFreq = 900f + r.Next(2200); }
-                drop *= 0.992f;
-                d[i] = low * 0.55f + soft * 0.9f + Mathf.Sin(i * dropFreq * 2 * Mathf.PI / Rate) * drop * 0.18f;
+                float n = Noise(r), phase = 2 * Mathf.PI * i / (Rate * period);
+                soft += 0.11f * (n - soft);
+                softer += 0.11f * (soft - softer);
+                body += 0.012f * (n - body);
+                float swell = 1f + 0.16f * Mathf.Sin(phase) + 0.09f * Mathf.Sin(phase * 3f + 1.7f);
+                if (r.NextDouble() < 0.00022) drop = 0.25f + (float)r.NextDouble() * 0.35f;
+                drop *= 0.99f;
+                tick += 0.16f * (Noise(r) * drop - tick);
+                d[i] = (softer * 1.3f + body * 1.1f) * swell + tick * 0.5f;
             }
             return d;
         }
