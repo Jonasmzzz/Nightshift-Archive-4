@@ -32,7 +32,8 @@ namespace Nachtschicht
         void Loop(string id, float volume)
         {
             loops[id] = volume;
-            AudioManager.Instance.SetLoop(id, volume, 4f, true);
+            // Musik setzt schneller ein als die leisen Spannungs-Schleifen.
+            AudioManager.Instance.SetLoop(id, volume, id.StartsWith("music_") ? 1.5f : 4f, true);
         }
 
         void Start()
@@ -56,6 +57,15 @@ namespace Nachtschicht
             story.RegisterAction("sound", a => AudioManager.Instance.PlayAtAnchor(a.id, a.text, a.value > 0 ? a.value : 1));
             // Spannungs-Schleife ein-/ausblenden: value = Lautstärke
             story.RegisterAction("loop", a => Loop(a.id, a.value));
+            // Musik: id = "tension", "dread", "panic" oder "off"; es läuft immer höchstens ein Stück.
+            story.RegisterAction("music", a =>
+            {
+                foreach (var track in new[] { "tension", "dread", "panic" })
+                {
+                    float volume = track == a.id ? (a.value > 0 ? a.value : 0.5f) : 0;
+                    if (volume > 0 || loops.ContainsKey("music_" + track)) Loop("music_" + track, volume);
+                }
+            });
 
             story.RegisterAction("flicker", a =>
             {
@@ -75,6 +85,7 @@ namespace Nachtschicht
             var audio = AudioManager.Instance;
             audio.SetLoop("fan", 0, 1.5f);
             audio.SetLoop("drone", 0, 4f, true);
+            audio.StopMusic(3f);
             audio.SetLoop("rain", 0.25f, 4f);
             yield return new WaitForSeconds(1.5f);
 

@@ -81,6 +81,7 @@
         {"type": "wait", "value": 4.5},
         {"type": "sound", "id": "knock", "text": "door"},
         {"type": "setFlag", "id": "knocked"},
+        {"type": "music", "id": "tension", "value": 0.4},
         {"type": "loop", "id": "drone", "value": 0.45},
         {"type": "wait", "value": 1.5},
         {"type": "thought", "text": "Hat da gerade jemand geklopft? Um diese Uhrzeit?"},
@@ -109,6 +110,7 @@
       "on": "flag",
       "target": "checkedDoor",
       "actions": [
+        {"type": "music", "id": "off"},
         {"type": "loop", "id": "drone", "value": 0},
         {"type": "wait", "value": 4},
         {"type": "objective", "text": "Geh zurück an den PC."},
@@ -216,7 +218,8 @@
       "on": "fileOpened",
       "target": "flur_foto",
       "actions": [
-        {"type": "sound", "id": "sting"},
+        {"type": "sound", "id": "hit"},
+        {"type": "music", "id": "dread", "value": 0.6},
         {"type": "loop", "id": "drone", "value": 0.7},
         {"type": "wait", "value": 2.5},
         {"type": "thought", "text": "Das ist meine Wohnungstür."},
@@ -229,6 +232,7 @@
         {"type": "setFlag", "id": "act2"},
         {"type": "setFlag", "id": "figureGone"},
         {"type": "loop", "id": "drone", "value": 0.35},
+        {"type": "music", "id": "tension", "value": 0.3},
         {"type": "thought", "text": "Ich muss nachsehen."},
         {"type": "objective", "text": "Sieh durch den Türspion."},
         {"type": "checkpoint"}
@@ -262,6 +266,7 @@
         {"type": "checkpoint"},
         {"type": "wait", "value": 9},
         {"type": "thought", "text": "Das Foto ist aus dem Ordner verschwunden. Ich habe es nicht gelöscht."},
+        {"type": "music", "id": "tension", "value": 0.3},
         {"type": "wait", "value": 3},
         {"type": "cancelChats", "id": "chef"},
         {"type": "chat", "id": "chef_foto"},
@@ -334,11 +339,15 @@
         {"type": "thought", "text": "01:08. Heute. Das ist meine Straße."},
         {"type": "wait", "value": 5},
         {"type": "sound", "id": "tap", "text": "window", "value": 1},
+        {"type": "sound", "id": "screech", "value": 0.55},
+        {"type": "music", "id": "tension", "value": 0.5},
         {"type": "wait", "value": 1.5},
         {"type": "setFlag", "id": "sawClip"},
         {"type": "thought", "text": "Etwas hat gegen die Scheibe getippt."},
         {"type": "objective", "text": "Sieh aus dem Fenster."},
-        {"type": "loop", "id": "drone", "value": 0.2}
+        {"type": "loop", "id": "drone", "value": 0.2},
+        {"type": "wait", "value": 20},
+        {"type": "music", "id": "off"}
       ]
     },
     {
@@ -395,6 +404,7 @@
         {"type": "loop", "id": "drone", "value": 0.2},
         {"type": "wait", "value": 6},
         {"type": "thought", "text": "Halb drei. Der Regen wird stärker."},
+        {"type": "music", "id": "tension", "value": 0.25},
         {"type": "wait", "value": 7},
         {"type": "cancelChats", "id": "unknown"},
         {"type": "chat", "id": "unknown_1"},
@@ -434,7 +444,11 @@
       "actions": [
         {"type": "flicker", "id": "desk", "value": 2},
         {"type": "wait", "value": 2},
+        {"type": "sound", "id": "riser"},
+        {"type": "wait", "value": 2},
         {"type": "setFlag", "id": "powerOut"},
+        {"type": "sound", "id": "drop"},
+        {"type": "music", "id": "dread", "value": 0.45},
         {"type": "loop", "id": "drone", "value": 0.5},
         {"type": "wait", "value": 2},
         {"type": "thought", "text": "Alles aus. Nur noch der Regen."},
@@ -462,6 +476,7 @@
       "actions": [
         {"type": "setFlag", "id": "visitor"},
         {"type": "sound", "id": "knock", "text": "door", "value": 1},
+        {"type": "music", "id": "dread", "value": 0.8},
         {"type": "wait", "value": 1.5},
         {"type": "thought", "text": "Nicht jetzt."}
       ]
@@ -471,12 +486,16 @@
       "on": "peephole",
       "conditions": ["visitor", "!act4"],
       "actions": [
-        {"type": "wait", "value": 0.8},
-        {"type": "sound", "id": "sting"},
+        {"type": "wait", "value": 0.45},
+        {"type": "sound", "id": "hit"},
+        {"type": "sound", "id": "screech"},
+        {"type": "music", "id": "panic", "value": 0.7},
         {"type": "thought", "text": "Da steht jemand. Direkt davor. Er schaut genau in den Spion."},
         {"type": "wait", "value": 6},
         {"type": "clearFlag", "id": "visitor"},
-        {"type": "sound", "id": "steps_hall", "text": "hallway"}
+        {"type": "sound", "id": "steps_hall", "text": "hallway"},
+        {"type": "wait", "value": 3},
+        {"type": "music", "id": "dread", "value": 0.35}
       ]
     },
     {
@@ -484,6 +503,7 @@
       "on": "fuse",
       "conditions": ["act3", "!act4"],
       "actions": [
+        {"type": "music", "id": "off"},
         {"type": "clearFlag", "id": "visitor"},
         {"type": "wait", "value": 1.5},
         {"type": "thought", "text": "Licht. Der Rechner fährt wieder hoch."},
@@ -516,11 +536,13 @@
         {"type": "setFlag", "id": "backupOpen"},
         {"type": "checkpoint"},
         {"type": "loop", "id": "drone", "value": 0.45},
-        {"type": "sound", "id": "sting"},
+        {"type": "sound", "id": "hit"},
+        {"type": "music", "id": "tension", "value": 0.55},
         {"type": "wait", "value": 3},
         {"type": "thought", "text": "Die filmen uns. Jeden Platz."},
         {"type": "objective", "text": "Sieh dir an, was sie gespeichert haben."},
         {"type": "wait", "value": 75},
+        {"type": "music", "id": "tension", "value": 0.25},
         {"type": "setFlag", "id": "unknownBack"}
       ]
     },
@@ -531,6 +553,7 @@
       "conditions": ["!cameraCovered", "!act4"],
       "actions": [
         {"type": "wait", "value": 4},
+        {"type": "sound", "id": "sting"},
         {"type": "thought", "text": "Das ist von schräg oben aufgenommen. Vom Schrank."},
         {"type": "objective", "text": "Sieh auf dem Schrank nach."},
         {"type": "setFlag", "id": "sawSelf"}
@@ -554,11 +577,16 @@
       "target": "s_bild2",
       "conditions": ["!act4"],
       "actions": [
+        {"type": "sound", "id": "riser"},
         {"type": "wait", "value": 4},
         {"type": "thought", "text": "Auf dem Bild steht jemand hinter mir."},
+        {"type": "sound", "id": "screech", "value": 0.8},
+        {"type": "music", "id": "dread", "value": 0.55},
         {"type": "wait", "value": 3},
         {"type": "thought", "text": "[Q] Ich muss mich umsehen."},
-        {"type": "setFlag", "id": "sawBehind"}
+        {"type": "setFlag", "id": "sawBehind"},
+        {"type": "wait", "value": 12},
+        {"type": "music", "id": "tension", "value": 0.25}
       ]
     },
     {
@@ -574,6 +602,8 @@
       "conditions": ["!act4"],
       "actions": [
         {"type": "wait", "value": 13},
+        {"type": "sound", "id": "hit"},
+        {"type": "music", "id": "dread", "value": 0.5},
         {"type": "thought", "text": "Um 03:58 steht sie auf. Und dann ist sie weg."},
         {"type": "wait", "value": 18},
         {"type": "setFlag", "id": "unknownBack"}
@@ -626,6 +656,8 @@
           "type": "sysalert",
           "text": "SITZUNG WIDERRUFEN\n\nPlatz 4: unerlaubter Zugriff.\nDer Außendienst wurde verständigt.\nBitte bleiben Sie am Platz."
         },
+        {"type": "sound", "id": "hit"},
+        {"type": "music", "id": "panic", "value": 0.45},
         {"type": "objective", "text": "Sichere die Beweise im Aktenportal. Schließ ab. Versteck dich oder flieh."},
         {"type": "checkpoint"},
         {"type": "wait", "value": 7},
@@ -679,7 +711,11 @@
       "on": "countdown",
       "target": "120",
       "conditions": ["!provokedStranger", "!sentInternal"],
-      "actions": [{"type": "cancelChats", "id": "unknown"}, {"type": "chat", "id": "unknown_3"}]
+      "actions": [
+        {"type": "music", "id": "panic", "value": 0.65},
+        {"type": "cancelChats", "id": "unknown"},
+        {"type": "chat", "id": "unknown_3"}
+      ]
     },
     {
       "id": "uhr_120_allein",
@@ -696,9 +732,11 @@
         {"type": "flicker", "id": "desk", "value": 1},
         {"type": "wait", "value": 1},
         {"type": "setFlag", "id": "powerOut"},
+        {"type": "sound", "id": "drop"},
         {"type": "loop", "id": "drone", "value": 0.75},
         {"type": "thought", "text": "Nein. Nicht jetzt."},
-        {"type": "objective", "text": "Der Strom ist weg. Sicherung im Flur, oder raus, oder in den Schrank."}
+        {"type": "objective", "text": "Der Strom ist weg. Sicherung im Flur, oder raus, oder in den Schrank."},
+        {"type": "music", "id": "panic", "value": 0.85}
       ]
     },
     {
@@ -726,6 +764,8 @@
       "on": "countdown",
       "target": "40",
       "actions": [
+        {"type": "sound", "id": "riser"},
+        {"type": "music", "id": "panic", "value": 1},
         {"type": "sound", "id": "steps_hall", "text": "hallway", "value": 1},
         {"type": "wait", "value": 4},
         {"type": "setFlag", "id": "visitor"},
@@ -739,6 +779,7 @@
       "actions": [
         {"type": "setFlag", "id": "tooLate"},
         {"type": "sound", "id": "keys", "text": "door", "value": 1},
+        {"type": "sound", "id": "screech", "value": 0.8},
         {"type": "wait", "value": 1},
         {"type": "thought", "text": "Ein Schlüssel. Er hat einen Schlüssel."}
       ]
@@ -749,7 +790,8 @@
       "conditions": ["visitor", "act4"],
       "actions": [
         {"type": "wait", "value": 0.8},
-        {"type": "sound", "id": "sting"},
+        {"type": "sound", "id": "hit"},
+        {"type": "sound", "id": "screech"},
         {"type": "thought", "text": "Er. Mit meinem Schlüssel in der Hand."}
       ]
     },
@@ -771,6 +813,7 @@
       "on": "evidenceSent",
       "target": "intern",
       "actions": [
+        {"type": "music", "id": "off"},
         {"type": "countdown", "value": 0},
         {"type": "objective", "text": ""},
         {"type": "loop", "id": "drone", "value": 0.3},
@@ -868,6 +911,7 @@
       "on": "flag",
       "target": "outcomeHidden",
       "actions": [
+        {"type": "music", "id": "off"},
         {"type": "objective", "text": ""},
         {"type": "sound", "id": "keys", "text": "door", "value": 1},
         {"type": "wait", "value": 2.5},
@@ -888,6 +932,7 @@
       "on": "flag",
       "target": "outcomeRescued",
       "actions": [
+        {"type": "music", "id": "off"},
         {"type": "objective", "text": ""},
         {"type": "sound", "id": "keys", "text": "door", "value": 1},
         {"type": "wait", "value": 2.5},
@@ -910,6 +955,7 @@
       "on": "flag",
       "target": "outcomeHeld",
       "actions": [
+        {"type": "music", "id": "dread", "value": 0.7},
         {"type": "objective", "text": ""},
         {"type": "sound", "id": "keys", "text": "door", "value": 1},
         {"type": "wait", "value": 2.5},
@@ -931,6 +977,7 @@
       "on": "flag",
       "target": "outcomeCaught",
       "actions": [
+        {"type": "music", "id": "off"},
         {"type": "objective", "text": ""},
         {"type": "sound", "id": "keys", "text": "door", "value": 1},
         {"type": "wait", "value": 2},
@@ -939,7 +986,8 @@
         {"type": "sound", "id": "steps_hall", "text": "hallway", "value": 1},
         {"type": "flicker", "id": "desk", "value": 2},
         {"type": "wait", "value": 2.5},
-        {"type": "sound", "id": "sting"},
+        {"type": "sound", "id": "hit"},
+        {"type": "sound", "id": "screech"},
         {"type": "fade", "id": "out", "value": 0.4},
         {"type": "wait", "value": 1.5},
         {"type": "ending", "id": "beendet"}

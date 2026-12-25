@@ -9,7 +9,7 @@ namespace Nachtschicht
         static readonly string[] ActionTypes =
         {
             "wait", "setFlag", "clearFlag", "setAct", "setTime", "countdown", "mail", "chat", "cancelChats", "sound",
-            "loop", "thought", "objective", "toast", "flicker", "vibrate", "checkpoint", "sysalert", "fade", "lock", "ending"
+            "loop", "music", "thought", "objective", "toast", "flicker", "vibrate", "checkpoint", "sysalert", "fade", "lock", "ending"
         };
 
         // Flags, die der Code selbst setzt (nicht story.json oder chats.json).
@@ -38,6 +38,8 @@ namespace Nachtschicht
                 if (a.type == "chat" && !chatIds.Contains(a.id)) problems.Add($"'{e.id}': Chat '{a.id}' fehlt.");
                 if (a.type == "cancelChats" && !contactIds.Contains(a.id))
                     problems.Add($"'{e.id}': Kontakt '{a.id}' fehlt.");
+                if (a.type == "music" && a.id != "tension" && a.id != "dread" && a.id != "panic" && a.id != "off")
+                    problems.Add($"'{e.id}': Musik '{a.id}' gibt es nicht.");
                 if (a.type == "ending" && !story.endings.Any(x => x.id == a.id))
                     problems.Add($"'{e.id}': Ende '{a.id}' fehlt.");
             }

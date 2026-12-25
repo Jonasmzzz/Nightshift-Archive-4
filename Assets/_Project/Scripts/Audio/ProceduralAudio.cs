@@ -19,6 +19,15 @@ namespace Nachtschicht
             if (id.StartsWith("step") && id != "steps_hall") return Clip(id, Footfall(rng));
             switch (id)
             {
+                case "music_tension": return Loop(id, MusicSynth.Tension());
+                case "music_dread": return Loop(id, MusicSynth.Dread());
+                case "music_panic": return Loop(id, MusicSynth.Panic());
+                case "music_heart": return Loop(id, MusicSynth.Heart());
+                // Schreckschläge bis knapp an die Aussteuerungsgrenze (0,85 x 1,15), aber nicht darüber.
+                case "hit": return Clip(id, MusicSynth.Hit(), 1.15f);
+                case "screech": return Clip(id, MusicSynth.Screech(), 1.05f);
+                case "riser": return Clip(id, MusicSynth.Riser(), 1.05f);
+                case "drop": return Clip(id, MusicSynth.Drop(), 1.1f);
                 case "rain": return Loop(id, Rain(rng, 6f));
                 case "fan": return Loop(id, Fan(rng, 4f));
                 case "drone": return Loop(id, Drone(rng, 8f));

@@ -31,6 +31,7 @@ Rolle: erfahrener Unity-Entwickler (C#, URP, UI/Canvas) und Technical Narrative 
 - Speichern: `SaveGame` sammelt den Zustand, `SaveSystem` schreibt `spielstand.json` nach `persistentDataPath`; Checkpoints sind die Aktion `checkpoint` in `story.json`. **Neuer Zustand (ab Akt 2) muss in `SaveData` mit aufgenommen werden**, sonst geht er beim Fortsetzen verloren. Bei einem Ende wird der Stand gelöscht. Stromausfall, Countdown usw. hängen an gespeicherten Flags, damit Laden stimmt.
 - Vor Änderungen prüfen, ob der Nutzer gerade im Play-Modus spielt (dann nicht stoppen oder neu kompilieren).
 - Ton wird zur Laufzeit erzeugt (`ProceduralAudio`); echte Clips lassen sich am `AudioManager` unter `overrides` eintragen.
+- Musik und Schreckschläge kommen aus `MusicSynth`; in `story.json` per Aktion `music` (`tension`, `dread`, `panic`, `off`) und `sound` (`hit`, `screech`, `riser`, `drop`). Laute Schläge sparsam einsetzen.
 - Eigene Unity-Nachrichtennamen (`Reset`, `Awake` …) nicht für statische Hilfsmethoden in MonoBehaviours verwenden.
 - Eingaben per MCP testen: nur aus `InputSystem.onBeforeUpdate` (Dynamic-Update) einspeisen, sonst landen sie im Editor-Zustand.
 

@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Nachtschicht
 {
-    /// <summary>Drei getrennte Kanäle: Ambience (Schleifen), SFX (einmalig), Tension (Spannung).</summary>
+    /// <summary>Vier getrennte Kanäle: Ambience (Schleifen), SFX (einmalig), Tension (Spannung) und Musik.</summary>
     public class AudioManager : MonoBehaviour
     {
         [Serializable]
@@ -35,12 +35,18 @@ namespace Nachtschicht
             public AudioSource source;
             public float target;
             public float fadeSpeed;
+            public float level;
             public bool tension;
+            public bool music;
         }
 
         readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
         readonly Dictionary<string, LoopVoice> loops = new Dictionary<string, LoopVoice>();
         AudioSource sfx2D;
+        float duck = 1, duckUntil;
+        bool heart;
+
+        static readonly string[] MusicTracks = { "music_tension", "music_dread", "music_panic", "music_heart" };
 
         void Awake()
         {
@@ -52,7 +58,26 @@ namespace Nachtschicht
         {
             SetLoop("rain", 0.75f, 2f);
             SetLoop("fan", 0.3f, 2f);
+            StartCoroutine(Prepare());
         }
+
+        /// <summary>Musik und Schreckschläge vorab berechnen, damit es im entscheidenden Moment nicht ruckelt.</summary>
+        System.Collections.IEnumerator Prepare()
+        {
+            foreach (var id in new[] { "music_tension", "music_dread", "music_panic", "music_heart", "hit", "screech", "riser", "drop" })
+            {
+                Get(id);
+                yield return null;
+            }
+        }
+
+        public void StopMusic(float fadeSeconds)
+        {
+            foreach (var id in MusicTracks)
+                if (loops.ContainsKey(id)) SetLoop(id, 0, fadeSeconds);
+        }
+
+        static bool IsStinger(string id) => id == "hit" || id == "screech" || id == "riser" || id == "drop";
 
         AudioSource NewSource(string name, Vector3 position, float spatial)
         {
@@ -83,6 +108,8 @@ namespace Nachtschicht
             if (m == null) return;
             var clip = m.Get(id);
             if (clip == null) return;
+            // Beim großen Schlag weicht alles andere zurück, dadurch wirkt er noch lauter.
+            if (id == "hit" || id == "screech") m.duckUntil = Time.time + 2.2f;
             m.sfx2D.pitch = pitch;
             m.sfx2D.PlayOneShot(clip, volume * m.EffectsGain(id));
         }
@@ -103,6 +130,8 @@ namespace Nachtschicht
         /// <summary>Gruselgeräusche hängen am Spannungs-Regler, alles andere am Effekt-Regler.</summary>
         float EffectsGain(string id)
         {
+            // Schreckschläge ohne zusätzliche Dämpfung: nur die Regler des Spielers gelten.
+            if (IsStinger(id)) return GameSettings.Tension.Value * GameSettings.Master.Value;
             bool scary = id == "knock" || id == "sting" || id == "steps_hall" || id == "keys" || id == "tap"
                          || id == "door_open" || id == "siren" || id == "alarm";
             float channel = scary ? tensionVolume * GameSettings.Tension.Value : sfxVolume * GameSettings.Effects.Value;
@@ -133,7 +162,7 @@ namespace Nachtschicht
                 source.loop = true;
                 source.volume = 0;
                 source.Play();
-                loops[id] = voice = new LoopVoice { source = source, tension = tension };
+                loops[id] = voice = new LoopVoice { source = source, tension = tension, music = id.StartsWith("music_") };
             }
             voice.target = volume;
             voice.fadeSpeed = 1f / Mathf.Max(0.01f, fadeSeconds);
@@ -141,15 +170,27 @@ namespace Nachtschicht
 
         void Update()
         {
+            // Versteckt hört man nur noch sein Herz.
+            bool hiding = GameState.Hidden && !GameState.Ended;
+            if (hiding != heart)
+            {
+                heart = hiding;
+                SetLoop("music_heart", hiding ? 0.9f : 0, 0.8f);
+            }
+
+            float low = Time.time < duckUntil ? 0.2f : 1f;
+            duck = Mathf.MoveTowards(duck, low, Time.deltaTime * (low < duck ? 20f : 0.6f));
+
             foreach (var v in loops.Values)
             {
-                float channel = v.tension
-                    ? tensionVolume * GameSettings.Tension.Value
+                float channel = v.music ? GameSettings.Music.Value
+                    : v.tension ? tensionVolume * GameSettings.Tension.Value
                     : ambienceVolume * GameSettings.Ambience.Value;
                 float goal = v.target * channel * masterVolume * GameSettings.Master.Value;
                 // In der Pause sofort nachziehen, damit man den Regler hört.
                 float step = GameState.Paused ? 1f : v.fadeSpeed * Time.deltaTime;
-                v.source.volume = Mathf.MoveTowards(v.source.volume, goal, step);
+                v.level = Mathf.MoveTowards(v.level, goal, step);
+                v.source.volume = v.level * duck;
             }
         }
     }

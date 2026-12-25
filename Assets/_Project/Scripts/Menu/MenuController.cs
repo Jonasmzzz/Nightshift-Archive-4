@@ -49,6 +49,7 @@ namespace Nachtschicht
             GameState.InMenu = true;
             CursorControl.Set("menu", true);
             Show(mainMenu, true);
+            AudioManager.Instance.SetLoop("music_tension", 0.35f, 4f);
         }
 
         void OnDestroy() => InputRouter.Unhandled -= Pause;
@@ -92,6 +93,7 @@ namespace Nachtschicht
             starting = true;
             yield return Fade(cover, 1, 0.9f);
             Show(mainMenu, false);
+            AudioManager.Instance.StopMusic(1.5f);
             SaveSystem.Pending = save; // der StoryDirector stellt ihn her, während das Bild noch schwarz ist
 
             var cam = player.playerCamera;
@@ -354,7 +356,8 @@ namespace Nachtschicht
                 SliderRow(row++, "Gesamtlautstärke", GameSettings.Master, percent);
                 SliderRow(row++, "Umgebung (Regen, Lüfter)", GameSettings.Ambience, percent);
                 SliderRow(row++, "Effekte (Klicks, Handy, Schritte)", GameSettings.Effects, percent);
-                SliderRow(row++, "Grusel (Klopfen, Akzente)", GameSettings.Tension, percent);
+                SliderRow(row++, "Grusel (Klopfen, Schreckmomente)", GameSettings.Tension, percent);
+                SliderRow(row++, "Musik", GameSettings.Music, percent);
             }
             else if (index == 1)
             {

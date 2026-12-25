@@ -43,6 +43,7 @@ namespace Nachtschicht
         public static readonly Option Ambience = new Option("ambience", 0.8f);
         public static readonly Option Effects = new Option("effects", 1f);
         public static readonly Option Tension = new Option("tension", 0.9f);
+        public static readonly Option Music = new Option("music", 0.8f);
 
         // Steuerung
         public static readonly Option MouseSensitivity = new Option("mouse", 1f, 0.2f, 3f);
@@ -63,7 +64,7 @@ namespace Nachtschicht
 
         static readonly Option[] All =
         {
-            Master, Ambience, Effects, Tension, MouseSensitivity, InvertY, HeadBob, FieldOfView,
+            Master, Ambience, Effects, Tension, Music, MouseSensitivity, InvertY, HeadBob, FieldOfView,
             Brightness, Quality, FilmGrain, Vignette, Aberration, Scanlines, Vhs, Fullscreen, VSync
         };
 
