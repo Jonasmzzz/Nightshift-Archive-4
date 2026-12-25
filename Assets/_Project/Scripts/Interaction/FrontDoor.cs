@@ -3,8 +3,8 @@ using UnityEngine;
 namespace Nachtschicht
 {
     /// <summary>
-    /// Die Wohnungstür: von innen lässt sie sich abschließen, an der Klinke geht sie auf.
-    /// Von draußen (Treppenhaus) öffnet und schließt man sie nur.
+    /// Die Wohnungstür: Türblatt und Klinke öffnen und schließen sie. Abgeschlossen wird nur am
+    /// Drehknauf darüber (DoorLock).
     /// </summary>
     public class FrontDoor : Interactable
     {
@@ -19,8 +19,9 @@ namespace Nachtschicht
 
         static bool Outside => Camera.main != null && Camera.main.transform.position.z < OutsideZ;
 
-        public override string Prompt => IsOpen ? "Tür schließen" : Outside ? "Tür öffnen"
-            : locked ? "Tür aufschließen" : "Tür abschließen";
+        public override string Prompt => IsOpen ? "Tür schließen" : "Tür öffnen";
+
+        public override void Interact() => ToggleOpen();
 
         /// <summary>Riegel setzen ohne Ton und Signal (Spielstand laden).</summary>
         public void Set(bool value)
@@ -29,13 +30,9 @@ namespace Nachtschicht
             if (lockKnob != null) lockKnob.localRotation = Quaternion.Euler(0, 0, locked ? 90 : 0);
         }
 
-        public override void Interact()
+        /// <summary>Riegel vor oder zurück (von innen, bei geschlossener Tür).</summary>
+        public void ToggleLock()
         {
-            if (IsOpen || Outside)
-            {
-                ToggleOpen();
-                return;
-            }
             Set(!locked);
             AudioManager.PlayAt("door_lock", lockKnob.position);
             HUD.Instance.Think(locked ? "Abgeschlossen." : "Aufgeschlossen.", 1.5f);

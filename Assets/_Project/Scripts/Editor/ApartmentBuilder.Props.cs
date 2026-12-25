@@ -88,6 +88,8 @@ namespace Nachtschicht.EditorTools
             knob.position = new Vector3(1.04f, 1.2f, -3.935f);
             Box("Drehknauf", knob, knob.position, new Vector3(0.016f, 0.062f, 0.022f), metal, false, 0.007f);
             frontDoor.lockKnob = knob;
+            knob.gameObject.AddComponent<BoxCollider>().size = new Vector3(0.11f, 0.11f, 0.06f);
+            knob.gameObject.AddComponent<DoorLock>().door = frontDoor;
 
             var peephole = Group("Spion", hinge);
             peephole.position = new Vector3(1.4f, 1.55f, -3.943f);

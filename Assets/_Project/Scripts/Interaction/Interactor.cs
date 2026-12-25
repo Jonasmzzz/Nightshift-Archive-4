@@ -83,7 +83,7 @@ namespace Nachtschicht
                 if (thing == null) continue;
                 var center = collider.bounds.center;
                 float angle = Vector3.Angle(forward, center - eye);
-                if (angle >= bestAngle || !Visible(eye, center, thing)) continue;
+                if (angle >= bestAngle || !Visible(eye, collider, thing)) continue;
                 best = thing;
                 bestAngle = angle;
             }
@@ -96,13 +96,14 @@ namespace Nachtschicht
             return Mathf.Max(size.x, Mathf.Max(size.y, size.z));
         }
 
-        static bool Visible(Vector3 eye, Vector3 center, Interactable thing)
+        static bool Visible(Vector3 eye, Collider target, Interactable thing)
         {
-            if (!Physics.Linecast(eye, center, out var block, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            if (!Physics.Linecast(eye, target.bounds.center, out var block, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
                 return true;
-            // Die Mitte darf ein paar Zentimeter in Wand oder Türblatt stecken.
+            // Nur wenn das Teil selbst an der getroffenen Fläche sitzt. Alles hinter einer Wand oder
+            // auf der anderen Seite des Türblatts bleibt unerreichbar.
             return block.collider.GetComponentInParent<Interactable>() == thing
-                   || Vector3.Distance(block.point, center) < 0.07f;
+                   || target.bounds.SqrDistance(block.point) < 0.015f * 0.015f;
         }
     }
 }
