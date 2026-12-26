@@ -1288,3 +1288,8 @@ Auf dem Boden ein Pappschild: „ich lebe noch“. Darunter, frisch: „und ich 
 212 NÄCHTE	212 NIGHTS
 Festplatte nehmen	Take hard drive
 Auf dem Etikett steht das Datum von heute. Und „Platz 4, Finale“.	The label has today's date. And "Seat 4, finale".
+Lizenzen	Licenses
+LIZENZEN	LICENSES
+FREMDE TEILE IM SPIEL	THIRD-PARTY CONTENT
+ZURÜCK	BACK
+Mausrad zum Blättern	Scroll with the mouse wheel

@@ -23,6 +23,7 @@ Rolle: erfahrener Unity-Entwickler (C#, URP, UI/Canvas) und Technical Narrative 
 
 ## Aufbau
 - Zum Weitergeben: Menü *Nachtschicht → Windows-Spiel bauen* (`Scripts/Editor/GameBuild.cs`) erzeugt `Builds/Nightshift-Archive-4.zip` (nicht in Git).
+- Lizenzen: `Resources/Licenses.txt` zeigt das Hauptmenü unter „Lizenzen“, der Bau legt sie als `Lizenzen.txt` neben das Spiel. **Neue fremde Teile (Modelle, Schriften, Bibliotheken) dort eintragen.** Vor einem Verkauf verlangt NVIDIA wegen DLSS eine Meldung (developer.nvidia.com/sw-notification) und die Nennung mit Logo in Credits und Startbild.
 - Leuchtende URP-Materialien brauchen `globalIlluminationFlags = RealtimeDirectEmission`, sonst entfernt Unity beim Neuladen das Keyword `_EMISSION`.
 - Die Szene wird erzeugt: Menü *Nachtschicht → Szene neu bauen* (`Scripts/Editor/ApartmentBuilder*.cs`: Props = Raum und Möbel, World = Licht und Fenster, Outside = Straße und Häuser (über `GeometryBatch`), Stairwell = Treppenhaus, Haustür und die Fassade des eigenen Hauses, Systems = Spieler und Systeme, PhotoStudio = Archivfotos). Änderungen dort machen, Handarbeit in der Szene geht beim Neubau verloren.
 - Modelle und Texturen: CC0 von Poly Haven unter `Assets/_Project/ThirdParty/PolyHaven`, eingebunden über `AssetLibrary`; eigene Formen über `MeshFactory`. Weitere Downloads vorher mit dem Nutzer absprechen.

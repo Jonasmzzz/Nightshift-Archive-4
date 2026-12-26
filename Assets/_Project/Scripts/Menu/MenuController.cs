@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace Nachtschicht
 {
-    /// <summary>Hauptmenü, Pause und Einstellungen.</summary>
+    /// <summary>Hauptmenü, Pause, Einstellungen und Lizenzen.</summary>
     public class MenuController : MonoBehaviour
     {
         public FirstPersonController player;
@@ -29,7 +29,8 @@ namespace Nachtschicht
         static readonly string[] Tabs = { "Ton", "Spiel", "Tasten", "Anzeige", "Grafik", "Bild" };
 
         Transform canvas;
-        CanvasGroup mainMenu, pauseMenu, settings, confirm, cover;
+        CanvasGroup mainMenu, pauseMenu, settings, confirm, licenses, cover;
+        ScrollRect licenseScroll;
         RectTransform rows;
         readonly TapeButton[] tabButtons = new TapeButton[6];
         TapeButton resumeTape;
@@ -49,6 +50,7 @@ namespace Nachtschicht
             BuildPauseMenu();
             BuildSettings();
             BuildConfirm();
+            BuildLicenses();
 
             var black = UIFactory.Panel("Cover", canvas, Color.black, false);
             black.rectTransform.Stretch();
@@ -154,7 +156,7 @@ namespace Nachtschicht
         {
             if (stage != null)
                 stage.Interactive = GameState.InMenu && !starting && !loading && mainMenu.alpha > 0
-                    && settings.alpha == 0 && confirm.alpha == 0;
+                    && settings.alpha == 0 && confirm.alpha == 0 && licenses.alpha == 0;
             if (!GameState.InMenu) return;
             var at = stage != null ? stage.view : menuView;
             if (at == null) return;
@@ -256,6 +258,11 @@ namespace Nachtschicht
                 ShowConfirm(false);
                 return true;
             }
+            if (licenses.alpha > 0)
+            {
+                ShowLicenses(false);
+                return true;
+            }
             if (settings.alpha > 0)
             {
                 CloseSettings();
@@ -288,6 +295,14 @@ namespace Nachtschicht
             Show(settings, false);
             mainMenu.alpha = mainMenu.gameObject.activeSelf ? 1 : 0;
             pauseMenu.alpha = pauseMenu.gameObject.activeSelf ? 1 : 0;
+        }
+
+        /// <summary>Wie die Rückfrage an der Stelle des Hauptmenüs.</summary>
+        void ShowLicenses(bool visible)
+        {
+            Show(licenses, visible);
+            mainMenu.alpha = visible ? 0 : 1;
+            if (visible) licenseScroll.verticalNormalizedPosition = 1;
         }
 
         /// <summary>Die Rückfrage steht an der Stelle des Hauptmenüs, nicht darüber.</summary>
@@ -349,6 +364,7 @@ namespace Nachtschicht
                 language.text = "<u>" + Spoken() + "</u>";
             });
             GameSettings.Changed += () => language.text = "<u>" + Spoken() + "</u>";
+            Link(root, "Lizenzen", 1, 0, -340, 30, 180, () => ShowLicenses(true));
 #if UNITY_EDITOR
             BuildTestPanel(root);
 #endif
@@ -502,6 +518,55 @@ namespace Nachtschicht
                 if (!starting && !loading) Load(1, () => Begin(null));
             }, list);
             Footer(root, "Pfeiltasten und Enter  ·  ESC zurück");
+        }
+
+        /// <summary>Wessen Arbeit im Spiel steckt. Der Text liegt in Resources/Licenses.txt und wird
+        /// beim Bauen auch neben das fertige Spiel gelegt.</summary>
+        void BuildLicenses()
+        {
+            licenses = Layer("Lizenzen");
+            var root = licenses.transform;
+            Heading(root, 0.97f, 1920, "LIZENZEN", 80, "FREMDE TEILE IM SPIEL");
+
+            var area = UIFactory.Rect("Text", root).Place(0, 1, 96, -250, 1240, 640);
+            var content = UIFactory.ScrollList(area, out var scroll, 10, 8);
+            scroll.Stretch();
+            licenseScroll = scroll.GetComponent<ScrollRect>();
+            licenseScroll.scrollSensitivity = 60;
+
+            var file = Resources.Load<TextAsset>("Licenses");
+            var block = new System.Text.StringBuilder();
+            // Ein einzelnes Textfeld fasst nur rund 16.000 Zeichen, deshalb in Stücken.
+            void Flush()
+            {
+                var text = block.ToString().Trim('\n');
+                block.Length = 0;
+                if (text.Length > 0) Plain(UIFactory.Text(content, text, 18, MenuStyle.Note));
+            }
+            foreach (var line in (file != null ? file.text : "").Replace("\r", "").Split('\n'))
+            {
+                if (line.StartsWith("## "))
+                {
+                    Flush();
+                    Plain(UIFactory.Text(content, "\n" + line.Substring(3), 27, MenuStyle.PaperLit));
+                    continue;
+                }
+                block.Append(line).Append('\n');
+                if (block.Length > 2500) Flush();
+            }
+            Flush();
+
+            var list = licenses.gameObject.AddComponent<TapeList>();
+            MenuStyle.Tape(root, "ZURÜCK", 1, 96, 0, 268, 82, () => ShowLicenses(false), list)
+                .GetComponent<RectTransform>().Place(0, 0, 96, 74, 268, 82);
+            Footer(root, "Mausrad zum Blättern  ·  ESC zurück");
+
+            // Lizenztexte bleiben wörtlich: weder übersetzen noch spitze Klammern als Formatierung lesen.
+            static void Plain(TextMeshProUGUI text)
+            {
+                text.textPreprocessor = null;
+                text.richText = false;
+            }
         }
 
         void BuildSettings()

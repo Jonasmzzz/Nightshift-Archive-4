@@ -50,8 +50,9 @@ namespace Nachtschicht.EditorTools
                 if (dir.EndsWith("DoNotShip") || dir.EndsWith("BackUpThisFolder_ButDontShipItWithYourGame"))
                     Directory.Delete(dir, true);
             File.WriteAllText(Folder + "/LIES MICH.txt", ReadMe, System.Text.Encoding.UTF8);
-            // Die MIT-Lizenz der Figuren verlangt, dass ihr Text mit weitergegeben wird.
-            File.Copy("Assets/_Project/ThirdParty/Rocketbox/LICENSE.md", Folder + "/Lizenz Figuren.txt", true);
+            // Die Lizenzen der fremden Teile verlangen, dass ihre Texte mit weitergegeben werden.
+            // Dieselbe Datei zeigt das Spiel im Hauptmenü unter "Lizenzen".
+            File.Copy("Assets/_Project/Resources/Licenses.txt", Folder + "/Lizenzen.txt", true);
 
             if (File.Exists(Zip)) File.Delete(Zip);
             ZipFile.CreateFromDirectory(Folder, Zip, System.IO.Compression.CompressionLevel.Optimal, true);
