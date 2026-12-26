@@ -132,6 +132,7 @@ namespace Nachtschicht.EditorTools
             menu.player = player.controller;
             menu.menuView = menuView;
             menu.stage = BuildMenuStage();
+            menu.typewriter = FontAsset("SpecialElite-Regular");
 
             var display = game.AddComponent<DisplaySettings>();
             display.mainCamera = player.camera;

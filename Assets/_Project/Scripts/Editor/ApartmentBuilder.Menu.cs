@@ -50,6 +50,9 @@ namespace Nachtschicht.EditorTools
             Box("Zarge oben", root, At(doorX, doorTop, z - 0.07f), new Vector3(doorWidth + 0.07f, 0.07f, 0.03f), trim, false);
             Quad("Dunkel dahinter", root, At(doorX, 0.45f, z + 0.75f), new Vector2(2.2f, 2.6f), dark);
 
+            var marker = FontAsset("PermanentMarker-Regular");
+            var typed = FontAsset("SpecialElite-Regular");
+
             // ---- Kassetten ----
             var places = new[] { At(0.3f, 0.034f, 0.4f), At(0.322f, 0.034f, 0.23f), At(0.298f, 0.034f, 0.06f), At(0.318f, 0.034f, -0.11f) };
             var yaws = new[] { -4f, 3f, -2f, 5f };
@@ -76,7 +79,7 @@ namespace Nachtschicht.EditorTools
                 text.rectTransform.sizeDelta = new Vector2(0.176f, 0.064f);
                 text.text = names[i];
                 text.color = UIFactory.Hex("#1c140e");
-                text.fontStyle = FontStyles.Bold;
+                text.font = marker; // von Hand beschriftet
                 text.alignment = TextAlignmentOptions.Center;
                 text.enableAutoSizing = true;
                 text.fontSizeMin = 0.04f;
@@ -105,7 +108,7 @@ namespace Nachtschicht.EditorTools
             slot.SetPositionAndRotation(At(-0.14f, 0.045f, 0.13f), Quaternion.Euler(0, 9, 0));
 
             // ---- Lampe ----
-            var foot = At(-0.55f, 0, 0.33f);
+            var foot = At(-0.25f, 0, 0.43f);
             var lamp = Model("desk_lamp_arm_01", root, foot, 0, 0.62f);
             Renderer bulb = null;
             foreach (var r in lamp.GetComponentsInChildren<Renderer>())
@@ -116,12 +119,11 @@ namespace Nachtschicht.EditorTools
             lamp.transform.RotateAround(pivot, Vector3.up, Vector3.SignedAngle(
                 Vector3.ProjectOnPlane(head - pivot, Vector3.up), new Vector3(1f, 0, -0.35f), Vector3.up));
             head = bulb != null ? bulb.bounds.center : BoundsOf(lamp).center + Vector3.up * 0.2f;
-            var light = SpotLight("Lampenlicht", root, head + new Vector3(0.02f, -0.02f, 0), Vector3.zero, "#ffc186", 2.4f, 2.4f, 118f, true);
+            var light = SpotLight("Lampenlicht", root, head + new Vector3(0.02f, -0.02f, 0), Vector3.zero, "#ffc186", 1.9f, 2.4f, 118f, true);
             light.transform.rotation = Quaternion.LookRotation(At(0.12f, 0, 0.08f) - light.transform.position);
             PointLight("Menue Kuehllicht", root, At(1.05f, 0.55f, -0.35f), "#5d76b8", 0.45f, 2.6f);
 
             // ---- Krimskrams ----
-            Model("book_encyclopedia_set_01", root, At(-0.3f, 0, 0.45f), 184, 0.62f);
             var clock = Model("alarm_clock_01", root, At(0.66f, 0, 0.44f), 152, 1.15f);
             Transform Hand(string name)
             {
@@ -139,7 +141,7 @@ namespace Nachtschicht.EditorTools
 
             // Ein Foto vom Treppenhaus. Wenn man lange wartet, steht jemand darauf.
             var picture = Group("Foto", root);
-            picture.position = At(-0.34f, 0.002f, -0.06f);
+            picture.position = At(-0.3f, 0.002f, -0.045f);
             Box("Rand", picture, picture.position, new Vector3(0.15f, 0.003f, 0.175f), polaroid, false, 0.001f);
             var photoEmpty = PhotoMaterial("Menue_Foto_leer", "foto_spion");
             var photoVisitor = PhotoMaterial("Menue_Foto_besuch", "foto_spion_besuch");
@@ -158,6 +160,7 @@ namespace Nachtschicht.EditorTools
             message.transform.SetParent(phone, false);
             message.transform.SetPositionAndRotation(phone.position + Vector3.up * 0.0142f, Quaternion.Euler(90, 0, 0));
             message.rectTransform.sizeDelta = new Vector2(0.08f, 0.15f);
+            message.font = typed;
             message.color = Color.white;
             message.alignment = TextAlignmentOptions.Center;
             message.fontSize = 0.14f;
@@ -165,6 +168,38 @@ namespace Nachtschicht.EditorTools
             var phoneLight = PointLight("Displayschein", root, At(0.095f, 0.12f, 0f), "#7fa4ff", 0.35f, 0.7f);
             phone.rotation = Quaternion.Euler(0, -12, 0);
             phone.localScale = Vector3.one * 1.18f;
+
+            // ---- Fernseher ----
+            var television = BuildMenuTelevision(root, At(-0.58f, 0, 0.2f), 150f, typed, out var tvScreen, out var tvText);
+            PointLight("Bildschein", root, television.position + television.forward * 0.3f + Vector3.up * 0.2f, "#8fb0b8", 0.22f, 0.8f);
+
+            // Die zweite Kamera steht hinter deinem Platz.
+            var feed = new GameObject("Blick von hinten").AddComponent<Camera>();
+            feed.transform.SetParent(root, true);
+            feed.transform.position = At(0.46f, 1.14f, -1.65f);
+            feed.transform.rotation = Quaternion.LookRotation(At(-0.14f, 0.18f, 0.0f) - feed.transform.position);
+            feed.fieldOfView = 62;
+            feed.nearClipPlane = 0.05f;
+            feed.farClipPlane = 12f;
+            feed.clearFlags = CameraClearFlags.SolidColor;
+            feed.backgroundColor = Color.black;
+            feed.cullingMask = ~(1 << MenuScreenLayer); // der Fernseher filmt sein eigenes Bild nicht
+            feed.enabled = false;
+
+            GameObject OnlyOnTv(Transform thing, string name)
+            {
+                thing.name = name;
+                foreach (var t in thing.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = StreamRoom.Layer;
+                return thing.gameObject;
+            }
+
+            // Du auf dem Stuhl - und, wenn man wartet, jemand dahinter.
+            var chair = Model("painted_wooden_chair_01", root, At(0.02f, MenuFloor, -0.82f), 0);
+            OnlyOnTv(chair.transform, "Dein Stuhl");
+            var you = Character(root, Figur.Verfolger, At(0.02f, MenuFloor, -0.8f), 0, sitting: true);
+            OnlyOnTv(you, "Du");
+            var behind = Character(root, Figur.Aussendienst, At(-0.17f, MenuFloor, -1.13f), 14, headRoll: 16);
+            var tvBehind = OnlyOnTv(behind, "Hinter dir");
 
             // ---- Er ----
             var figure = Character(root, Figur.Aussendienst, At(doorX, MenuFloor, z + 0.2f), 180);
@@ -206,11 +241,140 @@ namespace Nachtschicht.EditorTools
             stage.screenOn = screenOn;
             stage.phoneText = message;
             stage.led = led;
+            stage.feed = feed;
+            stage.tvScreen = tvScreen;
+            stage.tvText = tvText;
+            stage.tvNoise = NoiseTexture();
+            stage.tvBehind = tvBehind;
             stage.clockFace = face;
             stage.hourHand = Hand("hour_hand");
             stage.minuteHand = Hand("minute_hand");
             stage.secondHand = Hand("second_hand");
             return stage;
+        }
+
+        const int MenuScreenLayer = 29;
+
+        /// <summary>Schreibmaschine und Filzstift (Google Fonts, Apache 2.0) als TextMeshPro-Schriften.</summary>
+        static TMP_FontAsset FontAsset(string file)
+        {
+            string target = $"{Root}/Art/Fonts/{file}.asset";
+            var known = UnityEditor.AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(target);
+            if (known != null) return known;
+
+            var font = UnityEditor.AssetDatabase.LoadAssetAtPath<Font>($"{Root}/ThirdParty/Fonts/{file}.ttf");
+            var asset = TMP_FontAsset.CreateFontAsset(font);
+            asset.name = file;
+            if (!UnityEditor.AssetDatabase.IsValidFolder($"{Root}/Art/Fonts"))
+                UnityEditor.AssetDatabase.CreateFolder($"{Root}/Art", "Fonts");
+            UnityEditor.AssetDatabase.CreateAsset(asset, target);
+            asset.material.name = file + " Material";
+            UnityEditor.AssetDatabase.AddObjectToAsset(asset.material, asset);
+            asset.atlasTextures[0].name = file + " Atlas";
+            UnityEditor.AssetDatabase.AddObjectToAsset(asset.atlasTextures[0], asset);
+            UnityEditor.AssetDatabase.SaveAssets();
+            return asset;
+        }
+
+        /// <summary>Röhrenfernseher von Poly Haven. Die Bildfläche folgt der Wölbung der Röhre.</summary>
+        static Transform BuildMenuTelevision(Transform parent, Vector3 place, float yaw, TMP_FontAsset font,
+            out Renderer screen, out TextMeshPro caption)
+        {
+            var holder = Group("Fernseher", parent);
+            holder.position = new Vector3(0, -200, 0); // zum Abtasten allein im Leeren
+
+            var model = AssetLibrary.Model("Television_01");
+            model.transform.position = holder.position;
+            model.transform.SetParent(holder, true);
+            var shape = model.GetComponentInChildren<MeshFilter>().gameObject.AddComponent<MeshCollider>();
+            Physics.SyncTransforms();
+
+            // Glas der Röhre in den Maßen des Modells.
+            const float centerX = 0.065f, centerY = 0.259f, halfWidth = 0.174f, halfHeight = 0.131f;
+            const int columns = 16, rows = 12;
+            float Surface(float x, float y) =>
+                shape.Raycast(new Ray(holder.position + new Vector3(x, y, 1f), Vector3.back), out var hit, 3f)
+                    ? hit.point.z - holder.position.z
+                    : 0.175f;
+
+            var vertices = new Vector3[(columns + 1) * (rows + 1)];
+            var uv = new Vector2[vertices.Length];
+            for (int row = 0; row <= rows; row++)
+            for (int column = 0; column <= columns; column++)
+            {
+                float u = column * 2f / columns - 1f, v = row * 2f / rows - 1f;
+                // Abgerundete Ecken wie bei einer echten Röhre.
+                float round = Mathf.Pow(Mathf.Pow(Mathf.Abs(u), 7f) + Mathf.Pow(Mathf.Abs(v), 7f), 1f / 7f);
+                float k = round > 1f ? 1f / round : 1f;
+                // Von vorn gesehen ist rechts die negative x-Richtung.
+                float x = centerX - u * k * halfWidth, y = centerY + v * k * halfHeight;
+                int i = row * (columns + 1) + column;
+                vertices[i] = new Vector3(x, y, Surface(x, y) + 0.003f);
+                uv[i] = new Vector2((u + 1f) * 0.5f, (v + 1f) * 0.5f);
+            }
+            var triangles = new int[columns * rows * 6];
+            for (int row = 0, n = 0; row < rows; row++)
+            for (int column = 0; column < columns; column++)
+            {
+                int a = row * (columns + 1) + column, b = a + columns + 1;
+                triangles[n++] = a; triangles[n++] = b; triangles[n++] = b + 1;
+                triangles[n++] = a; triangles[n++] = b + 1; triangles[n++] = a + 1;
+            }
+            Object.DestroyImmediate(shape);
+
+            var mesh = new Mesh { name = "Bildroehre", vertices = vertices, uv = uv, triangles = triangles };
+            mesh.RecalculateNormals();
+            mesh = MeshFactory.Save(mesh);
+
+            Renderer Layer(string name, Material material, float lift)
+            {
+                var go = new GameObject(name);
+                go.transform.SetParent(holder, false);
+                go.transform.localPosition = new Vector3(0, 0, lift);
+                go.layer = MenuScreenLayer;
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var renderer = go.AddComponent<MeshRenderer>();
+                renderer.sharedMaterial = material;
+                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                return renderer;
+            }
+
+            var picture = Mat("Menue_Bildschirm", "#cfe8e0", unlit: true);
+            picture.SetColor("_BaseColor", new Color(2.6f, 3.1f, 2.9f)); // die Aufnahme ist dunkel: verstärken wie eine Nachtkamera
+            screen = Layer("Bild", picture, 0);
+            var lines = Mat("Menue_Zeilen", "#ffffff", unlit: true, transparent: true);
+            lines.SetTexture("_BaseMap", Generated("menue_zeilen", 128, 192, (x, y) =>
+            {
+                float edge = Mathf.Max(Mathf.Abs(x - 0.5f), Mathf.Abs(y - 0.5f)) * 2f;
+                float line = Mathf.FloorToInt(y * 192) % 4 < 2 ? 0.34f : 0.04f;
+                return new Color(0, 0.02f, 0.02f, Mathf.Clamp01(line + Mathf.Pow(edge, 4f) * 0.75f));
+            }, true));
+            Layer("Zeilen", lines, 0.001f);
+
+            caption = new GameObject("Einblendung").AddComponent<TextMeshPro>();
+            caption.transform.SetParent(holder, false);
+            caption.transform.localPosition = new Vector3(centerX, centerY + 0.1f, 0.2f);
+            caption.transform.localRotation = Quaternion.Euler(0, 180, 0);
+            caption.rectTransform.sizeDelta = new Vector2(0.3f, 0.04f);
+            caption.font = font;
+            caption.fontSize = 0.26f;
+            caption.color = new Color(0.85f, 0.9f, 0.88f);
+            caption.alignment = TextAlignmentOptions.Left;
+            caption.gameObject.layer = MenuScreenLayer;
+
+            holder.SetPositionAndRotation(place, Quaternion.Euler(0, yaw, 0));
+            holder.localScale = Vector3.one * 0.74f;
+            return holder;
+        }
+
+        static Texture2D NoiseTexture()
+        {
+            var random = new System.Random(4);
+            return Generated("menue_rauschen", 160, 120, (x, y) =>
+            {
+                float value = (float)random.NextDouble() * 0.75f + (Mathf.Abs(y - 0.62f) < 0.04f ? 0.25f : 0.05f);
+                return new Color(value, value, value, 1f);
+            }, repeat: true);
         }
 
         static Material PhotoMaterial(string name, string picture)

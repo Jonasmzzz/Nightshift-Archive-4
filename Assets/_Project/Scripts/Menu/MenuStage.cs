@@ -37,6 +37,13 @@ namespace Nachtschicht
         public TextMeshPro phoneText;
         public Transform clockFace, hourHand, minuteHand, secondHand;
 
+        // Der Fernseher zeigt den Tisch von hinten. Auf dem Bild sitzt jemand davor: du.
+        public Camera feed;
+        public Renderer tvScreen;
+        public Texture tvNoise;
+        public GameObject tvBehind;            // nur im Fernseher: jemand hinter deinem Stuhl
+        public TextMeshPro tvText;
+
         public event Action<int> Chosen;
 
         /// <summary>Aus, solange ein Fenster davor liegt oder die Schicht anläuft.</summary>
@@ -48,6 +55,9 @@ namespace Nachtschicht
         float lampPower, doorPower, facePower, idle, flickerAt, phoneUntil;
         bool inserting, scared, busy;
         Vector2 lastMouse;
+        RenderTexture picture;
+        Material tvMaterial;
+        float nextFrame, staticUntil;
         Vector3[] rest;
         Quaternion[] turned;
         Quaternion hourStart, minuteStart, secondStart;
@@ -72,12 +82,40 @@ namespace Nachtschicht
             secondOffset = HandAngle(secondHand);
             figure.gameObject.SetActive(false);
             doorLight.intensity = 0;
+            picture = new RenderTexture(400, 304, 16) { name = "Menuefernseher" };
+            feed.targetTexture = picture;
+            feed.enabled = false;
+            tvMaterial = tvScreen.material;
+            tvBehind.SetActive(false);
             facePower = faceLight.intensity;
             faceLight.intensity = 0;
             Screen(null);
         }
 
         void OnEnable() => flickerAt = Time.unscaledTime + 7f;
+
+        void OnDisable() => feed.enabled = false;
+
+        void OnDestroy()
+        {
+            if (picture != null) picture.Release();
+            if (tvMaterial != null) Destroy(tvMaterial);
+        }
+
+        /// <summary>Zwölf Bilder in der Sekunde, wie eine billige Überwachung; bei Störungen nur Rauschen.</summary>
+        void Television()
+        {
+            float t = Time.unscaledTime;
+            feed.enabled = t >= nextFrame;
+            if (feed.enabled) nextFrame = t + 1f / 12f;
+
+            bool noise = t < staticUntil;
+            tvMaterial.SetTexture("_BaseMap", noise ? tvNoise : picture);
+            tvMaterial.SetTextureOffset("_BaseMap", noise
+                ? new Vector2(UnityEngine.Random.value, UnityEngine.Random.value)
+                : Vector2.zero);
+            tvText.text = noise ? "" : (t % 1.6f < 0.8f ? "<color=#ff5040>●</color> " : "   ") + "04   " + DateTime.Now.ToString("HH:mm:ss");
+        }
 
         /// <summary>Ohne Spielstand fehlt "Fortsetzen", die anderen rücken auf.</summary>
         public void Arrange(string continueNote)
@@ -117,6 +155,7 @@ namespace Nachtschicht
             Tapes();
             Clock();
             led.enabled = Time.unscaledTime % 1.6f < 0.8f;
+            Television();
             if (phoneUntil > 0 && Time.unscaledTime > phoneUntil) Screen(null);
             if (!inserting) Haunt();
         }
@@ -209,6 +248,7 @@ namespace Nachtschicht
             AudioManager.Play("door_lock", 1f);
             yield return new WaitForSecondsRealtime(0.25f);
             AudioManager.Play("tape", 1f);
+            staticUntil = Time.unscaledTime + 0.6f;
             for (float t = 0; t < 0.6f; t += Time.unscaledDeltaTime)
             {
                 lamp.intensity = UnityEngine.Random.value < 0.4f ? lampPower * 0.1f : lampPower;
@@ -279,6 +319,7 @@ namespace Nachtschicht
         IEnumerator Flicker(float seconds)
         {
             busy = true;
+            staticUntil = Time.unscaledTime + seconds * 0.6f;
             for (float t = 0; t < seconds;)
             {
                 lamp.intensity = UnityEngine.Random.value < 0.55f ? lampPower * 0.04f : lampPower;
@@ -287,7 +328,8 @@ namespace Nachtschicht
                 yield return new WaitForSecondsRealtime(step);
             }
             lamp.intensity = 0;
-            bool there = idle > 9f;
+            tvBehind.SetActive(idle > 8f);
+            bool there = idle > 18f;
             if (there && !figure.gameObject.activeSelf) figure.SetPositionAndRotation(doorSpot.position, doorSpot.rotation);
             figure.gameObject.SetActive(there);
             if (!there) doorLight.intensity = 0;
@@ -303,6 +345,8 @@ namespace Nachtschicht
         {
             busy = scared = true;
             lamp.intensity = 0;
+            tvBehind.SetActive(false);
+            staticUntil = Time.unscaledTime + 1.8f;
             doorLight.intensity = 0;
             figure.gameObject.SetActive(false);
             AudioManager.Play("switch", 0.8f);

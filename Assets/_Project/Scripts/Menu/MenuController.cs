@@ -14,6 +14,8 @@ namespace Nachtschicht
         public Transform menuView;
         [Tooltip("Der Tisch mit den Kassetten.")]
         public MenuStage stage;
+        [Tooltip("Schreibmaschinenschrift für die kleinen Texte.")]
+        public TMP_FontAsset typewriter;
 
         static readonly Color Accent = new Color(0.93f, 0.66f, 0.36f);
         static readonly Color Ink = new Color(0.92f, 0.92f, 0.9f);
@@ -303,6 +305,11 @@ namespace Nachtschicht
             return text;
         }
 
+        void Typed(TextMeshProUGUI text)
+        {
+            if (typewriter != null) text.font = typewriter;
+        }
+
         /// <summary>Nur Titel und Kleingedrucktes: die Menüpunkte liegen als Kassetten auf dem Tisch.</summary>
         void BuildMainMenu()
         {
@@ -325,15 +332,18 @@ namespace Nachtschicht
             var subtitle = UIFactory.Text(root, "ARCHIVE 4", 32, new Color(0.8f, 0.16f, 0.12f), TextAlignmentOptions.TopLeft);
             subtitle.rectTransform.Place(0, 1, 102, -184, 600, 44);
             subtitle.characterSpacing = 58;
+            Typed(subtitle);
             subtitle.raycastTarget = false;
 
             var footer = UIFactory.Text(root, Greeting(), 22, new Color(0.75f, 0.76f, 0.8f), TextAlignmentOptions.BottomLeft);
             footer.rectTransform.Place(0, 0, 98, 92, 900, 30);
             footer.raycastTarget = false;
+            Typed(footer);
             var hint = UIFactory.Text(root, "Kassette anklicken  ·  Pfeiltasten und Enter  ·  am besten mit Kopfhörern", 18, Muted,
                 TextAlignmentOptions.BottomLeft);
             hint.rectTransform.Place(0, 0, 98, 54, 900, 26);
             hint.raycastTarget = false;
+            Typed(hint);
 #if UNITY_EDITOR
             BuildTestPanel(root);
 #endif

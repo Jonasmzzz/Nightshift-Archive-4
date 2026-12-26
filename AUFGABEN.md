@@ -33,5 +33,5 @@ Downloads (Modelle) vorher mit Name, Quelle und Größe bestätigen lassen.
 - [x] **11. Fehler am PC** – Fenster bleiben auf der Arbeitsfläche (25.12.)
 - [x] **12. Guckloch** – man beugt sich zur Linse, rundes Bild mit Rauschen, Atmen und Treppenhaus-Brummen (26.12.)
 - [x] **Zusatz (25.12.)** – Geräusche mit Varianten und viel seltener, Haus und Treppenhaus mit echten Texturen und Modellen
-- [x] **14. Hauptmenü** – Tisch im Dunkeln, die Menüpunkte sind Kassetten; wer zögert, bekommt Besuch (26.12.). Downloads (Schrift, Röhrenfernseher) noch nicht bestätigt
+- [x] **14. Hauptmenü** – Tisch im Dunkeln, die Menüpunkte sind Kassetten; wer zögert, bekommt Besuch (26.12.). mit Röhrenfernseher (Live-Bild von hinten) und zwei Schriften aus dem Netz (26.12., bestätigt)
 - [x] **13. Draußen** – Fenster gehen an und aus, Fernseher, Gestalt am Fenster, Auto, flackernde Laternen (26.12.)
