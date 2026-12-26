@@ -129,6 +129,7 @@ namespace Nachtschicht.EditorTools
             BuildPhoneProp();
             BuildChair(station);
             BuildLamp();
+            BuildDust(lampLight);
         }
 
         static void BuildTower(Transform desk)

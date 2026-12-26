@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using TMPro;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -251,6 +252,67 @@ namespace Nachtschicht.EditorTools
             prop.screenGlow.enabled = false;
             locked.gameObject.SetActive(false);
             phone.rotation = Quaternion.Euler(0, -9, 0);
+        }
+
+        // ---- Staub im Lampenlicht ----
+
+        static void BuildDust(Light lamp)
+        {
+            string path = $"{MaterialDir}/Staub.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                material = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit"));
+                AssetDatabase.CreateAsset(material, path);
+            }
+            material.SetTexture("_BaseMap", AssetDatabase.GetBuiltinExtraResource<Texture2D>("Default-Particle.psd"));
+            material.SetColor("_BaseColor", new Color(1f, 0.82f, 0.62f, 1f));
+            material.SetFloat("_Surface", 1);
+            material.SetFloat("_Blend", 2); // addierend
+            material.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            material.SetFloat("_DstBlend", (float)BlendMode.One);
+            material.SetFloat("_ZWrite", 0);
+            material.SetOverrideTag("RenderType", "Transparent");
+            material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            material.renderQueue = (int)RenderQueue.Transparent;
+            EditorUtility.SetDirty(material);
+
+            var dust = new GameObject("Staub", typeof(ParticleSystem));
+            dust.transform.position = lamp.transform.position + lamp.transform.forward * 0.3f;
+            var particles = dust.GetComponent<ParticleSystem>();
+
+            var main = particles.main;
+            main.loop = true;
+            main.prewarm = true;
+            main.maxParticles = 140;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(8, 15);
+            main.startSpeed = 0;
+            main.startSize = new ParticleSystem.MinMaxCurve(0.006f, 0.012f);
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+
+            var emission = particles.emission;
+            emission.rateOverTime = 11;
+            var shape = particles.shape;
+            shape.shapeType = ParticleSystemShapeType.Box;
+            shape.scale = new Vector3(0.55f, 0.4f, 0.45f);
+            var noise = particles.noise;
+            noise.enabled = true;
+            noise.strength = 0.012f;
+            noise.frequency = 0.6f;
+            noise.scrollSpeed = 0.05f;
+
+            var fade = particles.colorOverLifetime;
+            fade.enabled = true;
+            var gradient = new Gradient();
+            gradient.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) },
+                new[] { new GradientAlphaKey(0, 0), new GradientAlphaKey(1, 0.25f), new GradientAlphaKey(1, 0.7f), new GradientAlphaKey(0, 1) });
+            fade.color = gradient;
+
+            var renderer = dust.GetComponent<ParticleSystemRenderer>();
+            renderer.sharedMaterial = material;
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            dust.AddComponent<DustMotes>().source = lamp;
         }
 
         /// <summary>Aufgedruckte Schrift auf einem Gerät.</summary>

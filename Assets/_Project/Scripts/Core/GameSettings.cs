@@ -61,11 +61,20 @@ namespace Nachtschicht
         public static readonly Option Vhs = new Option("vhs", 1);
         public static readonly Option Fullscreen = new Option("fullscreen", 1);
         public static readonly Option VSync = new Option("vsync", 1);
+        public static readonly Option Retro = new Option("retro", 1, 0, 2);               // aus, Kassette, Pixel
+        public static readonly Option MotionBlur = new Option("motionBlur", 0);
+        public static readonly Option Upscaling = new Option("upscaler", 1, 0, 2);        // aus, DLSS, FSR
+        public static readonly Option UpscaleLevel = new Option("upscaleLevel", 0, 0, 3); // voll, Qualität, Mittel, Schnell
+        public static readonly Option Hdr = new Option("hdr", 0);
+        public static readonly Option HdrBrightness = new Option("hdrNits", 200, 100, 400);
+        public static readonly Option FrameLimit = new Option("fpsLimit", 2, 0, 3);       // 60, 120, 144, frei
+        public static readonly Option ShowFps = new Option("showFps", 0);
 
         static readonly Option[] All =
         {
             Master, Ambience, Effects, Tension, Music, MouseSensitivity, InvertY, HeadBob, FieldOfView,
-            Brightness, Quality, FilmGrain, Vignette, Aberration, Scanlines, Vhs, Fullscreen, VSync
+            Brightness, Quality, FilmGrain, Vignette, Aberration, Scanlines, Vhs, Fullscreen, VSync, Retro, MotionBlur, Upscaling,
+            UpscaleLevel, Hdr, HdrBrightness, FrameLimit, ShowFps
         };
 
         public static void ResetAll()

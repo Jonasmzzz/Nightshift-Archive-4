@@ -64,6 +64,8 @@ namespace Nachtschicht.EditorTools
             BuildPhotos();
 
             PlayerSettings.runInBackground = true;
+            PlayerSettings.allowHDRDisplaySupport = true; // HDR schaltet der Spieler selbst ein
+            PlayerSettings.useHDRDisplay = false;
             PlayerSettings.productName = "Nightshift Archive 4";
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) }

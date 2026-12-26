@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -25,12 +26,12 @@ namespace Nachtschicht
         static readonly Color ButtonColor = new Color(0.12f, 0.14f, 0.18f, 0.88f);
         static readonly Color PanelColor = new Color(0.055f, 0.066f, 0.09f, 0.97f);
 
-        static readonly string[] Tabs = { "Ton", "Steuerung", "Grafik" };
+        static readonly string[] Tabs = { "Ton", "Steuerung", "Bild", "Grafik" };
 
         Transform canvas;
         CanvasGroup mainMenu, pauseMenu, settings, confirm, cover;
         RectTransform rows;
-        readonly TapeButton[] tabButtons = new TapeButton[3];
+        readonly TapeButton[] tabButtons = new TapeButton[4];
         TapeButton resumeTape;
         TextMeshProUGUI pauseNote;
         Image settingsDim;
@@ -507,18 +508,59 @@ namespace Nachtschicht
                     20, MenuStyle.Muted, TextAlignmentOptions.TopLeft);
                 keys.rectTransform.Place(0, 1, 16, -row * RowHeight - 36, 860, 80);
             }
-            else
+            else if (index == 2)
             {
                 SliderRow(row++, "Helligkeit", GameSettings.Brightness, v => (v > 0.005f ? "+" : "") + Mathf.RoundToInt(v * 100));
-                ChoiceRow(row++, "Qualität", GameSettings.Quality, "Niedrig", "Mittel", "Hoch");
+                ChoiceRow(row++, "Retro-Filter", GameSettings.Retro, "Aus", "Kassette", "Pixel");
+                ToggleRow(row++, "Rauschen und Bandzeilen", GameSettings.Vhs);
                 SliderRow(row++, "Filmkorn", GameSettings.FilmGrain, percent);
                 SliderRow(row++, "Randabdunklung", GameSettings.Vignette, percent);
                 ToggleRow(row++, "Farbsäume (Linsenfehler)", GameSettings.Aberration);
+                ToggleRow(row++, "Bewegungsunschärfe", GameSettings.MotionBlur);
                 ToggleRow(row++, "Scanlines auf dem Monitor", GameSettings.Scanlines);
-                ToggleRow(row++, "VHS-Look (Rauschen und Zeilen)", GameSettings.Vhs);
-                ToggleRow(row++, "Vollbild", GameSettings.Fullscreen);
-                ToggleRow(row++, "VSync", GameSettings.VSync);
             }
+            else GraphicsRows();
+        }
+
+        void GraphicsRows()
+        {
+            int row = 0;
+            ChoiceRow(row++, "Qualität", GameSettings.Quality, "Niedrig", "Mittel", "Hoch");
+
+            var values = new List<int> { Upscaler.Off };
+            var names = new List<string> { "Aus" };
+            if (Upscaler.DlssAvailable)
+            {
+                values.Add(Upscaler.Dlss);
+                names.Add("DLSS 4");
+            }
+            if (Upscaler.FsrAvailable)
+            {
+                values.Add(Upscaler.Fsr);
+                names.Add("FSR 3");
+            }
+            ChoiceRow(row++, "Hochskalierung", GameSettings.Upscaling, values.ToArray(), names.ToArray(), Upscaler.Current,
+                () => ShowTab(tab));
+            if (Upscaler.Current != Upscaler.Off)
+                ChoiceRow(row++, "Stufe", GameSettings.UpscaleLevel, Upscaler.Current == Upscaler.Dlss ? "DLAA" : "Voll",
+                    "Qualität", "Mittel", "Schnell");
+
+            if (HDROutputSettings.main.available)
+            {
+                ToggleRow(row++, "HDR", GameSettings.Hdr);
+                SliderRow(row++, "HDR-Helligkeit", GameSettings.HdrBrightness, v => Mathf.RoundToInt(v) + " nit");
+            }
+            else
+            {
+                var none = MenuStyle.Typed(Row(row++, "HDR"), "Bildschirm oder Windows ohne HDR", 19, MenuStyle.Muted,
+                    TextAlignmentOptions.MidlineRight);
+                none.rectTransform.Place(1, 0.5f, -16, 0, 560, 40);
+            }
+
+            ToggleRow(row++, "Vollbild", GameSettings.Fullscreen);
+            ToggleRow(row++, "VSync", GameSettings.VSync);
+            ChoiceRow(row++, "Bildrate ohne VSync", GameSettings.FrameLimit, "60", "120", "144", "Frei");
+            ToggleRow(row++, "FPS anzeigen", GameSettings.ShowFps);
         }
 
         const float RowHeight = 58;
@@ -583,21 +625,30 @@ namespace Nachtschicht
 
         void ChoiceRow(int index, string label, GameSettings.Option option, params string[] choices)
         {
+            var values = new int[choices.Length];
+            for (int i = 0; i < values.Length; i++) values[i] = i;
+            ChoiceRow(index, label, option, values, choices, Mathf.RoundToInt(option.Value), null);
+        }
+
+        void ChoiceRow(int index, string label, GameSettings.Option option, int[] values, string[] choices, int selected,
+            Action changed)
+        {
             var row = Row(index, label);
             var buttons = new Button[choices.Length];
 
             void PaintAll()
             {
-                for (int i = 0; i < buttons.Length; i++)
-                    Paint(buttons[i], choices[i].ToUpper(), i == Mathf.RoundToInt(option.Value));
+                for (int i = 0; i < buttons.Length; i++) Paint(buttons[i], choices[i].ToUpper(), values[i] == selected);
             }
             for (int i = 0; i < choices.Length; i++)
             {
                 int choice = i;
                 buttons[i] = Label(row, -16 - (choices.Length - 1 - i) * 134, 126, () =>
                 {
-                    option.Value = choice;
+                    selected = values[choice];
+                    option.Value = selected;
                     PaintAll();
+                    changed?.Invoke();
                 });
             }
             PaintAll();

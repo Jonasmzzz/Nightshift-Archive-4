@@ -280,7 +280,29 @@ namespace Nachtschicht.EditorTools
                 serialized.FindProperty("m_AdditionalLightsShadowResolutionTierHigh").intValue = 2048;
                 serialized.FindProperty("m_ShadowDistance").floatValue = 16f;
                 serialized.ApplyModifiedProperties();
+                AddUpscalerOptions(asset);
             }
+        }
+
+        /// <summary>DLSS und FSR brauchen ihre Optionen am Pipeline-Asset, damit man sie im Spiel umstellen kann.</summary>
+        static void AddUpscalerOptions(UniversalRenderPipelineAsset asset)
+        {
+            void Ensure<T>(string id) where T : UpscalerOptions
+            {
+                if (asset.upscalerOptions.Exists(o => o is T)) return;
+                var options = ScriptableObject.CreateInstance<T>();
+                options.name = typeof(T).Name;
+                options.upscalerId = id;
+                AssetDatabase.AddObjectToAsset(options, asset);
+                asset.upscalerOptions.Add(options);
+                EditorUtility.SetDirty(asset);
+            }
+#if ENABLE_NVIDIA
+            Ensure<DLSSOptions>("nvidia.dlss4");
+#endif
+#if ENABLE_AMD
+            Ensure<FSR3Options>("amd.fsr3");
+#endif
         }
 
         static void PostProcessing()
@@ -326,6 +348,11 @@ namespace Nachtschicht.EditorTools
             bloom.intensity.Override(0.7f);
             bloom.scatter.Override(0.65f);
             bloom.highQualityFiltering.Override(true);
+
+            // Nur zum Zuschalten in den Einstellungen (muss im Profil stehen, sonst fehlt der Shader im fertigen Spiel).
+            var blur = Add<MotionBlur>();
+            blur.intensity.Override(0.35f);
+            blur.active = false;
 
             EditorUtility.SetDirty(profile);
 
