@@ -246,7 +246,7 @@ namespace Nachtschicht
             if (current == "auktion" && bidText != null && Has("auktionOffen") && !Has("auktionEntschieden"))
             {
                 int left = Mathf.CeilToInt(Story.Auction);
-                bidText.text = $"<b>Such Platz 5 aus.</b>   Gebot auf deinen Außendienst: <color=#e0626a><b>{AuctionBid:N0} / 5.000 TSC</b></color>   ·   noch {left / 60}:{left % 60:00}";
+                bidText.text = $"<b>Such Platz 5 aus.</b>   Gebot auf dein Finale: <color=#e0626a><b>{AuctionBid:N0} / 5.000 TSC</b></color>   ·   noch {left / 60}:{left % 60:00}";
                 bidFill.rectTransform.anchorMax = new Vector2(1f - Story.Auction / StoryDirector.AuctionSeconds, 1);
             }
             if (current == "live" && FiveIsLive) UpdateFive();

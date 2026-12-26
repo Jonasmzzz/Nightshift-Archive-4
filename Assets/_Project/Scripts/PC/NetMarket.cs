@@ -111,12 +111,12 @@ namespace Nachtschicht
                     new Listing
                     {
                         image = "markt_werkzeug", title = "Set „Hausbesuch“", price = "350 TSC",
-                        text = "Alles, was ein Außendienst braucht. Einmal benutzt, Vorbesitzer zufrieden.",
+                        text = "Alles, was ein Cleaner braucht. Einmal benutzt, Vorbesitzer zufrieden.",
                         comments = "kunde_09: die zange ist der beste teil"
                     },
                     new Listing
                     {
-                        image = "kueche", title = "Außendienst, Einzelauftrag", price = "5.000 TSC",
+                        image = "kueche", title = "Cleaner, Einzelauftrag", price = "5.000 TSC",
                         text = "Kommt leise. Steht in der Tür und wartet, bis man ihn bemerkt. Aufzeichnung inklusive.",
                         comments = "m_h: 5 von 5. sie hat 40 sekunden nichts gemerkt"
                     }
@@ -183,7 +183,7 @@ namespace Nachtschicht
         static void Answer(Transform row, Button button)
         {
             button.gameObject.SetActive(false);
-            var reply = UIFactory.Text(row, $"Danke, Platz 4. Deine Meldung liegt beim Außendienst. +{ReportBonus} TSC aufs Gebot.",
+            var reply = UIFactory.Text(row, $"Danke, Platz 4. Deine Meldung liegt beim Cleaner. +{ReportBonus} TSC aufs Gebot.",
                 14, UIFactory.Hex("#ff6a5e"), TextAlignmentOptions.BottomRight);
             reply.rectTransform.Stretch(308, 10, 160, 8);
         }

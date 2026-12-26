@@ -227,7 +227,7 @@ namespace Nachtschicht
             bool cancelled = !sold && Story.HasFlag("platz5");
             if (cancelled) { bid = 0; filled = 0; }
             counter.text = $"<color=#ff4a3d>● LIVE</color>   {viewers:N0} Zuschauer   ·   Kamera {(room.Covered ? "2" : "1")}\n\n" +
-                           $"Auftrag „Außendienst“:  <b>{bid:N0} / 5.000 TSC</b>\n" +
+                           $"Auftrag „Cleaner“:  <b>{bid:N0} / 5.000 TSC</b>\n" +
                            $"<color=#e0626a>{new string('█', filled)}</color><color=#3a4356>{new string('█', 20 - filled)}</color>\n" +
                            (sold ? "<color=#e0626a><b>ZUSCHLAG. Er ist unterwegs.</b></color>"
                                : cancelled ? "<color=#8d9bb3><b>ABGESAGT. Er fährt heute woanders hin.</b></color>"

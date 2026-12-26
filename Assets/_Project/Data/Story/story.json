@@ -817,7 +817,7 @@
         {"type": "setFlag", "id": "act4"},
         {"type": "clearFlag", "id": "visitor"},
         {"type": "loop", "id": "drone", "value": 0.6},
-        {"type": "sysalert", "text": "SITZUNG WIDERRUFEN\n\nPlatz 4: unerlaubter Zugriff.\nDer Außendienst wurde verständigt.\nBitte bleiben Sie am Platz."},
+        {"type": "sysalert", "text": "SITZUNG WIDERRUFEN\n\nPlatz 4: unerlaubter Zugriff.\nDer Cleaner wurde verständigt.\nBitte bleiben Sie am Platz."},
         {"type": "music", "id": "panic", "value": 0.45},
         {"type": "objective", "text": "Sichere die Beweise im Portal. Dann: abschließen, im Schrank verstecken oder unten durch die Haustür fliehen."},
         {"type": "checkpoint"},

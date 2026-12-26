@@ -15,7 +15,7 @@ namespace Nachtschicht.EditorTools
         const string MotionDir = Root + "/ThirdParty/Rocketbox/Bewegungen";
 
         /// <summary>
-        /// Außendienst: der ältere Mann. Du: der Mann im Kapuzenpulli (auch der Verfolger). Rike: die Frau.
+        /// Cleaner: der ältere Mann. Du: der Mann im Kapuzenpulli (auch der Verfolger). Rike: die Frau.
         /// Die übrigen kommen nur auf den Fotos vor.
         /// </summary>
         enum Figur { Aussendienst, Verfolger, Rike, Demir, Brandt, Mieterin }
@@ -141,7 +141,7 @@ namespace Nachtschicht.EditorTools
             figure.headRoll = headRoll;
         }
 
-        /// <summary>Der Außendienst reißt die Augen auf und lächelt starr.</summary>
+        /// <summary>Der Cleaner reißt die Augen auf und lächelt starr.</summary>
         static void Face(SkinnedMeshRenderer renderer, Figur who)
         {
             if (who != Figur.Aussendienst) return;

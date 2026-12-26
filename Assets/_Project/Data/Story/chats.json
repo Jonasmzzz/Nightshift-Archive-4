@@ -449,7 +449,7 @@
           "id": "n1",
           "lines": [
             {"text": "Saubere Arbeit heute, Platz 4.", "delay": 1.5},
-            {"text": "Dein Gebot steht bei 4.400. Bei 5.000 fährt der Außendienst hoch.", "delay": 2.5},
+            {"text": "Dein Gebot steht bei 4.400. Bei 5.000 kommt der Cleaner hoch.", "delay": 2.5},
             {"text": "Es geht auch anders. Such Platz 5 aus, und ich sage dein Finale ab.", "delay": 2.5},
             {"text": "Die Kandidaten liegen im Darknet unter „Auktion“. Du hast ein gutes Auge.", "delay": 2.5}
           ],
