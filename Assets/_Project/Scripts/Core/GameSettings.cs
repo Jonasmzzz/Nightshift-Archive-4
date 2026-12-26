@@ -47,6 +47,7 @@ namespace Nachtschicht
         public static readonly Option BackgroundPause = new Option("bgPause", 1);
 
         // Spiel
+        public static readonly Option Language = new Option("lang", -1, -1, 1);          // -1 = wie der Rechner, 0 Deutsch, 1 Englisch
         public static readonly Option MouseSensitivity = new Option("mouse", 1f, 0.2f, 3f);
         public static readonly Option InvertY = new Option("invertY", 0);
         public static readonly Option HeadBob = new Option("headBob", 1);
@@ -92,7 +93,7 @@ namespace Nachtschicht
         static readonly Option[] All =
         {
             Master, Ambience, Effects, Tension, Music, BackgroundPause,
-            MouseSensitivity, InvertY, HeadBob, FieldOfView, RunToggle, Crosshair, Hints, Objective, CalmLight,
+            Language, MouseSensitivity, InvertY, HeadBob, FieldOfView, RunToggle, Crosshair, Hints, Objective, CalmLight,
             WindowMode, Width, Height, RefreshRate, VSync, FrameCap, ShowFps, Hdr, HdrBrightness,
             Upscaling, UpscaleLevel, RenderScale, AntiAliasing, Shadows, AmbientOcclusion, Bloom, Anisotropic, MotionBlur,
             Brightness, Contrast, Retro, Vhs, FilmGrain, Vignette, Aberration, Scanlines

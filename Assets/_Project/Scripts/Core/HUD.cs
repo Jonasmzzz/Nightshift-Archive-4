@@ -225,7 +225,7 @@ namespace Nachtschicht
             if (ticking)
             {
                 int seconds = Mathf.CeilToInt(left);
-                countdownText.text = $"<size=15><color=#c9ced8>AUSSENDIENST TRIFFT EIN IN</color></size>\n<b>{seconds / 60:00}:{seconds % 60:00}</b>";
+                countdownText.text = $"<size=15><color=#c9ced8>CLEANER TRIFFT EIN IN</color></size>\n<b>{seconds / 60:00}:{seconds % 60:00}</b>";
             }
 
             string use = KeyBinds.Name(KeyBinds.Bind.Interact), phoneKey = KeyBinds.Name(KeyBinds.Bind.Phone);

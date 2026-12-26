@@ -71,6 +71,7 @@ namespace Nachtschicht
             var t = rt.gameObject.AddComponent<TextMeshProUGUI>();
             var mark = parent.GetComponentInParent<UiFont>(true);
             if (mark != null && mark.font != null) t.font = mark.font;
+            t.textPreprocessor = Loc.Filter; // Sprache
             t.text = content;
             t.fontSize = size;
             t.color = color;
@@ -234,6 +235,7 @@ namespace Nachtschicht
             var text = Text(area, "", size, Hex("#dfe8ee"), TextAlignmentOptions.MidlineLeft);
             text.rectTransform.Stretch();
             text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.textPreprocessor = null; // Getipptes bleibt, wie es ist
 
             var input = bg.gameObject.AddComponent<TMP_InputField>();
             input.textViewport = area;

@@ -66,7 +66,35 @@ namespace Nachtschicht
                 }
             }
             CheckFlags(story, fs, chats, problems);
+            CheckEnglish(story, fs, mails, chats, problems);
             return problems;
+        }
+
+        /// <summary>Jeder sichtbare Text braucht seine Zeile in Resources/Lang/en.txt.</summary>
+        static void CheckEnglish(StoryFile story, FileSystemData fs, MailFile mails, ChatFile chats, List<string> problems)
+        {
+            var texts = new List<string>();
+            texts.AddRange(story.events.SelectMany(e => e.actions)
+                .Where(a => a.type == "thought" || a.type == "objective" || a.type == "toast" || a.type == "sysalert")
+                .Select(a => a.text));
+            texts.AddRange(story.endings.SelectMany(e => e.lines).Select(l => l.text));
+            texts.AddRange(mails.mails.SelectMany(m => new[] { m.from, m.subject, m.body }));
+            texts.AddRange(chats.contacts.Select(c => c.name));
+            foreach (var node in chats.conversations.SelectMany(c => c.nodes))
+            {
+                texts.AddRange(node.lines.Select(l => l.text));
+                texts.AddRange(node.replies.Select(r => r.text));
+            }
+            texts.AddRange(fs.folders.Select(f => f.name));
+            foreach (var file in fs.files)
+            {
+                texts.AddRange(new[] { file.name, file.date, file.text, file.decrypted });
+                texts.AddRange((file.extras ?? new ExtraText[0]).Select(x => x.text));
+            }
+            texts.AddRange(fs.assignments.Select(a => a.title));
+
+            foreach (var piece in texts.SelectMany(Loc.Untranslated).Distinct())
+                problems.Add($"Ohne Englisch: '{piece}'");
         }
 
         /// <summary>Jedes abgefragte Flag muss auch irgendwo gesetzt werden, sonst bleibt die Handlung stehen.</summary>

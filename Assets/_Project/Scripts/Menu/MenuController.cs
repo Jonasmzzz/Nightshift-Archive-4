@@ -338,6 +338,17 @@ namespace Nachtschicht
             var footer = MenuStyle.Typed(root, Greeting(), 22, new Color(0.75f, 0.76f, 0.8f), TextAlignmentOptions.BottomLeft);
             footer.rectTransform.Place(0, 0, 98, 92, 900, 30);
             Footer(root, "Kassette anklicken  ·  Pfeiltasten und Enter  ·  am besten mit Kopfhörern");
+
+            // Gleich auf der ersten Seite, damit niemand erst deutsche Menüs lesen muss.
+            TextMeshProUGUI language = null;
+            string Spoken() => Loc.English ? "Language: English" : "Sprache: Deutsch";
+            language = Link(root, Spoken(), 1, 0, -60, 30, 260, () =>
+            {
+                GameSettings.Language.Value = Loc.English ? 0 : 1;
+                GameSettings.Save();
+                language.text = "<u>" + Spoken() + "</u>";
+            });
+            GameSettings.Changed += () => language.text = "<u>" + Spoken() + "</u>";
 #if UNITY_EDITOR
             BuildTestPanel(root);
 #endif
@@ -374,7 +385,7 @@ namespace Nachtschicht
         }
 
         /// <summary>Unauffälliger Knopf aus Schreibmaschinenschrift.</summary>
-        static void Link(Transform parent, string label, float ax, float ay, float x, float y, float width, Action onClick)
+        static TextMeshProUGUI Link(Transform parent, string label, float ax, float ay, float x, float y, float width, Action onClick)
         {
             var area = UIFactory.Panel("Link " + label, parent, new Color(1, 1, 1, 0.001f));
             area.rectTransform.Place(ax, ay, x, y, width, 40);
@@ -387,6 +398,7 @@ namespace Nachtschicht
             colors.highlightedColor = new Color(1.5f, 1.5f, 1.4f, 1f);
             colors.selectedColor = Color.white;
             button.colors = colors;
+            return text;
         }
 
         /// <summary>Das Menü weiß, wie spät es bei dir ist.</summary>
@@ -552,6 +564,8 @@ namespace Nachtschicht
         void GameRows()
         {
             int row = 0;
+            ChoiceRow(row++, "Sprache / Language", GameSettings.Language, new[] { 0, 1 }, new[] { "Deutsch", "English" },
+                Loc.English ? 1 : 0, null);
             SliderRow(row++, "Mausempfindlichkeit", GameSettings.MouseSensitivity, v => v.ToString("0.00") + "×");
             ToggleRow(row++, "Y-Achse umkehren", GameSettings.InvertY);
             SliderRow(row++, "Sichtfeld", GameSettings.FieldOfView, v => Mathf.RoundToInt(v) + "°");
@@ -560,7 +574,6 @@ namespace Nachtschicht
             ToggleRow(row++, "Fadenkreuz", GameSettings.Crosshair);
             ToggleRow(row++, "Tastenhinweise unten", GameSettings.Hints);
             ToggleRow(row++, "Aufgabe anzeigen", GameSettings.Objective);
-            ToggleRow(row++, "Weniger Flackern", GameSettings.CalmLight);
         }
 
         void KeyRows()
@@ -718,6 +731,7 @@ namespace Nachtschicht
             SliderRow(row++, "Randabdunklung", GameSettings.Vignette, Percent);
             ToggleRow(row++, "Farbsäume (Linsenfehler)", GameSettings.Aberration);
             ToggleRow(row++, "Scanlines auf dem Monitor", GameSettings.Scanlines);
+            ToggleRow(row++, "Weniger Flackern", GameSettings.CalmLight);
         }
 
         /// <summary>Eine Zeile, an der es gerade nichts zu wählen gibt.</summary>

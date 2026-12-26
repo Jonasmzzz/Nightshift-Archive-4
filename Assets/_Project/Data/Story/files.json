@@ -277,11 +277,11 @@
     {
       "id": "s_anweisung",
       "folder": "system_backup",
-      "name": "aussendienst.txt",
+      "name": "cleaner.txt",
       "type": "text",
       "date": "12.01.2025 11:20",
       "size": "2 KB",
-      "text": "DIENSTANWEISUNG AUSSENDIENST\n\nStufe 1 (Platz verlassen): Sitzungsleitung informieren.\nStufe 2 (unwahre Angaben, Kontakt nach außen): Treppenhaus besetzen.\nStufe 3 (Zugriff auf _system_backup): Platz aufsuchen.\n\nDer Wohnungsschlüssel liegt seit Vertragsunterzeichnung vor (Anlage 7).\nSitzung vor Ort beenden. Datenträger sichern und dem nächsten Platz als Nachlass zuteilen.\n\nVor Zeugen und Einsatzkräften: abbrechen."
+      "text": "DIENSTANWEISUNG CLEANER\n\nStufe 1 (Platz verlassen): Sitzungsleitung informieren.\nStufe 2 (unwahre Angaben, Kontakt nach außen): Treppenhaus besetzen.\nStufe 3 (Zugriff auf _system_backup): Platz aufsuchen.\n\nDer Wohnungsschlüssel liegt seit Vertragsunterzeichnung vor (Anlage 7).\nSitzung vor Ort beenden. Datenträger sichern und dem nächsten Platz als Nachlass zuteilen.\n\nVor Zeugen und Einsatzkräften: abbrechen."
     },
     {"id": "s_demir", "folder": "system_backup", "name": "platz1_finale.jpg", "type": "image", "date": "03.10. 03:58", "size": "2,2 MB", "image": "demir", "text": "A. Demir, Platz 1. Er sitzt noch auf dem Stuhl."},
     {"id": "s_brandt", "folder": "system_backup", "name": "platz2_finale.jpg", "type": "image", "date": "17.02. 04:11", "size": "2,6 MB", "image": "brandt", "text": "L. Brandt, Platz 2. Die Abdrücke an der Wand sind von ihren eigenen Händen."},
