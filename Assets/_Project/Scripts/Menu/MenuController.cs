@@ -343,9 +343,8 @@ namespace Nachtschicht
 
         // ---- Startbild ----
 
-        /// <summary>Wer DLSS ausliefert, muss NVIDIA beim Start nennen: nach "Made with Unity" erscheint das
-        /// Logo von nvidia.com. Laut deren Logo-Regeln unverändert, ohne Effekte, auf ruhigem hellem Grund
-        /// (der Schriftzug ist schwarz) – deshalb wird nur ein- und ausgeblendet. Jede Taste überspringt.</summary>
+        /// <summary>Wer DLSS ausliefert, muss NVIDIA beim Start nennen: nach "Made with Unity" wird das
+        /// Logo auf Schwarz ein- und ausgeblendet (freigestellt, Schriftzug weiß). Jede Taste überspringt.</summary>
         IEnumerator Splash()
         {
             splashing = true;
@@ -359,9 +358,7 @@ namespace Nachtschicht
             var logo = Resources.Load<Texture2D>("Brand/NvidiaLogo");
             if (logo != null)
             {
-                var card = UIFactory.Panel("Karte", root, Color.white, false);
-                card.rectTransform.Place(0.5f, 0.5f, 0, 60, 768, 432);
-                var picture = UIFactory.Rect("Logo", card.transform).Stretch().gameObject.AddComponent<RawImage>();
+                var picture = UIFactory.Rect("Logo", root).Place(0.5f, 0.5f, 0, 60, 768, 432).gameObject.AddComponent<RawImage>();
                 picture.texture = logo;
                 picture.raycastTarget = false;
             }
