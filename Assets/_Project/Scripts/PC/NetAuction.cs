@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace Nachtschicht
 {
     /// <summary>
-    /// Die Auktion im "Netz": Wer Platz 5 aussucht, dem wird das eigene Finale abgesagt. Danach läuft statt des
+    /// Die Auktion im "Darknet": Wer Platz 5 aussucht, dem wird das eigene Finale abgesagt. Danach läuft statt des
     /// eigenen Zimmers das Zimmer der ausgesuchten Person, und man kann sie noch warnen.
     /// Die Folgen stehen in story.json: Die Seite meldet nur, was angeklickt wurde.
     /// </summary>

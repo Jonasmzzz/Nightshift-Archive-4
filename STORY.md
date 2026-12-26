@@ -1,7 +1,7 @@
 # Die neue Geschichte (25.12.2026)
 
 ## Kern
-Du bist die Show. Tiefenspeicher verkauft keine Datenpflege: Jeder Nacht-Archivar läuft als Livestream im Netz,
+Du bist die Show. Vexmoor verkauft keine Datenpflege: Jeder Nacht-Archivar läuft als Livestream im Netz,
 Zuschauer bieten darauf, was mit ihm passiert. Und das Sortieren war nie Archivarbeit: Was Platz 4 sichtet und
 einstuft, landet als Angebot im Katalog. **Du hast ausgewählt.**
 

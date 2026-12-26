@@ -1,46 +1,46 @@
 {
   "mails": [
-    {"id": "kessler_intern", "from": "M. Kessler <kessler@tiefenspeicher.intern>", "subject": "[abgefangen] AW: Platz 4", "body": "An: Außendienst\n\nPlatz 4 ist neugieriger als Winter. Öffnet Programme, die nicht freigegeben sind. Liest gerade vermutlich auch das hier.\n\nNicht eingreifen, solange die Zuschauerzahl steigt. Ab zweitausend darfst du hoch.\n\nUnd mach diesmal hinterher die Tür wieder zu. Beim letzten Mal hat die Nachbarin gefragt.\n\nK."},
+    {"id": "kessler_intern", "from": "M. Kessler <kessler@vexmoor.intern>", "subject": "[abgefangen] AW: Platz 4", "body": "An: Außendienst\n\nPlatz 4 ist neugieriger als Winter. Öffnet Programme, die nicht freigegeben sind. Liest gerade vermutlich auch das hier.\n\nNicht eingreifen, solange die Zuschauerzahl steigt. Ab zweitausend darfst du hoch.\n\nUnd mach diesmal hinterher die Tür wieder zu. Beim letzten Mal hat die Nachbarin gefragt.\n\nK."},
     {"id": "hausverwaltung", "from": "Hausverwaltung Kurz <verwaltung@kurz-immobilien.example>", "subject": "Zugang zu den Hauskameras", "body": "Liebe Mieterinnen und Mieter,\n\nnach den Vorfällen im Haus hängen jetzt Kameras an der Straße, im Hausflur, im Treppenhaus und auf der 2. Etage. Sie können die Bilder auf Ihrem Rechner ansehen (Programm <b>Kameras</b>).\n\nBitte sehen Sie nachts regelmäßig nach.\n\n- Steht jemand im oder vor dem Haus: <b>Licht an</b>. Wer gesehen wird, geht meistens.\n- Steht jemand schon vor Ihrer Wohnungstür: <b>Riegel vor</b>, nicht öffnen. Verlassen Sie sich nicht zweimal darauf, die Türen sind alt.\n\nMit freundlichen Grüßen\nM. Kurz"},
     {
       "id": "chef_auftrag",
-      "from": "M. Kessler <kessler@tiefenspeicher.intern>",
+      "from": "M. Kessler <kessler@vexmoor.intern>",
       "subject": "Deine erste Schicht: Archiv 4",
-      "body": "Guten Abend,\n\nwillkommen bei Tiefenspeicher. Wir sichten Datenträger aus Nachlässen, Insolvenzen und gekündigten Cloud-Konten, bevor sie gelöscht werden.\n\nDein Auftrag für heute Nacht:\n\n1. Öffne unter <b>Dateien</b> den Ordner <b>Archiv_04</b>.\n2. Sieh dir jede der sechs Dateien an.\n3. Stufe sie im <b>Aktenportal</b> ein und lade den Stapel hoch.\n\nUnbedenklich: Rechnungen, Rezepte, Alltägliches ohne Personenbezug.\nPrivat: erkennbare Menschen, Familie, Urlaub.\nAuffällig: alles, was so nicht aufgenommen worden sein sollte.\n\nDrei Regeln:\n- Nichts privat speichern.\n- Nichts weiterleiten.\n- Nicht neugierig werden.\n\nDie Sitzung wird zur Qualitätssicherung protokolliert.\n\nKessler"
+      "body": "Guten Abend,\n\nwillkommen bei Vexmoor. Wir sichten Datenträger aus Nachlässen, Insolvenzen und gekündigten Cloud-Konten, bevor sie gelöscht werden.\n\nDein Auftrag für heute Nacht:\n\n1. Öffne unter <b>Dateien</b> den Ordner <b>Archiv_04</b>.\n2. Sieh dir jede der sechs Dateien an.\n3. Stufe sie im <b>Portal</b> ein und lade den Stapel hoch.\n\nUnbedenklich: Rechnungen, Rezepte, Alltägliches ohne Personenbezug.\nPrivat: erkennbare Menschen, Familie, Urlaub.\nAuffällig: alles, was so nicht aufgenommen worden sein sollte.\n\nDrei Regeln:\n- Nichts privat speichern.\n- Nichts weiterleiten.\n- Nicht neugierig werden.\n\nDie Sitzung wird zur Qualitätssicherung protokolliert.\n\nKessler"
     },
     {
       "id": "system_zwischenstand",
-      "from": "Sitzungsdienst <noreply@tiefenspeicher.intern>",
+      "from": "Sitzungsdienst <noreply@vexmoor.intern>",
       "subject": "Zwischenstand deiner Sitzung",
       "body": "Automatische Nachricht. Bitte nicht antworten.\n\nEingestufte Akten: 3\nDurchschnittliche Betrachtungsdauer: 41 Sekunden\nUnterbrechungen: 0\nBlickkontakt mit dem Bildschirm: 93 %\n\nWeiter so."
     },
     {
       "id": "chef_danke",
-      "from": "M. Kessler <kessler@tiefenspeicher.intern>",
+      "from": "M. Kessler <kessler@vexmoor.intern>",
       "subject": "Re: Stapel 04 eingegangen",
       "body": "Stapel ist angekommen. Saubere Arbeit für die erste Nacht.\n\nBleib bis 04:00 erreichbar. Falls noch etwas nachgeliefert wird, sichtest du es wie den Rest.\n\nKessler\n\nP.S. Der Ordner _system_backup gehört nicht zu deinem Auftrag."
     },
     {
       "id": "system_neu",
-      "from": "Sitzungsdienst <noreply@tiefenspeicher.intern>",
+      "from": "Sitzungsdienst <noreply@vexmoor.intern>",
       "subject": "1 neue Datei in Archiv_04",
       "body": "Automatische Nachricht. Bitte nicht antworten.\n\nDem Ordner Archiv_04 wurde eine Datei hinzugefügt.\n\nQuelle: Gerät im selben Netz\nAufnahmezeit: heute Nacht"
     },
     {
       "id": "chef_stapel05",
-      "from": "M. Kessler <kessler@tiefenspeicher.intern>",
+      "from": "M. Kessler <kessler@vexmoor.intern>",
       "subject": "Stapel 05 (Archiv_03)",
-      "body": "Noch ein Stapel, aus einem Nachlass. Er liegt in <b>Archiv_03</b> zwischen alten Systemdateien. Was nicht zum Stapel gehört, ignorierst du.\n\nEin Foto, eine Liste, ein Brief, ein Video. Einstufen wie gehabt, dann im Aktenportal hochladen.\n\nUnd nimm dir nichts davon zu Herzen. Es sind nur Daten.\n\nKessler"
+      "body": "Noch ein Stapel, aus einem Nachlass. Er liegt in <b>Archiv_03</b> zwischen alten Systemdateien. Was nicht zum Stapel gehört, ignorierst du.\n\nEin Foto, eine Liste, ein Brief, ein Video. Einstufen wie gehabt, dann im Portal hochladen.\n\nUnd nimm dir nichts davon zu Herzen. Es sind nur Daten.\n\nKessler"
     },
     {
       "id": "chef_warnung",
-      "from": "M. Kessler <kessler@tiefenspeicher.intern>",
+      "from": "M. Kessler <kessler@vexmoor.intern>",
       "subject": "Lass es.",
       "body": "Du stehst vor einem Ordner, der nicht in deinem Auftrag steht.\n\nKessler"
     },
     {
       "id": "sys_neustart",
-      "from": "Sitzungsdienst <noreply@tiefenspeicher.intern>",
+      "from": "Sitzungsdienst <noreply@vexmoor.intern>",
       "subject": "Sitzung wiederhergestellt",
       "body": "Automatische Nachricht. Bitte nicht antworten.\n\nIhre Sitzung wurde nach einem Stromausfall wiederhergestellt.\n\nZugriffssperren: konnten nicht geladen werden.\nNächster Versuch: beim Dienststart um 06:00.\n\nDie Unterbrechung wurde protokolliert."
     }

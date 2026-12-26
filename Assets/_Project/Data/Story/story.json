@@ -7,7 +7,7 @@
       "on": "gameStart",
       "actions": [
         {"type": "wait", "value": 2.5},
-        {"type": "thought", "text": "Mitternacht. Die erste Schicht für Tiefenspeicher. Der Rechner läuft schon."},
+        {"type": "thought", "text": "Mitternacht. Die erste Schicht für Vexmoor. Der Rechner läuft schon."},
         {"type": "wait", "value": 3},
         {"type": "objective", "text": "Setz dich an den PC."},
         {"type": "mail", "id": "chef_auftrag"}
@@ -25,7 +25,7 @@
       "target": "chef_auftrag",
       "actions": [
         {"type": "setFlag", "id": "taskStarted"},
-        {"type": "objective", "text": "Archiv_04: Sieh dir alle 6 Dateien an und stufe sie im Aktenportal ein."},
+        {"type": "objective", "text": "Archiv_04: Sieh dir alle 6 Dateien an und stufe sie im Portal ein."},
         {"type": "checkpoint"},
         {"type": "wait", "value": 14},
         {"type": "chat", "id": "tobi_start"}
@@ -653,7 +653,7 @@
       "target": "nicht_vergessen",
       "actions": [
         {"type": "wait", "value": 3},
-        {"type": "thought", "text": "Die Adresse liegt im Aktenportal. Sie haben das Feld nie geprüft."},
+        {"type": "thought", "text": "Die Adresse liegt im Portal. Sie haben das Feld nie geprüft."},
         {"type": "wait", "value": 9},
         {"type": "setFlag", "id": "auktionStart"}
       ]
@@ -673,7 +673,7 @@
         {"type": "setFlag", "id": "auktionOffen"},
         {"type": "auction", "value": 240},
         {"type": "sound", "id": "notify"},
-        {"type": "objective", "text": "Am PC: Netz → Auktion. Die Frist läuft."},
+        {"type": "objective", "text": "Am PC: Darknet → Auktion. Die Frist läuft."},
         {"type": "checkpoint"}
       ]
     },
@@ -728,7 +728,7 @@
         {"type": "wait", "value": 12},
         {"type": "setFlag", "id": "fuenfLive"},
         {"type": "music", "id": "dread", "value": 0.5},
-        {"type": "objective", "text": "Netz → LIVE: Platz 5"},
+        {"type": "objective", "text": "Darknet → LIVE: Platz 5"},
         {"type": "checkpoint"},
         {"type": "wait", "value": 22},
         {"type": "setFlag", "id": "fuenf1"},
@@ -819,7 +819,7 @@
         {"type": "loop", "id": "drone", "value": 0.6},
         {"type": "sysalert", "text": "SITZUNG WIDERRUFEN\n\nPlatz 4: unerlaubter Zugriff.\nDer Außendienst wurde verständigt.\nBitte bleiben Sie am Platz."},
         {"type": "music", "id": "panic", "value": 0.45},
-        {"type": "objective", "text": "Sichere die Beweise im Aktenportal. Dann: abschließen, im Schrank verstecken oder unten durch die Haustür fliehen."},
+        {"type": "objective", "text": "Sichere die Beweise im Portal. Dann: abschließen, im Schrank verstecken oder unten durch die Haustür fliehen."},
         {"type": "checkpoint"},
         {"type": "wait", "value": 7},
         {"type": "setFlag", "id": "akt4Chats"}
@@ -905,7 +905,7 @@
       "on": "fuse",
       "conditions": ["act4", "!uploadedEvidence"],
       "actions": [
-        {"type": "objective", "text": "Sichere die Beweise im Aktenportal. Schließ ab. Versteck dich oder flieh."},
+        {"type": "objective", "text": "Sichere die Beweise im Portal. Schließ ab. Versteck dich oder flieh."},
         {"type": "wait", "value": 1},
         {"type": "thought", "text": "Licht. Weiter."}
       ]
@@ -1286,7 +1286,7 @@
         {"type": "music", "id": "off"}
       ]
     },
-    {"id": "netz_live", "on": "netPage", "target": "live", "actions": [{"type": "wait", "value": 2}, {"type": "thought", "text": "Das ist mein Zimmer. Jetzt gerade."}, {"type": "music", "id": "dread", "value": 0.45}, {"type": "wait", "value": 7}, {"type": "thought", "text": "Die sehen mir zu. Und sie bezahlen dafür."}, {"type": "wait", "value": 4}, {"type": "objective", "text": "Sieh dir im Netz den Katalog an.", "conditions": ["!sawCatalog"]}]},
+    {"id": "netz_live", "on": "netPage", "target": "live", "actions": [{"type": "wait", "value": 2}, {"type": "thought", "text": "Das ist mein Zimmer. Jetzt gerade."}, {"type": "music", "id": "dread", "value": 0.45}, {"type": "wait", "value": 7}, {"type": "thought", "text": "Die sehen mir zu. Und sie bezahlen dafür."}, {"type": "wait", "value": 4}, {"type": "objective", "text": "Sieh dir im Darknet den Katalog an.", "conditions": ["!sawCatalog"]}]},
     {"id": "netz_katalog", "on": "netPage", "target": "katalog", "actions": [{"type": "setFlag", "id": "sawCatalog"}, {"type": "wait", "value": 2.5}, {"type": "thought", "text": "Das sind die Bilder, die ich einsortiert habe."}, {"type": "wait", "value": 6}, {"type": "thought", "text": "Ich habe sie ausgesucht. Jeden einzelnen."}, {"type": "checkpoint"}, {"type": "wait", "value": 14}, {"type": "chat", "id": "mutter_1"}, {"type": "objective", "text": "Jemand schreibt dir. [Tab]", "conditions": ["!act4"]}]},
     {"id": "mutter_beantwortet", "on": "chatFinished", "target": "mutter_1", "actions": [{"type": "wait", "value": 3}, {"type": "objective", "text": ""}]},
     {"id": "keller_stuhl", "on": "fileOpened", "target": "hund", "actions": [{"type": "wait", "value": 2.5}, {"type": "thought", "text": "Was zum ... Das sind Flecken auf dem Boden."}, {"type": "wait", "value": 4}, {"type": "thought", "text": "Wir sollen nur einstufen. Nicht hinschauen."}]},
@@ -1367,14 +1367,14 @@
         {"text": "An der Ecke kommt dir Blaulicht entgegen.", "conditions": ["policeCalled"]},
         {"text": "Du hörst erst auf zu laufen, als es hell wird.", "conditions": ["!policeCalled"]},
         {"text": "Tobi findet dich an der Haltestelle. Er fragt erst einmal gar nichts.", "conditions": ["friendComes"]},
-        {"text": "Fünf Tage später durchsucht die Polizei Tiefenspeicher. Die Adresse im Handelsregister ist ein Parkplatz. Der Server steht darunter.", "conditions": ["uploadedEvidence"]},
+        {"text": "Fünf Tage später durchsucht die Polizei Vexmoor. Die Adresse im Handelsregister ist ein Parkplatz. Der Server steht darunter.", "conditions": ["uploadedEvidence"]},
         {"text": "Im Januar meldet sich eine Frau bei der Meldestelle. Sie heißt Rike Winter. Sie lebt.", "conditions": ["uploadedEvidence"]},
         {"text": "Die Beweise waren nur auf deinem Rechner. Am Morgen ist er nicht mehr da.", "conditions": ["!uploadedEvidence", "!sentInternal"]},
-        {"text": "Tiefenspeicher hat deine Daten. Dass du nicht zu Hause warst, werden sie nicht vergessen.", "conditions": ["sentInternal"]},
+        {"text": "Vexmoor hat deine Daten. Dass du nicht zu Hause warst, werden sie nicht vergessen.", "conditions": ["sentInternal"]},
         {"text": "Drei Wochen später erscheint eine Anzeige: „Nacht-Archivar gesucht. Platz 4.“", "conditions": ["!uploadedEvidence"]},
         {"text": "Der Stream zeigt noch eine Stunde lang ein leeres Zimmer. Niemand schaltet ab.", "conditions": ["sawCatalog"]},
         {"text": "Karin Winter hat jetzt einen Firmennamen. Sie geht damit zu jeder Zeitung, die ihr die Tür öffnet.", "conditions": ["toldMother"]},
-        {"text": "Karin Winter legt der Kripo den Namen Tiefenspeicher auf den Tisch. Dieses Mal hört jemand zu.", "conditions": ["motherPolice"]},
+        {"text": "Karin Winter legt der Kripo den Namen Vexmoor auf den Tisch. Dieses Mal hört jemand zu.", "conditions": ["motherPolice"]},
         {"text": "Karin Winter ruft die Nummer jede Nacht um vier an. Sie glaubt noch an eine falsche Verbindung.", "conditions": ["liedMother"]},
         {"text": "Tobi hat nicht aufgemacht. Am Morgen liegen vier Kabelbinder auf seiner Fußmatte.", "conditions": ["tobiGewarnt", "!platz5_tobi"]},
         {"text": "Tobi geht seit dem Morgen nicht mehr ans Telefon. In der Vermittlung steht bei Los 13 ein neues Wort: „vergeben“.", "conditions": ["tobiRunter", "!friendComes", "!platz5_tobi"]},
@@ -1392,13 +1392,13 @@
         {"text": "Er schaut auf sein Telefon. Kein Bild. Dann geht er.", "conditions": ["cameraCovered", "!policeCalled"]},
         {"text": "Um 04:02 nimmt die Polizei im Treppenhaus einen Mann fest. An seinem Schlüsselbund hängt deiner.", "conditions": ["policeCalled"]},
         {"text": "Du bleibst im Schrank, bis es hell ist. Der Rechner ist weg. Auf dem Schreibtisch liegt dein Vertrag, Seite 7 aufgeschlagen.", "conditions": ["!policeCalled"]},
-        {"text": "Fünf Tage später durchsucht die Polizei Tiefenspeicher. Die Adresse im Handelsregister ist ein Parkplatz. Der Server steht darunter.", "conditions": ["uploadedEvidence"]},
+        {"text": "Fünf Tage später durchsucht die Polizei Vexmoor. Die Adresse im Handelsregister ist ein Parkplatz. Der Server steht darunter.", "conditions": ["uploadedEvidence"]},
         {"text": "Im Januar meldet sich eine Frau bei der Meldestelle. Sie heißt Rike Winter. Sie lebt.", "conditions": ["uploadedEvidence"]},
         {"text": "Die Beweise waren nur auf deinem Rechner. Am Morgen ist er nicht mehr da.", "conditions": ["!uploadedEvidence", "!sentInternal"]},
         {"text": "Drei Wochen später erscheint eine Anzeige: „Nacht-Archivar gesucht. Platz 4.“", "conditions": ["!uploadedEvidence"]},
         {"text": "Im Chat schreibt jemand: „Geld zurück.“", "conditions": ["sawCatalog"]},
         {"text": "Karin Winter hat jetzt einen Firmennamen. Sie geht damit zu jeder Zeitung, die ihr die Tür öffnet.", "conditions": ["toldMother"]},
-        {"text": "Karin Winter legt der Kripo den Namen Tiefenspeicher auf den Tisch. Dieses Mal hört jemand zu.", "conditions": ["motherPolice"]},
+        {"text": "Karin Winter legt der Kripo den Namen Vexmoor auf den Tisch. Dieses Mal hört jemand zu.", "conditions": ["motherPolice"]},
         {"text": "Karin Winter ruft die Nummer jede Nacht um vier an. Sie glaubt noch an eine falsche Verbindung.", "conditions": ["liedMother"]},
         {"text": "Tobi hat nicht aufgemacht. Am Morgen liegen vier Kabelbinder auf seiner Fußmatte.", "conditions": ["tobiGewarnt", "!platz5_tobi"]},
         {"text": "Tobi geht seit dem Morgen nicht mehr ans Telefon. In der Vermittlung steht bei Los 13 ein neues Wort: „vergeben“.", "conditions": ["tobiRunter", "!friendComes", "!platz5_tobi"]},
@@ -1415,13 +1415,13 @@
         {"text": "Rikes Umschlag steckt noch in deiner Jackentasche. Du gibst ihn niemandem.", "conditions": ["foundEnvelope"]},
         {"text": "Als die Polizei oben ankommt, ist das Treppenhaus leer. Auf der Fußmatte liegt ein Schlüssel. Deiner."},
         {"text": "Tobi steht eine halbe Stunde später mit nassen Haaren in der Tür und bleibt bis zum Frühstück.", "conditions": ["friendComes"]},
-        {"text": "Fünf Tage später durchsucht die Polizei Tiefenspeicher. Die Adresse im Handelsregister ist ein Parkplatz. Der Server steht darunter.", "conditions": ["uploadedEvidence"]},
+        {"text": "Fünf Tage später durchsucht die Polizei Vexmoor. Die Adresse im Handelsregister ist ein Parkplatz. Der Server steht darunter.", "conditions": ["uploadedEvidence"]},
         {"text": "Im Januar meldet sich eine Frau bei der Meldestelle. Sie heißt Rike Winter. Sie lebt.", "conditions": ["uploadedEvidence"]},
         {"text": "Die Beweise liegen noch auf deinem Rechner. Die Beamtin sagt, sie melde sich. Niemand meldet sich.", "conditions": ["!uploadedEvidence"]},
         {"text": "Drei Wochen später erscheint eine Anzeige: „Nacht-Archivar gesucht. Platz 4.“", "conditions": ["!uploadedEvidence"]},
         {"text": "Im Chat schreibt jemand: „Geld zurück.“", "conditions": ["sawCatalog"]},
         {"text": "Karin Winter hat jetzt einen Firmennamen. Sie geht damit zu jeder Zeitung, die ihr die Tür öffnet.", "conditions": ["toldMother"]},
-        {"text": "Karin Winter legt der Kripo den Namen Tiefenspeicher auf den Tisch. Dieses Mal hört jemand zu.", "conditions": ["motherPolice"]},
+        {"text": "Karin Winter legt der Kripo den Namen Vexmoor auf den Tisch. Dieses Mal hört jemand zu.", "conditions": ["motherPolice"]},
         {"text": "Karin Winter ruft die Nummer jede Nacht um vier an. Sie glaubt noch an eine falsche Verbindung.", "conditions": ["liedMother"]},
         {"text": "Tobi hat nicht aufgemacht. Am Morgen liegen vier Kabelbinder auf seiner Fußmatte.", "conditions": ["tobiGewarnt", "!platz5_tobi"]},
         {"text": "Tobi geht seit dem Morgen nicht mehr ans Telefon. In der Vermittlung steht bei Los 13 ein neues Wort: „vergeben“.", "conditions": ["tobiRunter", "!friendComes", "!platz5_tobi"]},
@@ -1441,7 +1441,7 @@
         {"text": "Am nächsten Abend setzt sich jemand Neues an Platz 4. In Archiv_03 liegen deine Fotos.", "conditions": ["!uploadedEvidence"]},
         {"text": "Die Aufzeichnung steht am Mittag im Netz. 4,9 von 5.", "conditions": ["sawCatalog", "!uploadedEvidence"]},
         {"text": "Karin Winter hat jetzt einen Firmennamen. Sie geht damit zu jeder Zeitung, die ihr die Tür öffnet.", "conditions": ["toldMother"]},
-        {"text": "Karin Winter legt der Kripo den Namen Tiefenspeicher auf den Tisch. Dieses Mal hört jemand zu.", "conditions": ["motherPolice"]},
+        {"text": "Karin Winter legt der Kripo den Namen Vexmoor auf den Tisch. Dieses Mal hört jemand zu.", "conditions": ["motherPolice"]},
         {"text": "Karin Winter ruft die Nummer jede Nacht um vier an. Sie glaubt noch an eine falsche Verbindung.", "conditions": ["liedMother"]},
         {"text": "Tobi hat nicht aufgemacht. Am Morgen liegen vier Kabelbinder auf seiner Fußmatte.", "conditions": ["tobiGewarnt", "!platz5_tobi"]},
         {"text": "Tobi geht seit dem Morgen nicht mehr ans Telefon. In der Vermittlung steht bei Los 13 ein neues Wort: „vergeben“.", "conditions": ["tobiRunter", "!friendComes", "!platz5_tobi"]},
@@ -1462,7 +1462,7 @@
         {"text": "Um Mitternacht beginnt deine zweite Schicht."},
         {"text": "Im Katalog stehen jeden Morgen neue Angebote. Du sortierst sehr gründlich."},
         {"text": "Karin Winter hat jetzt einen Firmennamen. Sie geht damit zu jeder Zeitung, die ihr die Tür öffnet.", "conditions": ["toldMother"]},
-        {"text": "Karin Winter legt der Kripo den Namen Tiefenspeicher auf den Tisch. Dieses Mal hört jemand zu.", "conditions": ["motherPolice"]},
+        {"text": "Karin Winter legt der Kripo den Namen Vexmoor auf den Tisch. Dieses Mal hört jemand zu.", "conditions": ["motherPolice"]},
         {"text": "Karin Winter ruft die Nummer jede Nacht um vier an. Sie glaubt noch an eine falsche Verbindung.", "conditions": ["liedMother"]},
         {"text": "Tobi hat nicht aufgemacht. Am Morgen liegen vier Kabelbinder auf seiner Fußmatte.", "conditions": ["tobiGewarnt", "!platz5_tobi"]},
         {"text": "Tobi geht seit dem Morgen nicht mehr ans Telefon. In der Vermittlung steht bei Los 13 ein neues Wort: „vergeben“.", "conditions": ["tobiRunter", "!friendComes", "!platz5_tobi"]},

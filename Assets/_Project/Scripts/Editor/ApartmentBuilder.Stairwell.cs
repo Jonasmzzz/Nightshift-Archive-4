@@ -400,7 +400,7 @@ namespace Nachtschicht.EditorTools
                 false, 0.001f).transform.rotation = Quaternion.Euler(0, -12, 0);
             envelope.gameObject.AddComponent<BoxCollider>().size = new Vector3(0.45f, 0.2f, 0.4f);
             Inspect(envelope, "umschlag", "Umschlag ansehen",
-                "Darin ein Firmenausweis: Rike Winter, Tiefenspeicher, Platz 4.",
+                "Darin ein Firmenausweis: Rike Winter, Vexmoor, Platz 4.",
                 "Auf der Rückseite, hastig: „Er hat einen Schlüssel. Riegel vor. Immer.“",
                 "Und ein Foto von diesem Haus. Mein Fenster ist eingekreist.");
             var show = holder.gameObject.AddComponent<FlagObject>();

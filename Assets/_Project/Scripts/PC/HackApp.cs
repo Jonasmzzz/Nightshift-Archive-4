@@ -8,7 +8,7 @@ using UnityEngine.UI;
 namespace Nachtschicht
 {
     /// <summary>
-    /// "Schlüsselbund": ein erfundenes Werkzeug des Vorgängers. Man zieht Feld für Feld eine Spur durch ein Netz,
+    /// "Hack-Tool": ein erfundenes Werkzeug des Vorgängers. Man zieht Feld für Feld eine Spur durch ein Netz,
     /// holt die Schlüssel in der richtigen Reihenfolge und erreicht den Ausgang. Die Spur darf sich nicht kreuzen,
     /// und von hinten frisst sich die Rückverfolgung an ihr entlang. Wer erwischt wird, bekommt früher Besuch.
     /// </summary>
@@ -22,7 +22,7 @@ namespace Nachtschicht
 
         public void Open()
         {
-            var window = os.OpenWindow(Key, "Schlüsselbund", 620, 590, out bool created, UISprites.Key, "#1d6b3a");
+            var window = os.OpenWindow(Key, "Hack-Tool", 620, 590, out bool created, UISprites.Key, "#1d6b3a");
             if (created) window.Content.gameObject.AddComponent<HackView>().Build(os);
         }
     }
@@ -39,7 +39,7 @@ namespace Nachtschicht
         static readonly Target[] Targets =
         {
             new Target { id = "wallet", name = "Wallet eines Bieters",
-                text = "Jemand, der bei Tiefenspeicher mitbietet. Er wird es kaum melden. Beute: 120 mBTC.",
+                text = "Jemand, der bei Vexmoor mitbietet. Er wird es kaum melden. Beute: 120 mBTC.",
                 width = 10, height = 7, length = 22, keys = 3, walls = 16, guards = 0, grace = 4f, step = 0.62f },
             new Target { id = "ortung", name = "Sein Telefon", needs = "act2Door",
                 text = "Neunzig Sekunden lang verraten dir die Kameras, wo er gerade ist.",

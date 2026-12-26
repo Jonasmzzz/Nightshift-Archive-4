@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace Nachtschicht
 {
     /// <summary>
-    /// Die Marktseiten im "Netz". In jeder Abteilung steht zwischen den Angeboten eines, das Platz 4 selbst betrifft
+    /// Die Marktseiten im "Darknet". In jeder Abteilung steht zwischen den Angeboten eines, das Platz 4 selbst betrifft
     /// (mine); was beim Ansehen passiert, steht in story.json (netPage markt_*).
     /// </summary>
     public partial class NetView

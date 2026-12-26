@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Nachtschicht
 {
-    /// <summary>Etwas aus dem Laden. "needs" ist ein Story-Flag, ab dem es angeboten wird.</summary>
+    /// <summary>Etwas aus dem Shop. "needs" ist ein Story-Flag, ab dem es angeboten wird.</summary>
     public class ShopItem
     {
         public string id, name, text, needs;
@@ -28,11 +28,11 @@ namespace Nachtschicht
             new ShopItem { id = "scharf", price = 50, needs = "cameras", name = "Bildverbesserung",
                 text = "Doppelte Auflösung und weniger Rauschen auf den Kameras." },
             new ShopItem { id = "kuehler", price = 60, name = "Lüfterprofil",
-                text = "Der Rechner wird beim Schürfen nur halb so schnell heiß." },
+                text = "Der Rechner wird beim Mining nur halb so schnell heiß." },
             new ShopItem { id = "rechenzeit", price = 120, name = "Gemietete Rechenzeit",
-                text = "Doppelter Ertrag beim Schürfen. Läuft auf fremden Rechnern." },
+                text = "Doppelter Ertrag beim Mining. Läuft auf fremden Rechnern." },
             new ShopItem { id = "woerterbuch", price = 70, needs = "act2", name = "Umleitung",
-                text = "Im Schlüsselbund folgt dir die Rückverfolgung deutlich langsamer." },
+                text = "Im Hack-Tool folgt dir die Rückverfolgung deutlich langsamer." },
         };
 
         public float coins;

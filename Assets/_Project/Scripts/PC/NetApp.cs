@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace Nachtschicht
 {
-    /// <summary>"Netz": die Seite, die nicht für einen bestimmt ist. Livestream, Katalog, frühere Plätze, Markt.</summary>
+    /// <summary>"Darknet": die Seite, die nicht für einen bestimmt ist. Livestream, Katalog, frühere Plätze, Markt.</summary>
     public class NetApp
     {
         public const string Key = "netz";
@@ -24,7 +24,7 @@ namespace Nachtschicht
 
         public void Open()
         {
-            var window = os.OpenWindow(Key, "Netz", 920, 600, out bool created, UISprites.Signal, "#6b1f22");
+            var window = os.OpenWindow(Key, "Darknet", 920, 600, out bool created, UISprites.Signal, "#6b1f22");
             if (created) window.Content.gameObject.AddComponent<NetView>().Build(os, this);
         }
     }

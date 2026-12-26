@@ -13,7 +13,7 @@ namespace Nachtschicht
             var story = StoryDirector.Instance;
             if (story == null || !story.HasFlag("act4"))
             {
-                HUD.Instance.Think("Jetzt raus, mitten in der Schicht? Tiefenspeicher zählt die Minuten.", 3f);
+                HUD.Instance.Think("Jetzt raus, mitten in der Schicht? Vexmoor zählt die Minuten.", 3f);
                 return;
             }
             swing.Set(true);

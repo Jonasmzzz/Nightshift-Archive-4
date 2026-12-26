@@ -20,14 +20,14 @@ namespace Nachtschicht
             var window = os.OpenWindow(Key, "Spiele", 520, 420, out bool created, UISprites.Blocks, "#2f6f8a");
             if (!created) return;
 
-            Entry(window.Content, 0, "Kistenstapel", "Fallende Teile drehen, Reihen voll machen.",
-                () => Start<BlocksGame>("Kistenstapel"));
-            Entry(window.Content, 1, "Kabelwurm", "Fressen, wachsen, sich nicht selbst beißen.",
-                () => Start<SnakeGame>("Kabelwurm"));
-            Entry(window.Content, 2, "Wanzensuche", "Zahlen lesen, keine Wanze aufdecken.",
-                () => Start<BugsGame>("Wanzensuche"));
-            Entry(window.Content, 3, "Mauerbrecher", "Ball halten, Steine abräumen.",
-                () => Start<BrickGame>("Mauerbrecher"));
+            Entry(window.Content, 0, "Blocks", "Fallende Teile drehen, Reihen voll machen.",
+                () => Start<BlocksGame>("Blocks"));
+            Entry(window.Content, 1, "Snake", "Fressen, wachsen, sich nicht selbst beißen.",
+                () => Start<SnakeGame>("Snake"));
+            Entry(window.Content, 2, "Minesweeper", "Zahlen lesen, keine Mine aufdecken.",
+                () => Start<MinesGame>("Minesweeper"));
+            Entry(window.Content, 3, "Breaker", "Ball halten, Steine abräumen.",
+                () => Start<BrickGame>("Breaker"));
         }
 
         void Entry(RectTransform content, int index, string name, string text, System.Action open)

@@ -97,7 +97,7 @@ namespace Nachtschicht
             if (Stalker.Instance != null) Stalker.Instance.Moved -= OnStalkerMoved;
         }
 
-        /// <summary>Er ist irgendwo aufgetaucht: Alarm und Automatik aus dem Laden.</summary>
+        /// <summary>Er ist irgendwo aufgetaucht: Alarm und Automatik aus dem Shop.</summary>
         void OnStalkerMoved(int feed)
         {
             if (Stalker.Instance.Stage != feed + 1) return;   // er ist dort gerade weggegangen
@@ -109,14 +109,14 @@ namespace Nachtschicht
             if (Stalker.Instance.Stage == 3 && Wallet.charges > 0 && !powerOff) autoLightAt = Time.time + 3f;
         }
 
-        /// <summary>Schürfen läuft weiter, auch wenn das Fenster zu ist.</summary>
+        /// <summary>Das Mining läuft weiter, auch wenn das Fenster zu ist.</summary>
         void RunApps()
         {
             bool on = !powerOff && !GameState.Blocked && !GameState.Ended && !GameState.Locked && Story.Running;
             if (on && Wallet.Tick(Time.deltaTime))
             {
                 AudioManager.Play("alarm", 0.4f);
-                HUD.Instance.Toast("<b>Rechner überhitzt</b>\nDer Schürfer hat abgeschaltet.");
+                HUD.Instance.Toast("<b>Rechner überhitzt</b>\nDer Miner hat abgeschaltet.");
             }
             float volume = on && Wallet.mining ? 0.55f : 0;
             if (!Mathf.Approximately(volume, fanVolume))
@@ -194,7 +194,7 @@ namespace Nachtschicht
             netIcon.SetActive(Story.HasFlag("netz") || Story.HasFlag("act4"));
             hackIcon.SetActive(Story.HasFlag("act2"));
             if (Story.HasFlag("act2") && Story.Running && Wallet.Owned.Add("hack_seen"))
-                HUD.Instance.Toast("<b>Neues Programm</b>\nSchlüsselbund. Das war vorher nicht da.");
+                HUD.Instance.Toast("<b>Neues Programm</b>\nHack-Tool. Das war vorher nicht da.");
             Changed?.Invoke();
             int unread = Inbox.Count(m => !m.read);
             mailBadge.SetActive(unread > 0);
@@ -210,22 +210,22 @@ namespace Nachtschicht
             var wallpaper = UIFactory.Rect("Wallpaper", root).Stretch().gameObject.AddComponent<RawImage>();
             wallpaper.texture = Wallpaper();
 
-            var brand = UIFactory.Text(wallpaper.transform, "<b>TIEFENSPEICHER</b>\n<size=18>Archivsystem 2.4  ·  Arbeitsplatz 4</size>",
+            var brand = UIFactory.Text(wallpaper.transform, "<b>VEXMOOR</b>\n<size=18>Archivsystem 2.4  ·  Arbeitsplatz 4</size>",
                 34, new Color(1, 1, 1, 0.16f), TextAlignmentOptions.BottomRight);
             brand.rectTransform.Place(1, 0, -34, 74, 620, 90);
             brand.characterSpacing = 6;
 
             AddIcon(root, 0, UISprites.Folder, "#e0a23c", "Dateien", () => explorer.Open());
             var mailTile = AddIcon(root, 1, UISprites.Mail, "#3f86d8", "Mail", () => mail.Open());
-            AddIcon(root, 2, UISprites.Upload, "#36a271", "Aktenportal", () => portal.Open());
+            AddIcon(root, 2, UISprites.Upload, "#36a271", "Portal", () => portal.Open());
             cameraIcon = AddIcon(root, 3, UISprites.Video, "#a8433c", "Kameras", () => cameras.Open()).transform.parent.gameObject;
             cameraIcon.SetActive(false);
             // Zweite Spalte; dieses Symbol hat niemand selbst angelegt.
-            netIcon = AddIcon(root, 0, UISprites.Signal, "#6b1f22", "Netz", () => net.Open()).transform.parent.gameObject;
+            netIcon = AddIcon(root, 0, UISprites.Signal, "#6b1f22", "Darknet", () => net.Open()).transform.parent.gameObject;
             ((RectTransform)netIcon.transform).anchoredPosition += new Vector2(140, 0);
             netIcon.SetActive(false);
-            AddSecondColumn(root, 1, UISprites.Coin, "#b5852f", "Schürfer", () => miner.Open());
-            hackIcon = AddSecondColumn(root, 2, UISprites.Key, "#1d6b3a", "Schlüsselbund", () => hack.Open());
+            AddSecondColumn(root, 1, UISprites.Coin, "#b5852f", "Miner", () => miner.Open());
+            hackIcon = AddSecondColumn(root, 2, UISprites.Key, "#1d6b3a", "Hack-Tool", () => hack.Open());
             hackIcon.SetActive(false);
             AddSecondColumn(root, 3, UISprites.Blocks, "#2f6f8a", "Spiele", () => arcade.Open());
 
@@ -247,7 +247,7 @@ namespace Nachtschicht
 
             var start = UIFactory.Panel("Start", bar.transform, PcTheme.Button, false).Rounded(10);
             start.rectTransform.Place(0, 0.5f, 12, 0, 96, 40);
-            var startText = UIFactory.Text(start.transform, "<b>TS·OS</b>", 19, PcTheme.Text, TextAlignmentOptions.Center);
+            var startText = UIFactory.Text(start.transform, "<b>VEX·OS</b>", 19, PcTheme.Text, TextAlignmentOptions.Center);
             startText.rectTransform.Stretch();
 
             taskBar = UIFactory.Rect("Tasks", bar.transform).Stretch(122, 190, 8, 8);

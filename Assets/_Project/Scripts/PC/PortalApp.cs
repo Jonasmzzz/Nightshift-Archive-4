@@ -26,7 +26,7 @@ namespace Nachtschicht
 
         public void Open()
         {
-            var window = os.OpenWindow("portal", "Aktenportal  ·  intranet.tiefenspeicher", 980, 600, out bool created,
+            var window = os.OpenWindow("portal", "Portal  ·  intranet.vexmoor", 980, 600, out bool created,
                 UISprites.Upload, "#36a271");
             if (!created) return;
 
@@ -105,7 +105,7 @@ namespace Nachtschicht
             }
             if (os.Story.HasFlag("sentInternal"))
             {
-                Line("<color=#7fd8a0>An Tiefenspeicher übertragen. Vielen Dank.</color>", 40);
+                Line("<color=#7fd8a0>An Vexmoor übertragen. Vielen Dank.</color>", 40);
                 return;
             }
             if (!os.Story.HasFlag("backupOpen"))
@@ -128,7 +128,7 @@ namespace Nachtschicht
             extern_.interactable = knows;
             UIFactory.Height(extern_, 54);
 
-            var intern = UIFactory.Button(list, "An Tiefenspeicher senden (intern)", PcTheme.Button, PcTheme.Muted, 19,
+            var intern = UIFactory.Button(list, "An Vexmoor senden (intern)", PcTheme.Button, PcTheme.Muted, 19,
                 () => Send(assignment.id, 4f, () =>
                 {
                     os.Story.SetFlag("sentInternal");

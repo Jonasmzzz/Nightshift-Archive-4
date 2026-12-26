@@ -103,7 +103,7 @@ namespace Nachtschicht
 
             glitch -= Time.deltaTime;
             bool broken = glitch > 0;
-            // Solange der Schürfer läuft, kommt der Rechner kaum hinterher.
+            // Solange der Miner läuft, kommt der Rechner kaum hinterher.
             float calm = (DesktopOS.Instance.Wallet.mining ? 0.17f : 0.035f) * (sharp ? 0.45f : 1f);
             noise.color = new Color(1, 1, 1, broken ? 0.85f : calm);
             noise.uvRect = new Rect(Random.value, Random.value, broken ? 2f : 3f, broken ? 0.5f : 1.7f);

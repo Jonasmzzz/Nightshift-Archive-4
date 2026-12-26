@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace Nachtschicht
 {
-    /// <summary>Miner und Laden in einem Fenster.</summary>
+    /// <summary>Miner und Shop in einem Fenster.</summary>
     public class MinerApp
     {
         public const string Key = "miner";
@@ -17,7 +17,7 @@ namespace Nachtschicht
 
         public void Open()
         {
-            var window = os.OpenWindow(Key, "Schürfer", 620, 580, out bool created, UISprites.Coin, "#b5852f");
+            var window = os.OpenWindow(Key, "Miner", 620, 580, out bool created, UISprites.Coin, "#b5852f");
             if (created) window.Content.gameObject.AddComponent<MinerView>().Build(os);
         }
     }
@@ -51,9 +51,9 @@ namespace Nachtschicht
             os = system;
             var content = (RectTransform)transform;
 
-            mineTab = UIFactory.Button(content, "Schürfen", PcTheme.CardActive, PcTheme.Text, 17, () => Show(false));
+            mineTab = UIFactory.Button(content, "Mining", PcTheme.CardActive, PcTheme.Text, 17, () => Show(false));
             ((RectTransform)mineTab.transform).Place(0, 1, 16, -10, 140, 38);
-            shopTab = UIFactory.Button(content, "Laden", PcTheme.Button, PcTheme.Text, 17, () => Show(true));
+            shopTab = UIFactory.Button(content, "Shop", PcTheme.Button, PcTheme.Text, 17, () => Show(true));
             ((RectTransform)shopTab.transform).Place(0, 1, 164, -10, 140, 38);
             balance = UIFactory.Text(content, "", 22, PcTheme.Warn, TextAlignmentOptions.MidlineRight);
             balance.rectTransform.Place(1, 1, -18, -10, 260, 38);
@@ -77,7 +77,7 @@ namespace Nachtschicht
             {
                 if (!Wallet.SetMining(!Wallet.mining)) AudioManager.Play("error", 0.5f);
             });
-            toggle.name = "Button Schuerfen";
+            toggle.name = "Button Mining";
             ((RectTransform)toggle.transform).Place(0.5f, 1, 0, -162, 240, 52);
             toggleText = toggle.GetComponentInChildren<TextMeshProUGUI>();
 
@@ -87,7 +87,7 @@ namespace Nachtschicht
             log.rectTransform.Stretch(14, 14, 10, 10);
 
             var note = UIFactory.Text(mine,
-                "Der Lüfter ist laut, solange er schürft: Du hörst schlechter, was im Haus passiert, und die Kameras rauschen.",
+                "Der Lüfter ist laut, solange der Miner läuft: Du hörst schlechter, was im Haus passiert, und die Kameras rauschen.",
                 15, PcTheme.Muted, TextAlignmentOptions.Center);
             note.rectTransform.Place(0.5f, 1, 0, -420, 560, 46);
 
@@ -159,7 +159,7 @@ namespace Nachtschicht
             temperature.text = Wallet.Throttled
                 ? $"Überhitzt: {Wallet.heat:0} °C. Er muss unter {Wallet.Restart:0} °C abkühlen."
                 : $"{Wallet.heat:0} °C   ·   ab {Wallet.Critical:0} °C schaltet er ab";
-            toggleText.text = Wallet.mining ? "Anhalten" : "Schürfen";
+            toggleText.text = Wallet.mining ? "Anhalten" : "Starten";
             toggle.GetComponent<Image>().color = Wallet.mining ? PcTheme.Bad : PcTheme.Good;
             toggle.interactable = !Wallet.Throttled;
 

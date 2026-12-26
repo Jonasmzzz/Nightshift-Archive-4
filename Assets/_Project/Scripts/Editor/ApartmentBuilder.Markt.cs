@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Nachtschicht.EditorTools
 {
     /// <summary>
-    /// Die Fotos der Marktseiten im "Netz": Angebote auf Tischen und Gestalten vor der Wand, mit derselben
+    /// Die Fotos der Marktseiten im "Darknet": Angebote auf Tischen und Gestalten vor der Wand, mit derselben
     /// billigen Kamera wie die Tatortfotos. Alles erfunden.
     /// </summary>
     public static partial class ApartmentBuilder

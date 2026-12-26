@@ -48,7 +48,7 @@ namespace Nachtschicht
             return Mathf.Max(body, -flap);
         });
 
-        /// <summary>Kartei-Kasten mit Pfeil nach oben (Aktenportal).</summary>
+        /// <summary>Kartei-Kasten mit Pfeil nach oben (Portal).</summary>
         public static Sprite Upload => Icon("upload", (x, y) =>
         {
             float tray = Mathf.Max(Box(x, y, 64, 34, 50, 22, 8), -Box(x, y, 64, 48, 36, 20, 4));
@@ -100,7 +100,7 @@ namespace Nachtschicht
                 Mathf.Min(Box(x, y, 52, 46, 10, 30, 4),
                     Mathf.Min(Box(x, y, 80, 58, 10, 42, 4), Box(x, y, 108, 70, 10, 54, 4)))));
 
-        /// <summary>Münze (Schürfer).</summary>
+        /// <summary>Münze (Miner).</summary>
         public static Sprite Coin => Icon("coin", (x, y) =>
         {
             float ring = Mathf.Max(Disc(x, y, 64, 64, 52), -Disc(x, y, 64, 64, 40));
@@ -108,7 +108,7 @@ namespace Nachtschicht
             return Mathf.Min(ring, bar);
         });
 
-        /// <summary>Schlüssel (Schlüsselbund).</summary>
+        /// <summary>Schlüssel (Hack-Tool).</summary>
         public static Sprite Key => Icon("key", (x, y) =>
         {
             float head = Mathf.Max(Disc(x, y, 42, 64, 30), -Disc(x, y, 42, 64, 13));

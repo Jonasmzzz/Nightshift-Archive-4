@@ -9,7 +9,7 @@ namespace Nachtschicht
 {
     // ================================================================ Fallende Teile
 
-    /// <summary>"Kistenstapel": Teile fallen, man dreht und schiebt sie, volle Reihen verschwinden.</summary>
+    /// <summary>"Blocks": Teile fallen, man dreht und schiebt sie, volle Reihen verschwinden.</summary>
     public class BlocksGame : ArcadeGame
     {
         const int Columns = 9, Rows = 15;
@@ -199,7 +199,7 @@ namespace Nachtschicht
 
     // ================================================================ Schlange
 
-    /// <summary>"Kabelwurm": die Schlange, die mit jedem Bissen länger wird.</summary>
+    /// <summary>"Snake": die Schlange, die mit jedem Bissen länger wird.</summary>
     public class SnakeGame : ArcadeGame
     {
         const int Columns = 22, Rows = 18;
@@ -287,8 +287,8 @@ namespace Nachtschicht
 
     // ================================================================ Minensuchen
 
-    /// <summary>"Wanzensuche": Die Zahl sagt, wie viele Wanzen angrenzen. Linksklick deckt auf, Rechtsklick merkt vor.</summary>
-    public class BugsGame : ArcadeGame
+    /// <summary>"Minesweeper": Die Zahl sagt, wie viele Minen angrenzen. Linksklick deckt auf, Rechtsklick merkt vor.</summary>
+    public class MinesGame : ArcadeGame
     {
         class Spot : MonoBehaviour, IPointerClickHandler
         {
@@ -309,7 +309,7 @@ namespace Nachtschicht
         bool planted;
         int opened;
 
-        protected override string Help => "Linksklick deckt auf, Rechtsklick merkt eine Wanze vor. 14 Wanzen sind versteckt.";
+        protected override string Help => "Linksklick deckt auf, Rechtsklick setzt eine Markierung. 14 Minen sind versteckt.";
 
         protected override void BuildField()
         {
@@ -378,7 +378,7 @@ namespace Nachtschicht
             {
                 Draw(true);
                 AudioManager.Play("error", 0.5f);
-                Finish("Er hört mit.");
+                Finish("Bumm.");
                 return;
             }
             int before = opened;
@@ -425,7 +425,7 @@ namespace Nachtschicht
 
     // ================================================================ Steine abräumen
 
-    /// <summary>"Mauerbrecher": Schläger unten, Ball, eine Wand aus Steinen.</summary>
+    /// <summary>"Breaker": Schläger unten, Ball, eine Wand aus Steinen.</summary>
     public class BrickGame : ArcadeGame
     {
         const int Columns = 8, Rows = 5;
