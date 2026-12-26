@@ -42,6 +42,7 @@ namespace Nachtschicht
                 case "rain": return Loop(id, Rain(rng, 6f));
                 case "peep": return Loop(id, Stairwell(rng, 5f));
                 case "car_pass": return Clip(id, CarPass(rng), 0.5f);
+                case "tape": return Clip(id, TapeStart(rng), 0.7f);
                 case "fan": return Loop(id, Fan(rng, 4f));
                 case "drone": return Loop(id, Drone(rng, 8f));
                 case "vibrate": return Clip(id, Vibrate(rng));
@@ -68,6 +69,26 @@ namespace Nachtschicht
         }
 
         static float Noise(System.Random r) => (float)(r.NextDouble() * 2.0 - 1.0);
+
+        /// <summary>Die Taste rastet ein, der Motor läuft an, dann rauscht das Band.</summary>
+        static float[] TapeStart(System.Random r)
+        {
+            const float seconds = 1.6f;
+            var data = new float[(int)(Rate * seconds)];
+            float low = 0, phase = 0;
+            for (int i = 0; i < data.Length; i++)
+            {
+                float t = i / (float)Rate, noise = Noise(r);
+                low += (noise - low) * 0.35f;
+                float clunk = noise * Mathf.Exp(-t * 90f) + (t > 0.09f ? low * Mathf.Exp(-(t - 0.09f) * 60f) : 0);
+                // Der Motor kommt auf Drehzahl.
+                phase += 2f * Mathf.PI * Mathf.Lerp(40f, 118f, Mathf.Clamp01(t * 2.2f)) / Rate;
+                float motor = (Mathf.Sin(phase) * 0.12f + Mathf.Sin(phase * 3f) * 0.04f) * Mathf.Clamp01((t - 0.1f) * 4f);
+                float hiss = (noise - low) * 0.12f * Mathf.Clamp01((t - 0.3f) * 3f);
+                data[i] = (clunk + motor + hiss) * Mathf.Clamp01((seconds - t) * 3f);
+            }
+            return data;
+        }
 
         /// <summary>Das Ohr an der Tür: Luftzug im Treppenhaus und das Brummen der Leitungen.</summary>
         static float[] Stairwell(System.Random r, float seconds)

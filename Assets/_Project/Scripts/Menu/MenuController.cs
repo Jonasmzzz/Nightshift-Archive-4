@@ -12,6 +12,8 @@ namespace Nachtschicht
         public FirstPersonController player;
         [Tooltip("Kameraposition hinter dem Hauptmenü.")]
         public Transform menuView;
+        [Tooltip("Der Tisch mit den Kassetten.")]
+        public MenuStage stage;
 
         static readonly Color Accent = new Color(0.93f, 0.66f, 0.36f);
         static readonly Color Ink = new Color(0.92f, 0.92f, 0.9f);
@@ -26,7 +28,11 @@ namespace Nachtschicht
         RectTransform rows;
         readonly Button[] tabButtons = new Button[3];
         int tab;
-        bool starting;
+        bool starting, loading;
+
+        // Titel mit Bildstörungen
+        TextMeshProUGUI title, titleRed, titleCyan;
+        float glitchAt, glitchUntil;
 
         void Start()
         {
@@ -50,6 +56,14 @@ namespace Nachtschicht
             CursorControl.Set("menu", true);
             Show(mainMenu, true);
             AudioManager.Instance.SetLoop("music_tension", 0.35f, 4f);
+            if (stage != null)
+            {
+                stage.gameObject.SetActive(true);
+                stage.Chosen += Choose;
+                var save = SaveSystem.Load();
+                stage.Arrange(save == null ? null
+                    : $"Akt {Mathf.Max(1, save.story.act)}  ·  {(int)save.story.minutes / 60 % 24:00}:{(int)save.story.minutes % 60:00} Uhr");
+            }
 
             if (GameSession.ContinueOnLoad)
             {
@@ -69,16 +83,78 @@ namespace Nachtschicht
 
         void OnDestroy() => InputRouter.Unhandled -= Pause;
 
+        /// <summary>Eine Kassette wurde gewählt: 0 Fortsetzen, 1 Neue Schicht, 2 Einstellungen, 3 Beenden.</summary>
+        void Choose(int index)
+        {
+            if (starting || loading) return;
+            switch (index)
+            {
+                case 0: Load(0, Continue); break;
+                case 1:
+                    if (SaveSystem.HasSave) Show(confirm, true);
+                    else Load(1, NewShift);
+                    break;
+                case 2: OpenSettings(); break;
+                default: Load(3, GameSession.Quit); break;
+            }
+        }
+
+        /// <summary>Erst läuft die Kassette an, dann geschieht es.</summary>
+        void Load(int index, Action then)
+        {
+            if (stage == null)
+            {
+                then();
+                return;
+            }
+            loading = true;
+            stage.Insert(index, () =>
+            {
+                loading = false;
+                then();
+            });
+        }
+
         void LateUpdate()
         {
-            if (!GameState.InMenu || menuView == null) return;
-            // Ganz langsames Schwenken, damit das Bild hinter dem Menü lebt.
+            if (stage != null)
+                stage.Interactive = GameState.InMenu && !starting && !loading && mainMenu.alpha > 0
+                    && settings.alpha == 0 && confirm.alpha == 0;
+            if (!GameState.InMenu) return;
+            var at = stage != null ? stage.view : menuView;
+            if (at == null) return;
+
+            Glitch();
+            // Die Kamera atmet und folgt der Maus ein wenig, als beuge man sich über den Tisch.
             float t = Time.unscaledTime;
-            var sway = new Vector3(Mathf.Sin(t * 0.11f) * 0.05f, Mathf.Sin(t * 0.17f) * 0.02f, 0);
+            var mouse = UnityEngine.InputSystem.Mouse.current;
+            var look = mouse == null ? Vector2.zero
+                : new Vector2(Mathf.Clamp01(mouse.position.ReadValue().x / Screen.width) - 0.5f,
+                    Mathf.Clamp01(mouse.position.ReadValue().y / Screen.height) - 0.5f);
+            var sway = new Vector3(Mathf.Sin(t * 0.21f) * 0.006f + look.x * 0.03f, Mathf.Sin(t * 0.33f) * 0.004f + look.y * 0.02f, 0);
             var cam = player.playerCamera;
-            cam.transform.SetPositionAndRotation(menuView.position + menuView.TransformVector(sway),
-                menuView.rotation * Quaternion.Euler(Mathf.Sin(t * 0.13f) * 0.4f, Mathf.Sin(t * 0.09f) * 0.8f, 0));
-            cam.fieldOfView = 58;
+            cam.transform.SetPositionAndRotation(at.position + at.TransformVector(sway),
+                at.rotation * Quaternion.Euler(-look.y * 1.6f + Mathf.Sin(t * 0.13f) * 0.25f, look.x * 2.2f + Mathf.Sin(t * 0.09f) * 0.4f,
+                    Mathf.Sin(t * 0.07f) * 0.3f));
+            cam.fieldOfView = 50;
+        }
+
+        /// <summary>Ab und zu reißt der Titel auf wie ein schlechtes Band.</summary>
+        void Glitch()
+        {
+            if (title == null) return;
+            float t = Time.unscaledTime;
+            if (t >= glitchAt)
+            {
+                glitchUntil = t + UnityEngine.Random.Range(0.07f, 0.28f);
+                glitchAt = t + UnityEngine.Random.Range(2.5f, 7f);
+            }
+            bool on = t < glitchUntil;
+            titleRed.enabled = titleCyan.enabled = on;
+            title.rectTransform.anchoredPosition = TitlePlace + (on ? new Vector2(UnityEngine.Random.Range(-5f, 5f), 0) : Vector2.zero);
+            if (!on) return;
+            titleRed.rectTransform.anchoredPosition = TitlePlace + new Vector2(UnityEngine.Random.Range(6f, 16f), UnityEngine.Random.Range(-3f, 3f));
+            titleCyan.rectTransform.anchoredPosition = TitlePlace - new Vector2(UnityEngine.Random.Range(6f, 16f), UnityEngine.Random.Range(-3f, 3f));
         }
 
         // ---- Ablauf ----
@@ -114,6 +190,7 @@ namespace Nachtschicht
             starting = true;
             yield return Fade(cover, 1, 0.9f);
             Show(mainMenu, false);
+            if (stage != null) stage.gameObject.SetActive(false);
             AudioManager.Instance.StopMusic(1.5f);
             SaveSystem.Pending = save; // der StoryDirector stellt ihn her, während das Bild noch schwarz ist
 
@@ -213,57 +290,64 @@ namespace Nachtschicht
             return group;
         }
 
+        static readonly Vector2 TitlePlace = new Vector2(96, -64);
+
+        TextMeshProUGUI Title(Transform root, Color color)
+        {
+            var text = UIFactory.Text(root, "NIGHTSHIFT", 104, color, TextAlignmentOptions.TopLeft);
+            text.rectTransform.Place(0, 1, TitlePlace.x, TitlePlace.y, 900, 130);
+            text.fontStyle = FontStyles.Bold;
+            text.characterSpacing = 10;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.raycastTarget = false;
+            return text;
+        }
+
+        /// <summary>Nur Titel und Kleingedrucktes: die Menüpunkte liegen als Kassetten auf dem Tisch.</summary>
         void BuildMainMenu()
         {
             mainMenu = Layer("Hauptmenue");
             var root = mainMenu.transform;
 
-            var shade = UIFactory.Panel("Shade", root, new Color(0.02f, 0.025f, 0.04f, 0.96f));
+            var shade = UIFactory.Panel("Shade", root, new Color(0, 0, 0, 0.8f));
             shade.sprite = UISprites.FadeRight;
+            shade.raycastTarget = false;
             shade.rectTransform.anchorMin = Vector2.zero;
             shade.rectTransform.anchorMax = new Vector2(0, 1);
             shade.rectTransform.pivot = new Vector2(0, 0.5f);
-            shade.rectTransform.sizeDelta = new Vector2(1250, 0);
+            shade.rectTransform.sizeDelta = new Vector2(820, 0);
 
-            var title = UIFactory.Text(root, "NIGHTSHIFT", 94, Ink, TextAlignmentOptions.BottomLeft);
-            title.rectTransform.Place(0, 0.5f, 140, 250, 1000, 120);
-            title.fontStyle = FontStyles.Bold;
-            title.characterSpacing = 6;
-            title.textWrappingMode = TextWrappingModes.NoWrap;
+            titleRed = Title(root, new Color(0.85f, 0.08f, 0.05f, 0.75f));
+            titleCyan = Title(root, new Color(0.1f, 0.75f, 0.8f, 0.55f));
+            title = Title(root, Ink);
+            titleRed.enabled = titleCyan.enabled = false;
 
-            var line = UIFactory.Panel("Line", root, Accent, false);
-            line.rectTransform.Place(0, 0.5f, 144, 178, 90, 4);
+            var subtitle = UIFactory.Text(root, "ARCHIVE 4", 32, new Color(0.8f, 0.16f, 0.12f), TextAlignmentOptions.TopLeft);
+            subtitle.rectTransform.Place(0, 1, 102, -184, 600, 44);
+            subtitle.characterSpacing = 58;
+            subtitle.raycastTarget = false;
 
-            var subtitle = UIFactory.Text(root, "ARCHIVE 4", 34, Accent, TextAlignmentOptions.MidlineLeft);
-            subtitle.rectTransform.Place(0, 0.5f, 254, 178, 500, 50);
-            subtitle.characterSpacing = 30;
-
-            // Mit Spielstand steht "Fortsetzen" ganz oben.
-            var save = SaveSystem.Load();
-            float y = 56;
-            if (save != null)
-            {
-                MenuButton(root, "Fortsetzen", 0, 0.5f, 140, y, true, Continue);
-                y -= 84;
-            }
-            MenuButton(root, "Neue Schicht", 0, 0.5f, 140, y, save == null, NewShift);
-            MenuButton(root, "Einstellungen", 0, 0.5f, 140, y - 84, false, OpenSettings);
-            MenuButton(root, "Beenden", 0, 0.5f, 140, y - 168, false, GameSession.Quit);
-
-            if (save != null)
-            {
-                int minutes = (int)save.story.minutes;
-                var info = UIFactory.Text(root,
-                    $"Spielstand: Akt {Mathf.Max(1, save.story.act)}, {minutes / 60 % 24:00}:{minutes % 60:00} Uhr  ·  gespeichert am {save.savedAt}",
-                    19, Muted, TextAlignmentOptions.MidlineLeft);
-                info.rectTransform.Place(0, 0.5f, 144, y - 236, 800, 30);
-            }
-
-            var footer = UIFactory.Text(root, "Am besten mit Kopfhörern", 20, Muted, TextAlignmentOptions.BottomLeft);
-            footer.rectTransform.Place(0, 0, 144, 56, 700, 30);
+            var footer = UIFactory.Text(root, Greeting(), 22, new Color(0.75f, 0.76f, 0.8f), TextAlignmentOptions.BottomLeft);
+            footer.rectTransform.Place(0, 0, 98, 92, 900, 30);
+            footer.raycastTarget = false;
+            var hint = UIFactory.Text(root, "Kassette anklicken  ·  Pfeiltasten und Enter  ·  am besten mit Kopfhörern", 18, Muted,
+                TextAlignmentOptions.BottomLeft);
+            hint.rectTransform.Place(0, 0, 98, 54, 900, 26);
+            hint.raycastTarget = false;
 #if UNITY_EDITOR
             BuildTestPanel(root);
 #endif
+        }
+
+        /// <summary>Das Menü weiß, wie spät es bei dir ist.</summary>
+        static string Greeting()
+        {
+            var now = DateTime.Now;
+            string time = now.ToString("HH:mm");
+            if (now.Hour < 5) return $"Es ist {time}. Genau die richtige Zeit.";
+            if (now.Hour < 12) return $"Es ist {time}. Du hast nicht geschlafen, oder?";
+            if (now.Hour < 18) return $"Es ist {time}. Noch ist es hell.";
+            return $"Es ist {time}. Deine Schicht fängt gleich an.";
         }
 
 #if UNITY_EDITOR
@@ -272,7 +356,16 @@ namespace Nachtschicht
         {
             var box = UIFactory.Panel("Testmenue", root, PanelColor).Rounded(14);
             float height = 140 + TestStart.Names.Length * 54;
-            box.rectTransform.Place(1, 0.5f, -60, 0, 520, height);
+            box.rectTransform.Place(1, 0.5f, -60, -30, 520, height);
+            var fold = box.gameObject.AddComponent<CanvasGroup>();
+            void Open(bool open)
+            {
+                fold.alpha = open ? 1 : 0;
+                fold.blocksRaycasts = fold.interactable = open;
+            }
+            Open(false);
+            var toggle = UIFactory.Button(root, "TEST", ButtonColor, Muted, 18, () => Open(fold.alpha < 0.5f));
+            ((RectTransform)toggle.transform).Place(1, 1, -24, -20, 90, 36);
 
             var title = UIFactory.Text(box.transform, "<b>TEST: Start wählen</b>", 27, Accent, TextAlignmentOptions.Center);
             title.rectTransform.Place(0.5f, 1, 0, -16, 480, 40);
@@ -354,7 +447,7 @@ namespace Nachtschicht
             var start = UIFactory.Button(box.transform, "Neu beginnen", Accent, new Color(0.09f, 0.06f, 0.03f), 25, () =>
             {
                 Show(confirm, false);
-                if (!starting) Begin(null);
+                if (!starting && !loading) Load(1, () => Begin(null));
             });
             ((RectTransform)start.transform).Place(1, 0, -60, 40, 300, 64);
         }

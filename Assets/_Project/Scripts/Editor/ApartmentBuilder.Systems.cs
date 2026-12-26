@@ -131,6 +131,7 @@ namespace Nachtschicht.EditorTools
             var menu = game.AddComponent<MenuController>();
             menu.player = player.controller;
             menu.menuView = menuView;
+            menu.stage = BuildMenuStage();
 
             var display = game.AddComponent<DisplaySettings>();
             display.mainCamera = player.camera;
