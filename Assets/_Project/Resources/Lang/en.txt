@@ -1293,5 +1293,5 @@ LIZENZEN	LICENSES
 FREMDE TEILE IM SPIEL	THIRD-PARTY CONTENT
 ZURÜCK	BACK
 Mausrad zum Blättern	Scroll with the mouse wheel
-Dieses Spiel nutzt NVIDIA DLSS.	This game uses NVIDIA DLSS.
-NVIDIA, NVIDIA RTX und DLSS sind Marken der NVIDIA Corporation.	NVIDIA, NVIDIA RTX and DLSS are trademarks of NVIDIA Corporation.
+Dieses Spiel nutzt NVIDIA RTX und DLSS.	This game uses NVIDIA RTX and DLSS.
+NVIDIA, das NVIDIA-Logo, NVIDIA RTX und DLSS sind Marken der NVIDIA Corporation.	NVIDIA, the NVIDIA logo, NVIDIA RTX and DLSS are trademarks of NVIDIA Corporation.
