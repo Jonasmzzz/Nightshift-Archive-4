@@ -13,7 +13,7 @@ namespace Nachtschicht
 
     /// <summary>
     /// Spielgeld (mBTC), Miner und Einkäufe auf dem PC. Alles hier steht im Spielstand (DesktopSave).
-    /// Die Oberfläche liegt in MinerApp, HackApp und SumGameApp.
+    /// Die Oberfläche liegt in MinerApp, HackApp und den Spielen (ArcadeApp).
     /// </summary>
     public class Wallet
     {
@@ -31,15 +31,15 @@ namespace Nachtschicht
                 text = "Der Rechner wird beim Schürfen nur halb so schnell heiß." },
             new ShopItem { id = "rechenzeit", price = 120, name = "Gemietete Rechenzeit",
                 text = "Doppelter Ertrag beim Schürfen. Läuft auf fremden Rechnern." },
-            new ShopItem { id = "woerterbuch", price = 70, needs = "act2", name = "Wörterbuch",
-                text = "Zwei Versuche mehr im Schlüsselbund." },
+            new ShopItem { id = "woerterbuch", price = 70, needs = "act2", name = "Umleitung",
+                text = "Im Schlüsselbund folgt dir die Rückverfolgung deutlich langsamer." },
         };
 
         public float coins;
         public bool mining;
         public float heat = Ambient;
         public int charges;                 // Ladungen der Treppenlicht-Automatik
-        public int best;                    // Bestwert in Quersumme
+        readonly Dictionary<string, int> scores = new Dictionary<string, int>();
         public readonly HashSet<string> Owned = new HashSet<string>();
 
         /// <summary>Nach Überhitzung läuft der Miner erst wieder, wenn der Rechner abgekühlt ist.</summary>
@@ -52,6 +52,14 @@ namespace Nachtschicht
         public float PerSecond => Has("rechenzeit") ? 1.6f : 0.8f;
 
         public void Earn(float amount) => coins += amount;
+
+        /// <summary>Merkt sich den Bestwert eines Spiels und gibt ihn zurück.</summary>
+        public int Best(string game, int points)
+        {
+            scores.TryGetValue(game, out var best);
+            if (points > best) scores[game] = best = points;
+            return best;
+        }
 
         public bool Buy(ShopItem item)
         {
@@ -89,7 +97,7 @@ namespace Nachtschicht
             save.mining = mining;
             save.heat = heat;
             save.charges = charges;
-            save.best = best;
+            foreach (var pair in scores) save.scores.Add(new ScoreSave { game = pair.Key, points = pair.Value });
             save.owned.AddRange(Owned);
         }
 
@@ -99,7 +107,8 @@ namespace Nachtschicht
             mining = save.mining;
             heat = Mathf.Max(Ambient, save.heat);
             charges = save.charges;
-            best = save.best;
+            scores.Clear();
+            foreach (var s in save.scores) scores[s.game] = s.points;
             Owned.Clear();
             Owned.UnionWith(save.owned);
         }

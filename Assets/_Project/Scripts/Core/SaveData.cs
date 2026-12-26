@@ -58,8 +58,15 @@ namespace Nachtschicht
         public bool mining;
         public float heat;
         public int charges;
-        public int best;
         public List<string> owned = new List<string>();
+        public List<ScoreSave> scores = new List<ScoreSave>();
+    }
+
+    [Serializable]
+    public class ScoreSave
+    {
+        public string game;
+        public int points;
     }
 
     [Serializable]

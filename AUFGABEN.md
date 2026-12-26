@@ -10,7 +10,7 @@ Ziel: 60–90 Minuten, deutlich härter (18+), Überwachen als Hauptspiel statt 
 - [ ] **U2. Story neu** (Stream, Katalog, Mutter, Auktion und neues Ende stehen, siehe STORY.md; Spielzeit nicht gemessen, Rückmeldung offen) – tiefer und mitreißend: eine tote Frau, die Tochter von jemandem; Ende neu, nicht „blöd“; 60–90 Minuten
 - [x] **U3. Darknet** (25.12.) – Netz mit Stream, Katalog, früheren Plätzen und vier erfundenen Marktseiten (Organe, Gifte, Menschen, Werkzeug) mit gerenderten Bildern; Rückmeldung offen
 - [x] **U4. Bilder** (25.12.) – gerenderte Tatortfotos mit Blut und Blitzlicht statt der gemalten Bilder; Rückmeldung offen
-- [x] **U5. Apps** (26.12., Rückmeldung offen) – Schürfer mit Laden, „Schlüsselbund“ (Code erraten, Fehlschlag holt ihn früher), eigenes Blockspiel „Quersumme“; die kaufbare Kamera kommt mit U6
+- [x] **U5. Apps** (26.12., Rückmeldung offen) – Schürfer mit Laden, „Schlüsselbund“ (nach Rückmeldung neu: Spur Feld für Feld durch ein grünes Netz, Schlüssel der Reihe nach, Wächter, Rückverfolgung), Ordner „Spiele“ mit vier bekannten Spielarten (fallende Teile, Schlange, Minensuche, Steine abräumen; „Quersumme“ gefiel nicht und ist raus); die kaufbare Kamera kommt mit U6
 - [ ] **U6. Inventar** – Hotbar, Hausschlüssel für neue Räume, kaufbare Kamera zum selbst Aufstellen
 - [ ] **U7. Autofahrt** – gegen Ende ins Auto steigen und durch die Nacht fahren (Retro-Horror)
 

@@ -41,7 +41,7 @@ namespace Nachtschicht
         NetApp net;
         MinerApp miner;
         HackApp hack;
-        SumGameApp sum;
+        ArcadeApp arcade;
 
         /// <summary>Spielgeld, Miner und Einkäufe.</summary>
         public readonly Wallet Wallet = new Wallet();
@@ -78,7 +78,7 @@ namespace Nachtschicht
             net = new NetApp(this);
             miner = new MinerApp(this);
             hack = new HackApp(this);
-            sum = new SumGameApp(this);
+            arcade = new ArcadeApp(this);
             Build();
             if (Stalker.Instance != null) Stalker.Instance.Moved += OnStalkerMoved;
 
@@ -225,9 +225,9 @@ namespace Nachtschicht
             ((RectTransform)netIcon.transform).anchoredPosition += new Vector2(140, 0);
             netIcon.SetActive(false);
             AddSecondColumn(root, 1, UISprites.Coin, "#b5852f", "Schürfer", () => miner.Open());
-            hackIcon = AddSecondColumn(root, 2, UISprites.Key, "#5b3f8a", "Schlüsselbund", () => hack.Open());
+            hackIcon = AddSecondColumn(root, 2, UISprites.Key, "#1d6b3a", "Schlüsselbund", () => hack.Open());
             hackIcon.SetActive(false);
-            AddSecondColumn(root, 3, UISprites.Blocks, "#2f6f8a", "Quersumme", () => sum.Open());
+            AddSecondColumn(root, 3, UISprites.Blocks, "#2f6f8a", "Spiele", () => arcade.Open());
 
             var badge = UIFactory.Panel("Badge", mailTile.transform, PcTheme.Bad, false);
             badge.sprite = UISprites.Circle;

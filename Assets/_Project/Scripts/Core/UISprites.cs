@@ -117,7 +117,7 @@ namespace Nachtschicht
             return Mathf.Min(head, Mathf.Min(shaft, teeth));
         });
 
-        /// <summary>Gestapelte Kästchen (Quersumme).</summary>
+        /// <summary>Gestapelte Kästchen (Spiele).</summary>
         public static Sprite Blocks => Icon("blocks", (x, y) =>
             Mathf.Min(Box(x, y, 36, 36, 22, 22, 6), Mathf.Min(Box(x, y, 88, 36, 22, 22, 6),
                 Mathf.Min(Box(x, y, 88, 88, 22, 22, 6), Box(x, y, 40, 96, 20, 20, 6)))));

@@ -1,15 +1,16 @@
 using System.Collections.Generic;
-using System.Text;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace Nachtschicht
 {
     /// <summary>
-    /// "Schlüsselbund": ein erfundenes Werkzeug des Vorgängers. Man errät einen Zahlencode; wer zu oft danebenliegt,
-    /// wird zurückverfolgt, und dann kommt er früher.
+    /// "Schlüsselbund": ein erfundenes Werkzeug des Vorgängers. Man zieht Feld für Feld eine Spur durch ein Netz,
+    /// holt die Schlüssel in der richtigen Reihenfolge und erreicht den Ausgang. Die Spur darf sich nicht kreuzen,
+    /// und von hinten frisst sich die Rückverfolgung an ihr entlang. Wer erwischt wird, bekommt früher Besuch.
     /// </summary>
     public class HackApp
     {
@@ -21,7 +22,7 @@ namespace Nachtschicht
 
         public void Open()
         {
-            var window = os.OpenWindow(Key, "Schlüsselbund", 620, 590, out bool created, UISprites.Key, "#5b3f8a");
+            var window = os.OpenWindow(Key, "Schlüsselbund", 620, 590, out bool created, UISprites.Key, "#1d6b3a");
             if (created) window.Content.gameObject.AddComponent<HackView>().Build(os);
         }
     }
@@ -31,17 +32,21 @@ namespace Nachtschicht
         class Target
         {
             public string id, name, text, needs, once;
-            public int length, tries;
+            public int width, height, length, keys, walls, guards;
+            public float grace, step;
         }
 
         static readonly Target[] Targets =
         {
-            new Target { id = "wallet", length = 4, tries = 8, name = "Wallet eines Bieters",
-                text = "Jemand, der bei Tiefenspeicher mitbietet. Er wird es kaum melden. Beute: 120 mBTC." },
-            new Target { id = "ortung", length = 4, tries = 7, needs = "act2Door", name = "Sein Telefon",
-                text = "Neunzig Sekunden lang verraten dir die Kameras, wo er gerade ist." },
-            new Target { id = "postfach", length = 5, tries = 9, needs = "act2", once = "hack_postfach",
-                name = "Kesslers Postfach", text = "Was schreibt er, wenn du nicht dabei bist?" },
+            new Target { id = "wallet", name = "Wallet eines Bieters",
+                text = "Jemand, der bei Tiefenspeicher mitbietet. Er wird es kaum melden. Beute: 120 mBTC.",
+                width = 10, height = 7, length = 22, keys = 3, walls = 16, guards = 0, grace = 4f, step = 0.62f },
+            new Target { id = "ortung", name = "Sein Telefon", needs = "act2Door",
+                text = "Neunzig Sekunden lang verraten dir die Kameras, wo er gerade ist.",
+                width = 11, height = 8, length = 28, keys = 3, walls = 20, guards = 1, grace = 3.5f, step = 0.55f },
+            new Target { id = "postfach", name = "Kesslers Postfach", needs = "act2", once = "hack_postfach",
+                text = "Was schreibt er, wenn du nicht dabei bist?",
+                width = 12, height = 8, length = 36, keys = 5, walls = 22, guards = 2, grace = 3.5f, step = 0.5f },
         };
 
         class Card
@@ -52,14 +57,41 @@ namespace Nachtschicht
             public TextMeshProUGUI label;
         }
 
+        class Guard
+        {
+            public Vector2Int at;
+            public int direction = 1, x, top, bottom;
+        }
+
+        const float Cell = 46f;
+        static readonly Color Back = UIFactory.Hex("#020b06");
+        static readonly Color Empty = UIFactory.Hex("#0a2113");
+        static readonly Color Wall = UIFactory.Hex("#4b5650");
+        static readonly Color Trail = UIFactory.Hex("#1fae52");
+        static readonly Color Head = UIFactory.Hex("#c9ffd6");
+        static readonly Color Traced = UIFactory.Hex("#7a1f1c");
+        static readonly Color Tracer = UIFactory.Hex("#ff3b30");
+        static readonly Color Ice = UIFactory.Hex("#ff9a2e");
+        static readonly Color Green = UIFactory.Hex("#4dff88");
+        static readonly Color Dim = UIFactory.Hex("#2f7a4a");
+
         DesktopOS os;
-        GameObject listPage, codePage;
-        TextMeshProUGUI status, head, history, entry, message;
+        GameObject listPage, netPage;
+        RectTransform grid;
+        TextMeshProUGUI status, head, info;
         readonly List<Card> cards = new List<Card>();
-        readonly StringBuilder rows = new StringBuilder();
+
         Target current;
-        string code = "", typed = "";
-        int left;
+        Image[,] cells;
+        TextMeshProUGUI[,] marks;
+        bool[,] wall;
+        readonly List<Vector2Int> trail = new List<Vector2Int>();
+        readonly List<Vector2Int> keys = new List<Vector2Int>();
+        readonly List<Guard> guards = new List<Guard>();
+        Vector2Int exit;
+        int got, traced;
+        bool started;
+        float grace, freeze, timer, guardTimer;
         static float lockedUntil;
 
         public void Build(DesktopOS system)
@@ -89,31 +121,17 @@ namespace Nachtschicht
                 });
             }
 
-            var page = UIFactory.Rect("Code", content).Stretch();
-            codePage = page.gameObject;
-            head = UIFactory.Text(page, "", 17, PcTheme.Text, TextAlignmentOptions.Center);
-            head.rectTransform.Place(0.5f, 1, 0, -8, 580, 46);
-            var box = UIFactory.Panel("Verlauf", page, PcTheme.Side, false).Rounded(10);
-            box.rectTransform.Place(0.5f, 1, 0, -58, 580, 280);
-            history = UIFactory.Text(box.transform, "", 19, UIFactory.Hex("#9fe0b8"), TextAlignmentOptions.TopLeft);
-            history.rectTransform.Stretch(20, 20, 10, 8);
-            entry = UIFactory.Text(page, "", 34, PcTheme.Text, TextAlignmentOptions.Center);
-            entry.rectTransform.Place(0.5f, 1, 0, -344, 580, 46);
-            message = UIFactory.Text(page, "", 15, PcTheme.Muted, TextAlignmentOptions.Center);
-            message.rectTransform.Place(0.5f, 0, 0, 6, 580, 40);
-
-            for (int i = 0; i < 6; i++)
-            {
-                char digit = (char)('1' + i);
-                var button = UIFactory.Button(page, digit.ToString(), PcTheme.Button, PcTheme.Text, 22, () => Type(digit));
-                button.name = "Button Ziffer " + digit;
-                ((RectTransform)button.transform).Place(0, 1, 20 + i * 76, -396, 68, 48);
-            }
-            var delete = UIFactory.Button(page, "Zurück", PcTheme.Card, PcTheme.Muted, 16, Delete);
-            ((RectTransform)delete.transform).Place(0, 1, 480, -396, 120, 48);
-            var quit = UIFactory.Button(page, "Abbrechen", PcTheme.Card, PcTheme.Muted, 15, ShowList);
+            var page = UIFactory.Panel("Netz", content, Back, false);
+            page.rectTransform.Stretch(4, 4, 0, 0);
+            netPage = page.gameObject;
+            head = UIFactory.Text(page.transform, "", 17, Green, TextAlignmentOptions.Center);
+            head.rectTransform.Place(0.5f, 1, 0, -8, 590, 50);
+            grid = UIFactory.Rect("Gitter", page.transform).Place(0.5f, 1, 0, -64, 552, 368);
+            info = UIFactory.Text(page.transform, "", 15, Dim, TextAlignmentOptions.Center);
+            info.rectTransform.Place(0.5f, 1, 0, -438, 590, 40);
+            var quit = UIFactory.Button(page.transform, "Trennen", UIFactory.Hex("#0e3a1f"), Green, 15, Disconnect);
             quit.name = "Button Abbrechen";
-            ((RectTransform)quit.transform).Place(0.5f, 1, 0, -450, 150, 34);
+            ((RectTransform)quit.transform).Place(0.5f, 0, 0, 8, 150, 34);
 
             ShowList();
         }
@@ -122,71 +140,174 @@ namespace Nachtschicht
         {
             current = null;
             listPage.SetActive(true);
-            codePage.SetActive(false);
+            netPage.SetActive(false);
         }
+
+        /// <summary>Wer erst trennt, wenn die Verfolgung schon läuft, muss genauso warten.</summary>
+        void Disconnect()
+        {
+            Cooldown();
+            ShowList();
+        }
+
+        void Cooldown()
+        {
+            if (current != null && traced >= 0) lockedUntil = Time.time + 30f;
+        }
+
+        // Fenster zugemacht zählt wie getrennt.
+        void OnDestroy() => Cooldown();
 
         void Begin(Target target)
         {
             if (Time.time < lockedUntil) return;
             current = target;
-            left = target.tries + (os.Wallet.Has("woerterbuch") ? 2 : 0);
-            code = typed = "";
-            for (int i = 0; i < target.length; i++) code += (char)('1' + Random.Range(0, 6));
-            rows.Length = 0;
-            history.text = "";
-            message.text = "● richtige Ziffer am richtigen Platz     ○ Ziffer kommt vor, steht aber woanders";
+            got = 0;
+            traced = -1;
+            started = false;
+            grace = target.grace;
+            freeze = timer = guardTimer = 0;
             listPage.SetActive(false);
-            codePage.SetActive(true);
-            Head();
+            netPage.SetActive(true);
+            Generate(target);
+            BuildGrid(target);
+            Draw();
         }
 
-        void Head()
-        {
-            head.text = $"<b>{current.name}</b>  ·  {current.length} Ziffern von 1 bis 6  ·  noch {left} Versuche";
-            var shown = new StringBuilder();
-            for (int i = 0; i < current.length; i++) shown.Append(i < typed.Length ? typed[i] : '·').Append("  ");
-            entry.text = shown.ToString().TrimEnd();
-        }
+        // ---- Netz erzeugen ----
 
-        void Type(char digit)
-        {
-            if (current == null || typed.Length >= current.length) return;
-            typed += digit;
-            AudioManager.Play("key", 0.4f);
-            if (typed.Length == current.length) Check();
-            else Head();
-        }
+        static readonly Vector2Int[] Directions = { Vector2Int.right, Vector2Int.left, Vector2Int.up, Vector2Int.down };
 
-        void Delete()
+        /// <summary>
+        /// Erst wird ein Weg gewürfelt, der sich nicht kreuzt. Schlüssel und Ausgang liegen auf ihm,
+        /// Sperren nur daneben: So ist jedes Netz lösbar.
+        /// </summary>
+        void Generate(Target t)
         {
-            if (current == null || typed.Length == 0) return;
-            typed = typed.Substring(0, typed.Length - 1);
-            Head();
-        }
-
-        void Check()
-        {
-            int exact = 0, elsewhere = 0;
-            var open = new int[6];
-            for (int i = 0; i < code.Length; i++)
-                if (typed[i] == code[i]) exact++;
-                else open[code[i] - '1']++;
-            for (int i = 0; i < code.Length; i++)
-                if (typed[i] != code[i] && open[typed[i] - '1'] > 0)
+            var path = new List<Vector2Int>();
+            for (int attempt = 0; attempt < 400 && path.Count < t.length; attempt++)
+            {
+                path.Clear();
+                path.Add(new Vector2Int(0, Random.Range(0, t.height)));
+                var last = Vector2Int.right;
+                while (path.Count < t.length)
                 {
-                    open[typed[i] - '1']--;
-                    elsewhere++;
+                    var options = new List<Vector2Int>();
+                    foreach (var d in Directions)
+                    {
+                        var next = path[path.Count - 1] + d;
+                        if (next.x < 0 || next.y < 0 || next.x >= t.width || next.y >= t.height || path.Contains(next)) continue;
+                        options.Add(d);
+                        if (d == last) options.Add(d);   // lieber geradeaus, sonst wird es ein Knäuel
+                    }
+                    if (options.Count == 0) break;
+                    last = options[Random.Range(0, options.Count)];
+                    path.Add(path[path.Count - 1] + last);
                 }
-            left--;
-            rows.Append("<mspace=0.62em>").Append(typed).Append("</mspace>     ")
-                .Append(new string('●', exact)).Append(new string('○', elsewhere)).Append('\n');
-            history.text = rows.ToString();
-            typed = "";
+            }
 
-            if (exact == code.Length) Win();
-            else if (left <= 0) Lose();
-            else Head();
+            trail.Clear();
+            trail.Add(path[0]);
+            exit = path[path.Count - 1];
+            keys.Clear();
+            for (int i = 1; i <= t.keys; i++) keys.Add(path[i * (path.Count - 1) / (t.keys + 1)]);
+
+            wall = new bool[t.width, t.height];
+            var free = new List<Vector2Int>();
+            for (int x = 0; x < t.width; x++)
+            for (int y = 0; y < t.height; y++)
+                if (!path.Contains(new Vector2Int(x, y))) free.Add(new Vector2Int(x, y));
+            for (int i = 0; i < t.walls && free.Count > 0; i++)
+            {
+                int pick = Random.Range(0, free.Count);
+                wall[free[pick].x, free[pick].y] = true;
+                free.RemoveAt(pick);
+            }
+
+            guards.Clear();
+            var columns = new List<int>();
+            for (int x = 2; x < t.width - 1; x++) columns.Add(x);
+            while (guards.Count < t.guards && columns.Count > 0)
+            {
+                int pick = Random.Range(0, columns.Count), x = columns[pick];
+                columns.RemoveAt(pick);
+                // Längstes freies Stück der Spalte, ohne Start und Ausgang.
+                int best = 0, from = 0, run = 0;
+                for (int y = 0; y < t.height; y++)
+                {
+                    var cell = new Vector2Int(x, y);
+                    run = !wall[x, y] && cell != exit && cell != path[0] ? run + 1 : 0;
+                    if (run > best) { best = run; from = y - run + 1; }
+                }
+                if (best < 3) continue;
+                guards.Add(new Guard { x = x, top = from, bottom = from + best - 1, at = new Vector2Int(x, from) });
+            }
         }
+
+        void BuildGrid(Target t)
+        {
+            foreach (Transform child in grid) Destroy(child.gameObject);
+            cells = new Image[t.width, t.height];
+            marks = new TextMeshProUGUI[t.width, t.height];
+            float left = (552 - t.width * Cell) * 0.5f, top = (368 - t.height * Cell) * 0.5f;
+            for (int x = 0; x < t.width; x++)
+            for (int y = 0; y < t.height; y++)
+            {
+                var spot = new Vector2Int(x, y);
+                var cell = UIFactory.Panel($"Feld {x} {y}", grid, Empty).Rounded(5);
+                cell.rectTransform.Place(0, 1, left + x * Cell, -top - y * Cell, Cell - 3, Cell - 3);
+                var button = cell.gameObject.AddComponent<Button>();
+                button.transition = Selectable.Transition.None;
+                button.navigation = new Navigation { mode = Navigation.Mode.None };
+                button.onClick.AddListener(() => Move(spot - trail[trail.Count - 1]));
+                var mark = UIFactory.Text(cell.transform, "", 22, Green, TextAlignmentOptions.Center);
+                mark.rectTransform.Stretch();
+                mark.fontStyle = FontStyles.Bold;
+                cells[x, y] = cell;
+                marks[x, y] = mark;
+            }
+        }
+
+        // ---- Spielen ----
+
+        void Move(Vector2Int direction)
+        {
+            if (current == null || Mathf.Abs(direction.x) + Mathf.Abs(direction.y) != 1) return;
+            var to = trail[trail.Count - 1] + direction;
+            if (to.x < 0 || to.y < 0 || to.x >= current.width || to.y >= current.height || wall[to.x, to.y]) return;
+
+            if (trail.Count > 1 && to == trail[trail.Count - 2])
+            {
+                // Einen Schritt zurück: man kommt der Verfolgung entgegen.
+                trail.RemoveAt(trail.Count - 1);
+                AudioManager.Play("key", 0.3f);
+                if (traced >= trail.Count - 1) Lose();
+                else Draw();
+                return;
+            }
+            if (trail.Contains(to)) return;
+            int key = keys.IndexOf(to);
+            if (key > got || to == exit && got < keys.Count)
+            {
+                AudioManager.Play("error", 0.25f);
+                return;
+            }
+
+            started = true;
+            trail.Add(to);
+            AudioManager.Play("key", 0.3f);
+            if (key == got)
+            {
+                got++;
+                freeze = 1.2f;   // ein Schlüssel hält die Verfolgung kurz auf
+                AudioManager.Play("coin", 0.5f, 1f + got * 0.08f);
+            }
+            if (to == exit) Win();
+            else if (Caught()) Lose();
+            else Draw();
+        }
+
+        bool Caught() => guards.Exists(g => g.at == trail[trail.Count - 1]);
 
         void Win()
         {
@@ -218,37 +339,124 @@ namespace Nachtschicht
                 : "Die Verbindung wurde zurückverfolgt. Lieber kurz warten.", 5f);
         }
 
+        void Draw()
+        {
+            for (int x = 0; x < current.width; x++)
+            for (int y = 0; y < current.height; y++)
+            {
+                var spot = new Vector2Int(x, y);
+                int index = trail.IndexOf(spot), key = keys.IndexOf(spot);
+                var color = wall[x, y] ? Wall : Empty;
+                string mark = wall[x, y] ? "■" : "·";
+                var ink = wall[x, y] ? Back : Dim;
+                if (index >= 0)
+                {
+                    color = index < traced ? Traced : index == traced ? Tracer : index == trail.Count - 1 ? Head : Trail;
+                    mark = "";
+                }
+                if (key >= got && key >= 0)
+                {
+                    mark = (key + 1).ToString();
+                    ink = key == got ? Green : Dim;
+                }
+                if (spot == exit)
+                {
+                    mark = "►";
+                    ink = got == keys.Count ? Head : Dim;
+                }
+                if (guards.Exists(g => g.at == spot))
+                {
+                    color = Ice;
+                    mark = "×";
+                    ink = Color.black;
+                }
+                cells[x, y].color = color;
+                marks[x, y].text = mark;
+                marks[x, y].color = ink;
+            }
+        }
+
         void Update()
         {
-            if (current != null)
+            if (current == null)
             {
-                var keys = Keyboard.current;
-                if (keys == null || !os.Usable(transform)) return;
-                if (keys.backspaceKey.wasPressedThisFrame) Delete();
-                for (int i = 0; i < 6; i++)
-                    if (keys[(UnityEngine.InputSystem.Key)((int)UnityEngine.InputSystem.Key.Digit1 + i)].wasPressedThisFrame)
-                        Type((char)('1' + i));
+                float wait = lockedUntil - Time.time;
+                status.text = wait > 0
+                    ? $"Zurückverfolgt. Neue Verbindung in {Mathf.CeilToInt(wait)} Sekunden."
+                    : "Wer erwischt wird, ist zurückverfolgt.";
+
+                float y = -64;
+                foreach (var card in cards)
+                {
+                    var target = card.target;
+                    bool offered = string.IsNullOrEmpty(target.needs) || os.Story.HasFlag(target.needs);
+                    card.rect.gameObject.SetActive(offered);
+                    if (!offered) continue;
+                    card.rect.Place(0.5f, 1, 0, y, 580, 94);
+                    y -= 102;
+                    bool done = !string.IsNullOrEmpty(target.once) && os.Wallet.Has(target.once);
+                    card.button.interactable = !done && wait <= 0;
+                    card.label.text = done ? "Erledigt" : "Angreifen";
+                }
                 return;
             }
 
-            float wait = lockedUntil - Time.time;
-            status.text = wait > 0
-                ? $"Zurückverfolgt. Neue Verbindung in {Mathf.CeilToInt(wait)} Sekunden."
-                : "Wer alle Versuche verbraucht, wird zurückverfolgt.";
+            head.text = $"<b>> {current.name.ToUpper()}</b>\nSchlüssel {got}/{keys.Count}" +
+                (got == keys.Count ? "   ·   Ausgang offen ►" : $"   ·   als Nächstes die {got + 1}");
+            info.text = !started ? "Pfeiltasten oder WASD. Schlüssel der Reihe nach, dann ►.\nSpur nicht kreuzen" + (guards.Count > 0 ? ", Wächter × meiden." : ".")
+                : grace > 0 ? $"Rückverfolgung beginnt in {grace:0.0} s"
+                : "<color=#ff5a4d>Du wirst zurückverfolgt. Nicht stehen bleiben.</color>";
 
-            float y = -64;
-            foreach (var card in cards)
+            // Ist man aufgestanden oder liegt etwas davor, steht auch das Netz still.
+            if (!os.Usable(transform)) return;
+            var kb = Keyboard.current;
+            if (kb != null)
             {
-                var target = card.target;
-                bool offered = string.IsNullOrEmpty(target.needs) || os.Story.HasFlag(target.needs);
-                card.rect.gameObject.SetActive(offered);
-                if (!offered) continue;
-                card.rect.Place(0.5f, 1, 0, y, 580, 94);
-                y -= 102;
-                bool done = !string.IsNullOrEmpty(target.once) && os.Wallet.Has(target.once);
-                card.button.interactable = !done && wait <= 0;
-                card.label.text = done ? "Erledigt" : "Angreifen";
+                if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
+                if (kb.upArrowKey.wasPressedThisFrame || kb.wKey.wasPressedThisFrame) Move(Vector2Int.down);
+                else if (kb.downArrowKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame) Move(Vector2Int.up);
+                else if (kb.leftArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame) Move(Vector2Int.left);
+                else if (kb.rightArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame) Move(Vector2Int.right);
             }
+            if (current == null || !started) return;
+
+            bool changed = false;
+            guardTimer += Time.deltaTime;
+            if (guardTimer >= 0.5f)
+            {
+                guardTimer = 0;
+                foreach (var g in guards)
+                {
+                    if (g.at.y + g.direction > g.bottom || g.at.y + g.direction < g.top) g.direction = -g.direction;
+                    g.at = new Vector2Int(g.x, g.at.y + g.direction);
+                }
+                if (Caught())
+                {
+                    Lose();
+                    return;
+                }
+                changed = true;
+            }
+
+            if (grace > 0) grace -= Time.deltaTime;
+            else if (freeze > 0) freeze -= Time.deltaTime;
+            else
+            {
+                timer += Time.deltaTime;
+                float step = current.step * (os.Wallet.Has("woerterbuch") ? 1.45f : 1f);
+                if (timer >= step)
+                {
+                    timer = 0;
+                    traced++;
+                    if (traced >= trail.Count - 1)
+                    {
+                        Lose();
+                        return;
+                    }
+                    changed = true;
+                }
+            }
+            if (changed) Draw();
         }
     }
 }
