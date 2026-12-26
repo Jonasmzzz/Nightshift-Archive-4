@@ -53,6 +53,13 @@ namespace Nachtschicht
         public List<MarkSave> marks = new List<MarkSave>();
         public List<string> unlocked = new List<string>();
         public List<string> uploaded = new List<string>();
+        // Schürfer, Laden und Quersumme (siehe Wallet)
+        public float coins;
+        public bool mining;
+        public float heat;
+        public int charges;
+        public int best;
+        public List<string> owned = new List<string>();
     }
 
     [Serializable]

@@ -37,8 +37,19 @@ namespace Nachtschicht
         PortalApp portal;
         ViewerApp viewer;
         CameraApp cameras;
-        GameObject cameraIcon, netIcon;
+        GameObject cameraIcon, netIcon, hackIcon;
         NetApp net;
+        MinerApp miner;
+        HackApp hack;
+        SumGameApp sum;
+
+        /// <summary>Spielgeld, Miner und Einkäufe.</summary>
+        public readonly Wallet Wallet = new Wallet();
+
+        /// <summary>Bis zu dieser Spielzeit zeigen die Kameras, wo er ist.</summary>
+        public float TrackUntil { get; set; }
+
+        float autoLightAt, fanVolume;
 
         readonly List<DesktopWindow> windows = new List<DesktopWindow>();
         readonly Dictionary<string, Button> taskButtons = new Dictionary<string, Button>();
@@ -65,7 +76,11 @@ namespace Nachtschicht
             viewer = new ViewerApp(this);
             cameras = new CameraApp(this);
             net = new NetApp(this);
+            miner = new MinerApp(this);
+            hack = new HackApp(this);
+            sum = new SumGameApp(this);
             Build();
+            if (Stalker.Instance != null) Stalker.Instance.Moved += OnStalkerMoved;
 
             Story.RegisterAction("mail", a => DeliverMail(a.id));
             Story.FlagsChanged += NotifyChanged;
@@ -77,8 +92,60 @@ namespace Nachtschicht
             });
         }
 
+        void OnDestroy()
+        {
+            if (Stalker.Instance != null) Stalker.Instance.Moved -= OnStalkerMoved;
+        }
+
+        /// <summary>Er ist irgendwo aufgetaucht: Alarm und Automatik aus dem Laden.</summary>
+        void OnStalkerMoved(int feed)
+        {
+            if (Stalker.Instance.Stage != feed + 1) return;   // er ist dort gerade weggegangen
+            if (Wallet.Has("alarm") && !powerOff)
+            {
+                AudioManager.Play("notify", 0.8f);
+                HUD.Instance.Toast($"<b>Bewegungsalarm</b>\nKamera {feed + 1}");
+            }
+            if (Stalker.Instance.Stage == 3 && Wallet.charges > 0 && !powerOff) autoLightAt = Time.time + 3f;
+        }
+
+        /// <summary>Schürfen läuft weiter, auch wenn das Fenster zu ist.</summary>
+        void RunApps()
+        {
+            bool on = !powerOff && !GameState.Blocked && !GameState.Ended && !GameState.Locked && Story.Running;
+            if (on && Wallet.Tick(Time.deltaTime))
+            {
+                AudioManager.Play("alarm", 0.4f);
+                HUD.Instance.Toast("<b>Rechner überhitzt</b>\nDer Schürfer hat abgeschaltet.");
+            }
+            float volume = on && Wallet.mining ? 0.55f : 0;
+            if (!Mathf.Approximately(volume, fanVolume))
+            {
+                fanVolume = volume;
+                AudioManager.Instance.SetLoop("miner_fan", volume, 1.2f);
+            }
+            if (autoLightAt > 0 && Time.time >= autoLightAt)
+            {
+                autoLightAt = 0;
+                if (on && Wallet.charges > 0 && Stalker.Instance.Stage == 3)
+                {
+                    Wallet.charges--;
+                    Stalker.Instance.Light(2);
+                }
+            }
+        }
+
+        /// <summary>Darf ein Programm gerade Tasten annehmen? Nur das vorderste Fenster, ohne Dialog und Handy.</summary>
+        public bool Usable(Transform inWindow)
+        {
+            var window = inWindow.GetComponentInParent<DesktopWindow>();
+            return window != null && raycaster.enabled && modal == null && !GameState.PhoneOpen && !GameState.TextEntry
+                && window.transform.GetSiblingIndex() == window.transform.parent.childCount - 1;
+        }
+
         void Update()
         {
+            RunApps();
             raycaster.enabled = GameState.Seated && !GameState.Blocked && !GameState.Ended && !powerOff && !GameState.Locked && !GameState.Scare;
             clock.text = $"<b>{Story.TimeString}</b>\n<size=13><color=#8d9bb3>24.12.</color></size>";
             scanlines.SetActive(GameSettings.Scanlines.On);
@@ -125,6 +192,9 @@ namespace Nachtschicht
             }
             cameraIcon.SetActive(Story.HasFlag("cameras") || Story.HasFlag("act2"));
             netIcon.SetActive(Story.HasFlag("netz") || Story.HasFlag("act4"));
+            hackIcon.SetActive(Story.HasFlag("act2"));
+            if (Story.HasFlag("act2") && Story.Running && Wallet.Owned.Add("hack_seen"))
+                HUD.Instance.Toast("<b>Neues Programm</b>\nSchlüsselbund. Das war vorher nicht da.");
             Changed?.Invoke();
             int unread = Inbox.Count(m => !m.read);
             mailBadge.SetActive(unread > 0);
@@ -154,6 +224,10 @@ namespace Nachtschicht
             netIcon = AddIcon(root, 0, UISprites.Signal, "#6b1f22", "Netz", () => net.Open()).transform.parent.gameObject;
             ((RectTransform)netIcon.transform).anchoredPosition += new Vector2(140, 0);
             netIcon.SetActive(false);
+            AddSecondColumn(root, 1, UISprites.Coin, "#b5852f", "Schürfer", () => miner.Open());
+            hackIcon = AddSecondColumn(root, 2, UISprites.Key, "#5b3f8a", "Schlüsselbund", () => hack.Open());
+            hackIcon.SetActive(false);
+            AddSecondColumn(root, 3, UISprites.Blocks, "#2f6f8a", "Quersumme", () => sum.Open());
 
             var badge = UIFactory.Panel("Badge", mailTile.transform, PcTheme.Bad, false);
             badge.sprite = UISprites.Circle;
@@ -254,6 +328,13 @@ namespace Nachtschicht
             var text = UIFactory.Text(holder.transform, label, 19, Color.white, TextAlignmentOptions.Center);
             text.rectTransform.Place(0.5f, 0, 0, 4, 150, 28);
             return tile;
+        }
+
+        GameObject AddSecondColumn(RectTransform root, int index, Sprite icon, string color, string label, Action open)
+        {
+            var holder = AddIcon(root, index, icon, color, label, open).transform.parent.gameObject;
+            ((RectTransform)holder.transform).anchoredPosition += new Vector2(140, 0);
+            return holder;
         }
 
         // ---- Fenster ----
@@ -363,6 +444,7 @@ namespace Nachtschicht
             foreach (var pair in Marks) save.marks.Add(new MarkSave { file = pair.Key, category = pair.Value });
             save.unlocked.AddRange(UnlockedFolders);
             save.uploaded.AddRange(UploadedAssignments);
+            Wallet.Capture(save);
         }
 
         /// <summary>Ohne Töne, Meldungen und Story-Signale.</summary>
@@ -378,6 +460,7 @@ namespace Nachtschicht
             foreach (var m in save.marks) Marks[m.file] = m.category;
             UnlockedFolders.UnionWith(save.unlocked);
             UploadedAssignments.UnionWith(save.uploaded);
+            Wallet.Restore(save);
             NotifyChanged();
         }
 

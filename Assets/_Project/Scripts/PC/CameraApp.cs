@@ -32,6 +32,7 @@ namespace Nachtschicht
         RenderTexture picture;
         Texture2D grain;
         int current;
+        bool sharp;
         float glitch;
 
         public void Build(string[] feedNames)
@@ -71,7 +72,9 @@ namespace Nachtschicht
                 16, PcTheme.Muted, TextAlignmentOptions.MidlineLeft);
             help.rectTransform.Place(0, 1, 236, -475, 504, 48);
 
-            picture = new RenderTexture(480, 270, 24) { filterMode = FilterMode.Point };
+            sharp = DesktopOS.Instance.Wallet.Has("scharf");
+            picture = new RenderTexture(sharp ? 960 : 480, sharp ? 540 : 270, 24)
+                { filterMode = sharp ? FilterMode.Bilinear : FilterMode.Point };
             screen.texture = picture;
             Stalker.Instance.Moved += OnMoved;
             Show(0);
@@ -100,11 +103,18 @@ namespace Nachtschicht
 
             glitch -= Time.deltaTime;
             bool broken = glitch > 0;
-            noise.color = new Color(1, 1, 1, broken ? 0.85f : 0.035f);
+            // Solange der Schürfer läuft, kommt der Rechner kaum hinterher.
+            float calm = (DesktopOS.Instance.Wallet.mining ? 0.17f : 0.035f) * (sharp ? 0.45f : 1f);
+            noise.color = new Color(1, 1, 1, broken ? 0.85f : calm);
             noise.uvRect = new Rect(Random.value, Random.value, broken ? 2f : 3f, broken ? 0.5f : 1.7f);
 
             var blink = (int)(Time.time * 1.6f) % 2 == 0 ? "<color=#ff4a3d>●</color>" : " ";
             label.text = $"CAM {current + 1}  ·  {names[current].ToUpper()}\n{blink} REC   {StoryDirector.Instance.TimeString}";
+            if (Time.time < DesktopOS.Instance.TrackUntil)
+            {
+                int stage = Stalker.Instance.Stage;
+                label.text += $"\n<color=#ffb347>ORTUNG: {(stage == 0 ? "nicht im Haus" : names[stage - 1])}</color>";
+            }
         }
 
         void OnDisable()

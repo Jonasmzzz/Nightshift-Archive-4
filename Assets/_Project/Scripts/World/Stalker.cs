@@ -187,6 +187,15 @@ namespace Nachtschicht
             HUD.Instance.Think("Er hat hochgesehen. Dann ist er gegangen.", 3f);
         }
 
+        /// <summary>Jemand hat sich verraten: Sein nächster Schritt kommt sofort.</summary>
+        public bool Hurry()
+        {
+            if (!Active || caught || Stage >= DoorStage) return false;
+            visited = true;
+            timer = timer < 0 ? 4f : Mathf.Min(timer, 4f);
+            return true;
+        }
+
         /// <summary>Nur die angesehene Kamera rechnet (-1 = keine).</summary>
         public void Watch(int feed)
         {

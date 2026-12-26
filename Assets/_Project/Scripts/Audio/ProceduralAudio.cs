@@ -43,6 +43,8 @@ namespace Nachtschicht
                 case "peep": return Loop(id, Stairwell(rng, 5f));
                 case "car_pass": return Clip(id, CarPass(rng), 0.5f);
                 case "tape": return Clip(id, TapeStart(rng), 0.7f);
+                case "miner_fan": return Loop(id, MinerFan(rng, 4f));
+                case "coin": return Clip(id, Tones(0.28f, (1318f, 0f), (1760f, 0.07f)), 0.5f);
                 case "fan": return Loop(id, Fan(rng, 4f));
                 case "drone": return Loop(id, Drone(rng, 8f));
                 case "vibrate": return Clip(id, Vibrate(rng));
@@ -69,6 +71,22 @@ namespace Nachtschicht
         }
 
         static float Noise(System.Random r) => (float)(r.NextDouble() * 2.0 - 1.0);
+
+        /// <summary>Ein Lüfter am Anschlag: Rauschen und ein hohes Pfeifen (nahtlos wiederholbar).</summary>
+        static float[] MinerFan(System.Random r, float seconds)
+        {
+            var data = new float[(int)(Rate * seconds)];
+            float low = 0;
+            for (int i = 0; i < data.Length; i++)
+            {
+                float t = i / (float)Rate;
+                low += (Noise(r) - low) * 0.22f;
+                float whine = Mathf.Sin(2f * Mathf.PI * 620f * t) * 0.035f + Mathf.Sin(2f * Mathf.PI * 1240.5f * t) * 0.015f;
+                float wobble = 1f + 0.12f * Mathf.Sin(2f * Mathf.PI * 0.75f * t);
+                data[i] = (low * 0.55f + whine) * wobble;
+            }
+            return data;
+        }
 
         /// <summary>Die Taste rastet ein, der Motor läuft an, dann rauscht das Band.</summary>
         static float[] TapeStart(System.Random r)

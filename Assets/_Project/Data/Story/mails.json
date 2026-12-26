@@ -1,5 +1,6 @@
 {
   "mails": [
+    {"id": "kessler_intern", "from": "M. Kessler <kessler@tiefenspeicher.intern>", "subject": "[abgefangen] AW: Platz 4", "body": "An: Außendienst\n\nPlatz 4 ist neugieriger als Winter. Öffnet Programme, die nicht freigegeben sind. Liest gerade vermutlich auch das hier.\n\nNicht eingreifen, solange die Zuschauerzahl steigt. Ab zweitausend darfst du hoch.\n\nUnd mach diesmal hinterher die Tür wieder zu. Beim letzten Mal hat die Nachbarin gefragt.\n\nK."},
     {"id": "hausverwaltung", "from": "Hausverwaltung Kurz <verwaltung@kurz-immobilien.example>", "subject": "Zugang zu den Hauskameras", "body": "Liebe Mieterinnen und Mieter,\n\nnach den Vorfällen im Haus hängen jetzt Kameras an der Straße, im Hausflur, im Treppenhaus und auf der 2. Etage. Sie können die Bilder auf Ihrem Rechner ansehen (Programm <b>Kameras</b>).\n\nBitte sehen Sie nachts regelmäßig nach.\n\n- Steht jemand im oder vor dem Haus: <b>Licht an</b>. Wer gesehen wird, geht meistens.\n- Steht jemand schon vor Ihrer Wohnungstür: <b>Riegel vor</b>, nicht öffnen. Verlassen Sie sich nicht zweimal darauf, die Türen sind alt.\n\nMit freundlichen Grüßen\nM. Kurz"},
     {
       "id": "chef_auftrag",

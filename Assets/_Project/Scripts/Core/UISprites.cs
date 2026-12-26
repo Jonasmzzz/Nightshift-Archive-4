@@ -100,6 +100,28 @@ namespace Nachtschicht
                 Mathf.Min(Box(x, y, 52, 46, 10, 30, 4),
                     Mathf.Min(Box(x, y, 80, 58, 10, 42, 4), Box(x, y, 108, 70, 10, 54, 4)))));
 
+        /// <summary>Münze (Schürfer).</summary>
+        public static Sprite Coin => Icon("coin", (x, y) =>
+        {
+            float ring = Mathf.Max(Disc(x, y, 64, 64, 52), -Disc(x, y, 64, 64, 40));
+            float bar = Mathf.Min(Box(x, y, 64, 64, 7, 28, 3), Mathf.Min(Box(x, y, 64, 80, 18, 6, 3), Box(x, y, 64, 48, 18, 6, 3)));
+            return Mathf.Min(ring, bar);
+        });
+
+        /// <summary>Schlüssel (Schlüsselbund).</summary>
+        public static Sprite Key => Icon("key", (x, y) =>
+        {
+            float head = Mathf.Max(Disc(x, y, 42, 64, 30), -Disc(x, y, 42, 64, 13));
+            float shaft = Box(x, y, 90, 64, 30, 7, 3);
+            float teeth = Mathf.Min(Box(x, y, 98, 48, 6, 14, 2), Box(x, y, 116, 52, 6, 10, 2));
+            return Mathf.Min(head, Mathf.Min(shaft, teeth));
+        });
+
+        /// <summary>Gestapelte Kästchen (Quersumme).</summary>
+        public static Sprite Blocks => Icon("blocks", (x, y) =>
+            Mathf.Min(Box(x, y, 36, 36, 22, 22, 6), Mathf.Min(Box(x, y, 88, 36, 22, 22, 6),
+                Mathf.Min(Box(x, y, 88, 88, 22, 22, 6), Box(x, y, 40, 96, 20, 20, 6)))));
+
         // ---- Zeichnen ----
 
         static Sprite Icon(string name, Func<float, float, float> distance) =>
