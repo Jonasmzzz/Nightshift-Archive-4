@@ -38,6 +38,9 @@ namespace Nachtschicht
         /// <summary>Restzeit der Auktion in Sekunden; 0 = keine läuft.</summary>
         public float Auction { get; private set; }
 
+        /// <summary>Wirklich gespielte Zeit in Sekunden (ohne Pause).</summary>
+        public float PlaySeconds { get; private set; }
+
         readonly HashSet<string> flags = new HashSet<string>();
         readonly HashSet<string> fired = new HashSet<string>();
         readonly Dictionary<string, Action<StoryAction>> handlers = new Dictionary<string, Action<StoryAction>>();
@@ -102,6 +105,7 @@ namespace Nachtschicht
             save.minutes = GameMinutes;
             save.countdown = Countdown;
             save.auction = Auction;
+            save.playSeconds = PlaySeconds;
             save.flags.AddRange(flags);
             save.fired.AddRange(fired);
             foreach (var s in sequences)
@@ -115,6 +119,7 @@ namespace Nachtschicht
             GameMinutes = save.minutes;
             Countdown = save.countdown;
             Auction = save.auction;
+            PlaySeconds = save.playSeconds;
             flags.Clear();
             flags.UnionWith(save.flags);
             fired.Clear();
@@ -135,7 +140,8 @@ namespace Nachtschicht
         void Update()
         {
             if (!running || GameState.Ended) return;
-            GameMinutes += Time.deltaTime * Story.gameMinutesPerSecond;
+            if (!GameState.Blocked) PlaySeconds += Time.unscaledDeltaTime;
+            Tick();
             if (Auction > 0)
             {
                 Auction = Mathf.Max(0, Auction - Time.deltaTime);
@@ -154,6 +160,18 @@ namespace Nachtschicht
         public bool HasFlag(string flag) => flags.Contains(flag);
 
         public IEnumerable<string> AllFlags => flags;
+
+        /// <summary>
+        /// Die Uhr läuft gegen Ende immer langsamer, damit die Schicht auch bei langem Spielen nicht über die
+        /// angekündigten Zeiten hinausläuft: Das Finale ist um halb vier, um vier ist Schluss.
+        /// </summary>
+        void Tick()
+        {
+            float limit = flags.Contains("act4") ? 238f : 209f;
+            if (GameMinutes >= limit) return;
+            float pace = Mathf.Clamp((limit - GameMinutes) / 90f, 0.1f, 1f);
+            GameMinutes = Mathf.Min(limit, GameMinutes + Time.deltaTime * Story.gameMinutesPerSecond * pace);
+        }
 
         public void SetFlag(string flag, bool value = true)
         {

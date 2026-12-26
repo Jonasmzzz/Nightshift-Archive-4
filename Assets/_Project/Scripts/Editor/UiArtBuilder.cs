@@ -22,7 +22,8 @@ namespace Nachtschicht.EditorTools
             ("folder", 0xe24a), ("mail", 0xe218), ("upload", 0xe1ae), ("image", 0xe2ca), ("video", 0xe792),
             ("document", 0xe23a), ("lock", 0xe308), ("send", 0xe396), ("signal", 0xe142), ("coin", 0xe618),
             ("key", 0xeae8), ("blocks", 0xe26e), ("camera", 0xeca4), ("darknet", 0xe83e), ("chat", 0xe16c),
-            ("phone", 0xe3b8), ("note", 0xe63e), ("rain", 0xe1b4), ("wifi", 0xe4ea), ("speaker", 0xe44a)
+            ("phone", 0xe3b8), ("note", 0xe63e), ("rain", 0xe1b4), ("wifi", 0xe4ea), ("speaker", 0xe44a),
+            ("housekey", 0xe2d6), ("car", 0xe112), ("disk", 0xe29e)
         };
 
         [MenuItem("Nachtschicht/PC- und Handy-Grafik erzeugen")]

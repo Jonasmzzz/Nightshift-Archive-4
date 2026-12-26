@@ -16,7 +16,9 @@ namespace Nachtschicht
         static readonly string[] CodeFlags =
         {
             "doorLocked", "hidden", "fled", "cameraCovered", "misfiled", "uploadedEvidence", "sentInternal",
-            "imTreppenhaus", "manClose", "auktionVerstrichen"
+            "imTreppenhaus", "manClose", "auktionVerstrichen",
+            "hat_schluessel", "hat_autoschluessel", "hat_festplatte", "hausmeisterOffen", "kameraSteht", "kameraDaheim",
+            "halleNah"
         };
 
         public static List<string> Check(StoryFile story, FileSystemData fs, MailFile mails, ChatFile chats)

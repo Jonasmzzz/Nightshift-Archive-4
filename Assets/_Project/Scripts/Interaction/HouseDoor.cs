@@ -11,7 +11,7 @@ namespace Nachtschicht
         {
             if (swing.IsOpen) return;
             var story = StoryDirector.Instance;
-            if (story == null || !story.HasFlag("act4"))
+            if (story == null || !story.HasFlag("act4") && !story.HasFlag("fahrtStart"))
             {
                 HUD.Instance.Think("Jetzt raus, mitten in der Schicht? Vexmoor zählt die Minuten.", 3f);
                 return;

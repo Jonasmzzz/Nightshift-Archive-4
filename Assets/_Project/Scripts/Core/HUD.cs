@@ -215,7 +215,7 @@ namespace Nachtschicht
         {
             content.alpha = GameState.Blocked || GameState.Overlay ? 0 : 1;
             crosshair.enabled = GameSettings.Crosshair.On && !GameState.Seated && !GameState.PhoneOpen && !GameState.Ended
-                && !GameState.Hidden;
+                && !GameState.Hidden && !GameState.Driving;
             promptKey.text = $"<b>{KeyBinds.Name(KeyBinds.Bind.Interact)}</b>";
 
             var story = StoryDirector.Instance;
@@ -230,6 +230,8 @@ namespace Nachtschicht
 
             string use = KeyBinds.Name(KeyBinds.Bind.Interact), phoneKey = KeyBinds.Name(KeyBinds.Bind.Phone);
             if (GameState.Ended || GameState.Locked || !GameSettings.Hints.On) hint.text = "";
+            else if (GameState.Driving)
+                hint.text = $"{KeyBinds.Name(KeyBinds.Bind.Forward)}  Gas     {KeyBinds.Name(KeyBinds.Bind.Back)}  Bremse     {KeyBinds.Name(KeyBinds.Bind.Left)} / {KeyBinds.Name(KeyBinds.Bind.Right)}  Lenken     {phoneKey}  Handy     ESC  Pause";
             else if (GameState.Hidden) hint.text = $"{use}  Herauskommen     {phoneKey}  Handy";
             else if (GameState.Seated)
                 hint.text = $"ESC  Aufstehen     {KeyBinds.Name(KeyBinds.Bind.LookBack)}  Über die Schulter schauen     {phoneKey}  Handy";

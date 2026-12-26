@@ -11,8 +11,8 @@ Ziel: 60–90 Minuten, deutlich härter (18+), Überwachen als Hauptspiel statt 
 - [x] **U3. Darknet** (25.12.) – Netz mit Stream, Katalog, früheren Plätzen und vier erfundenen Marktseiten (Organe, Gifte, Menschen, Werkzeug) mit gerenderten Bildern; Rückmeldung offen
 - [x] **U4. Bilder** (25.12.) – gerenderte Tatortfotos mit Blut und Blitzlicht statt der gemalten Bilder; Rückmeldung offen
 - [x] **U5. Apps** (26.12., Rückmeldung offen) – „Miner“ mit „Shop“, „Hack-Tool“ (nach Rückmeldung neu: Spur Feld für Feld durch ein grünes Netz, Schlüssel der Reihe nach, Wächter, Rückverfolgung), Ordner „Spiele“ mit vier bekannten Spielarten (fallende Teile, Schlange, Minensuche, Steine abräumen; „Quersumme“ gefiel nicht und ist raus); die kaufbare Kamera kommt mit U6
-- [ ] **U6. Inventar** – Hotbar, Hausschlüssel für neue Räume, kaufbare Kamera zum selbst Aufstellen
-- [ ] **U7. Autofahrt** – gegen Ende ins Auto steigen und durch die Nacht fahren (Retro-Horror)
+- [x] **U6. Inventar** (26.12., Rückmeldung offen) – Leiste mit vier Fächern (Tasten 1–4, Mausrad), Hausschlüssel für den Hausmeisterraum, kaufbare Kamera zum selbst Aufstellen (im Kameraprogramm unter „Eigene“)
+- [x] **U7. Autofahrt** (26.12., Rückmeldung offen) – selbst zur Güterhalle und zurück fahren, neues Kapitel vor dem Finale
 
 Grenzen: nichts Sexuelles, keine Kinder als Opfer, keine echten Fotos von Opfern, keine echten Anleitungen.
 Vorbilder liefern nur Spielideen; Namen, Aussehen und Inhalte sind eigene.

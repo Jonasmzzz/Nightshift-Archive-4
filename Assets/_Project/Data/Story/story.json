@@ -757,7 +757,7 @@
         {"type": "chat", "id": "chef_strafe"},
         {"type": "objective", "text": "Kessler schreibt. [Tab]"},
         {"type": "wait", "value": 9},
-        {"type": "setFlag", "id": "act4Start"}
+        {"type": "setFlag", "id": "fahrtStart"}
       ]
     },
     {
@@ -790,7 +790,7 @@
         {"type": "cancelChats", "id": "chef"},
         {"type": "chat", "id": "chef_abgelehnt"},
         {"type": "wait", "value": 9},
-        {"type": "setFlag", "id": "act4Start"}
+        {"type": "setFlag", "id": "fahrtStart"}
       ]
     },
     {
@@ -804,7 +804,7 @@
         {"type": "cancelChats", "id": "chef"},
         {"type": "chat", "id": "chef_verstrichen"},
         {"type": "wait", "value": 8},
-        {"type": "setFlag", "id": "act4Start"}
+        {"type": "setFlag", "id": "fahrtStart"}
       ]
     },
     {
@@ -1356,13 +1356,241 @@
         {"type": "objective", "text": ""}
       ]
     },
-    {"id": "rike_lebt", "on": "fileOpened", "target": "s_rike", "actions": [{"type": "setFlag", "id": "knowsRikeLives"}, {"type": "wait", "value": 2}, {"type": "music", "id": "dread", "value": 0.55}, {"type": "thought", "text": "01:47. Heute."}, {"type": "wait", "value": 4}, {"type": "thought", "text": "Sie lebt. Rike lebt noch."}]}
+    {"id": "rike_lebt", "on": "fileOpened", "target": "s_rike", "actions": [{"type": "setFlag", "id": "knowsRikeLives"}, {"type": "wait", "value": 2}, {"type": "music", "id": "dread", "value": 0.55}, {"type": "thought", "text": "01:47. Heute."}, {"type": "wait", "value": 4}, {"type": "thought", "text": "Sie lebt. Rike lebt noch."}]},
+
+    {
+      "id": "fahrt_start", "on": "flag", "target": "fahrtStart",
+      "actions": [
+        {"type": "wait", "value": 9},
+        {"type": "setTime", "value": 185},
+        {"type": "checkpoint"},
+        {"type": "cancelChats", "id": "unknown"},
+        {"type": "music", "id": "tension"},
+        {"type": "chat", "id": "rike_schluessel"},
+        {"type": "objective", "text": "Die unbekannte Nummer schreibt. [Tab]"}
+      ]
+    },
+    {
+      "id": "fahrt_briefkasten", "on": "chatFinished", "target": "rike_schluessel",
+      "actions": [
+        {"type": "objective", "text": "Hol den Schlüssel aus deinem Briefkasten, unten im Hausflur."},
+        {"type": "checkpoint"},
+        {"type": "wait", "value": 25},
+        {"type": "thought", "text": "Falls ich nachher weg muss: Im Shop gibt es eine Kamera.", "conditions": ["!kameraSteht"]}
+      ]
+    },
+    {
+      "id": "fahrt_schluessel", "on": "pickup", "target": "schluessel",
+      "actions": [
+        {"type": "objective", "text": "Schließ den Hausmeisterraum auf. Erdgeschoss, hinten im Treppenhaus."},
+        {"type": "checkpoint"}
+      ]
+    },
+    {
+      "id": "fahrt_raum", "on": "roomOpened", "target": "hausmeister",
+      "actions": [
+        {"type": "music", "id": "dread"},
+        {"type": "loop", "id": "drone", "value": 0.3},
+        {"type": "wait", "value": 2},
+        {"type": "thought", "text": "Das ist kein Abstellraum."},
+        {"type": "objective", "text": "Sieh dich um. Er darf dich hier nicht finden."},
+        {"type": "wait", "value": 9},
+        {"type": "thought", "text": "Die Bildschirme. Das ist mein Zimmer. Von zwei Seiten."},
+        {"type": "wait", "value": 12},
+        {"type": "sound", "id": "creak"}
+      ]
+    },
+    {
+      "id": "fahrt_adresse", "on": "inspect", "target": "adresse",
+      "actions": [
+        {"type": "setFlag", "id": "adresseGelesen"},
+        {"type": "wait", "value": 3},
+        {"type": "thought", "text": "Güterhalle 3. Dort steht, was sie über uns gespeichert haben."},
+        {"type": "thought", "text": "Mein Wagenschlüssel muss hier irgendwo sein.", "conditions": ["!hat_autoschluessel"]}
+      ]
+    },
+    {
+      "id": "fahrt_bereit_a", "on": "flag", "target": "adresseGelesen", "conditions": ["hat_autoschluessel"],
+      "actions": [
+        {"type": "setFlag", "id": "abfahrtBereit"}
+      ]
+    },
+    {
+      "id": "fahrt_bereit_b", "on": "pickup", "target": "autoschluessel", "conditions": ["adresseGelesen"],
+      "actions": [
+        {"type": "setFlag", "id": "abfahrtBereit"}
+      ]
+    },
+    {
+      "id": "fahrt_bereit", "on": "flag", "target": "abfahrtBereit",
+      "actions": [
+        {"type": "checkpoint"},
+        {"type": "wait", "value": 3},
+        {"type": "cancelChats", "id": "unknown"},
+        {"type": "chat", "id": "rike_abfahrt"},
+        {"type": "objective", "text": "Die unbekannte Nummer schreibt. [Tab]"}
+      ]
+    },
+    {
+      "id": "fahrt_zum_auto", "on": "chatFinished", "target": "rike_abfahrt",
+      "actions": [
+        {"type": "objective", "text": "Zum Auto vor der Haustür, Autoschlüssel in die Hand. Vorher vielleicht eine Kamera ins Zimmer stellen."},
+        {"type": "checkpoint"}
+      ]
+    },
+    {
+      "id": "unterwegs_los", "on": "drive", "target": "los",
+      "actions": [
+        {"type": "setTime", "value": 190},
+        {"type": "music", "id": "off"},
+        {"type": "objective", "text": "Fahr zur Güterhalle. Bleib auf der Straße."},
+        {"type": "wait", "value": 2},
+        {"type": "thought", "text": "Kurz nach drei. Die ganze Stadt schläft."},
+        {"type": "wait", "value": 9},
+        {"type": "thought", "text": "Güterhalle 3. Die Hafenstraße raus, dann immer geradeaus."}
+      ]
+    },
+    {
+      "id": "unterwegs_tobi", "on": "drive", "target": "hin1",
+      "actions": [
+        {"type": "chat", "id": "tobi_fahrt", "conditions": ["!tobiRunter", "!platz5_tobi"]}
+      ]
+    },
+    {
+      "id": "unterwegs_verfolger", "on": "drive", "target": "hin2",
+      "actions": [
+        {"type": "setFlag", "id": "verfolger"},
+        {"type": "music", "id": "tension"},
+        {"type": "wait", "value": 3},
+        {"type": "thought", "text": "Scheinwerfer hinter mir. Seit zwei Kreuzungen."},
+        {"type": "wait", "value": 13},
+        {"type": "thought", "text": "Er überholt nicht. Er lässt sich auch nicht abhängen."}
+      ]
+    },
+    {
+      "id": "unterwegs_zimmer", "on": "drive", "target": "hin3",
+      "actions": [
+        {"type": "clearFlag", "id": "verfolger"},
+        {"type": "thought", "text": "Die Lichter sind abgebogen. Richtung Stadt. Richtung mein Haus."},
+        {"type": "wait", "value": 5},
+        {"type": "setFlag", "id": "zeigKamera", "conditions": ["kameraDaheim"]},
+        {"type": "music", "id": "dread", "conditions": ["kameraDaheim"]},
+        {"type": "thought", "text": "Da bewegt sich etwas in meinem Zimmer.", "conditions": ["kameraDaheim"]},
+        {"type": "cancelChats", "id": "unknown", "conditions": ["!kameraDaheim"]},
+        {"type": "chat", "id": "rike_zimmer", "conditions": ["!kameraDaheim"]},
+        {"type": "wait", "value": 12},
+        {"type": "clearFlag", "id": "zeigKamera"}
+      ]
+    },
+    {
+      "id": "unterwegs_gestalt", "on": "drive", "target": "hin4",
+      "actions": [
+        {"type": "clearFlag", "id": "zeigKamera"},
+        {"type": "music", "id": "off"},
+        {"type": "setFlag", "id": "gestalt"}
+      ]
+    },
+    {
+      "id": "halle_ankunft", "on": "drive", "target": "hin_da",
+      "actions": [
+        {"type": "setFlag", "id": "warInHalle"},
+        {"type": "clearFlag", "id": "zeigKamera"},
+        {"type": "clearFlag", "id": "verfolger"},
+        {"type": "setTime", "value": 196},
+        {"type": "music", "id": "dread"},
+        {"type": "checkpoint"},
+        {"type": "wait", "value": 2},
+        {"type": "thought", "text": "Güterhalle 3. Das Tor war nicht abgeschlossen."},
+        {"type": "objective", "text": "Finde den Server. Ganz hinten brennt Licht."}
+      ]
+    },
+    {
+      "id": "halle_platte", "on": "pickup", "target": "festplatte",
+      "actions": [
+        {"type": "sound", "id": "drop"},
+        {"type": "music", "id": "panic"},
+        {"type": "setFlag", "id": "halleMann"},
+        {"type": "wait", "value": 2},
+        {"type": "thought", "text": "Hinten ist eine Tür gegangen. Jemand ist noch hier."},
+        {"type": "wait", "value": 2},
+        {"type": "cancelChats", "id": "unknown"},
+        {"type": "chat", "id": "rike_halle"},
+        {"type": "objective", "text": "Zurück zum Ausgang. Zum Auto."},
+        {"type": "checkpoint"}
+      ]
+    },
+    {
+      "id": "halle_mann_nah", "on": "flag", "target": "halleNah",
+      "actions": [
+        {"type": "clearFlag", "id": "halleMann"},
+        {"type": "jumpscare", "id": "screen"},
+        {"type": "wait", "value": 1.8},
+        {"type": "thought", "text": "Weg. Einfach weg."}
+      ]
+    },
+    {
+      "id": "zurueck_chef", "on": "drive", "target": "zur1",
+      "actions": [
+        {"type": "music", "id": "off"},
+        {"type": "objective", "text": "Fahr nach Hause."},
+        {"type": "wait", "value": 3},
+        {"type": "cancelChats", "id": "chef"},
+        {"type": "chat", "id": "chef_fahrt"}
+      ]
+    },
+    {
+      "id": "zurueck_zimmer", "on": "drive", "target": "zur2",
+      "actions": [
+        {"type": "setFlag", "id": "zeigKamera", "conditions": ["kameraDaheim"]},
+        {"type": "music", "id": "dread"},
+        {"type": "wait", "value": 3},
+        {"type": "thought", "text": "Er ist wieder da. Er weiß, wo die Kamera steht.", "conditions": ["kameraDaheim"]},
+        {"type": "toast", "text": "<b>Stream</b>\nPlatz 4: Gast im Raum.", "conditions": ["!kameraDaheim"]},
+        {"type": "thought", "text": "Jemand ist in meinem Zimmer. Und alle sehen es, nur ich nicht.", "conditions": ["!kameraDaheim"]},
+        {"type": "wait", "value": 11},
+        {"type": "setFlag", "id": "kameraAus", "conditions": ["kameraDaheim"]},
+        {"type": "wait", "value": 4},
+        {"type": "clearFlag", "id": "zeigKamera"}
+      ]
+    },
+    {
+      "id": "zurueck_rike", "on": "drive", "target": "zur3",
+      "actions": [
+        {"type": "clearFlag", "id": "zeigKamera"},
+        {"type": "cancelChats", "id": "unknown"},
+        {"type": "chat", "id": "rike_zurueck"}
+      ]
+    },
+    {
+      "id": "zurueck_zuhause", "on": "drive", "target": "zur_da",
+      "actions": [
+        {"type": "setFlag", "id": "zurueck"},
+        {"type": "clearFlag", "id": "zeigKamera"},
+        {"type": "setTime", "value": 208},
+        {"type": "music", "id": "tension"},
+        {"type": "checkpoint"},
+        {"type": "wait", "value": 2},
+        {"type": "thought", "text": "Mein Haus. Die Haustür steht noch offen."},
+        {"type": "objective", "text": "Rauf in die Wohnung und an den PC. Die Platte muss raus."}
+      ]
+    },
+    {
+      "id": "platte_angeschlossen", "on": "sat", "conditions": ["zurueck", "!act4"],
+      "actions": [
+        {"type": "wait", "value": 0.5},
+        {"type": "thought", "text": "Platte dran. 212 Nächte. Auch meine."},
+        {"type": "wait", "value": 4},
+        {"type": "setFlag", "id": "act4Start"}
+      ]
+    }
   ],
   "endings": [
     {
       "id": "entkommen",
       "lines": [
         {"text": "Du läufst barfuß die Treppe hinunter, in den Regen."},
+        {"text": "Auf der Platte aus Güterhalle 3 sind 212 Nächte. Sie liegen jetzt bei Leuten, die man nicht kaufen kann.", "conditions": ["uploadedEvidence"]},
+        {"text": "Auf der Speicherkarte deiner eigenen Kamera ist sein Gesicht. Scharf und von ganz nah.", "conditions": ["kameraDaheim"]},
         {"text": "Rikes Umschlag steckt noch in deiner Jackentasche. Du gibst ihn niemandem.", "conditions": ["foundEnvelope"]},
         {"text": "An der Ecke kommt dir Blaulicht entgegen.", "conditions": ["policeCalled"]},
         {"text": "Du hörst erst auf zu laufen, als es hell wird.", "conditions": ["!policeCalled"]},
@@ -1388,6 +1616,8 @@
       "id": "ueberlebt",
       "lines": [
         {"text": "Die Schritte bleiben vor dem Schrank stehen. Sehr lange."},
+        {"text": "Auf der Platte aus Güterhalle 3 sind 212 Nächte. Sie liegen jetzt bei Leuten, die man nicht kaufen kann.", "conditions": ["uploadedEvidence"]},
+        {"text": "Auf der Speicherkarte deiner eigenen Kamera ist sein Gesicht. Scharf und von ganz nah.", "conditions": ["kameraDaheim"]},
         {"text": "Rikes Umschlag steckt noch in deiner Jackentasche. Du gibst ihn niemandem.", "conditions": ["foundEnvelope"]},
         {"text": "Er schaut auf sein Telefon. Kein Bild. Dann geht er.", "conditions": ["cameraCovered", "!policeCalled"]},
         {"text": "Um 04:02 nimmt die Polizei im Treppenhaus einen Mann fest. An seinem Schlüsselbund hängt deiner.", "conditions": ["policeCalled"]},
@@ -1412,6 +1642,8 @@
       "id": "gehalten",
       "lines": [
         {"text": "Der Schlüssel dreht sich. Die Tür bewegt sich keinen Millimeter."},
+        {"text": "Auf der Platte aus Güterhalle 3 sind 212 Nächte. Sie liegen jetzt bei Leuten, die man nicht kaufen kann.", "conditions": ["uploadedEvidence"]},
+        {"text": "Auf der Speicherkarte deiner eigenen Kamera ist sein Gesicht. Scharf und von ganz nah.", "conditions": ["kameraDaheim"]},
         {"text": "Rikes Umschlag steckt noch in deiner Jackentasche. Du gibst ihn niemandem.", "conditions": ["foundEnvelope"]},
         {"text": "Als die Polizei oben ankommt, ist das Treppenhaus leer. Auf der Fußmatte liegt ein Schlüssel. Deiner."},
         {"text": "Tobi steht eine halbe Stunde später mit nassen Haaren in der Tür und bleibt bis zum Frühstück.", "conditions": ["friendComes"]},
@@ -1435,6 +1667,8 @@
       "id": "beendet",
       "lines": [
         {"text": "03:58:00   platz4   sitzung beendet (extern)"},
+        {"text": "Auf der Platte aus Güterhalle 3 sind 212 Nächte. Sie liegen jetzt bei Leuten, die man nicht kaufen kann.", "conditions": ["uploadedEvidence"]},
+        {"text": "Auf der Speicherkarte deiner eigenen Kamera ist sein Gesicht. Scharf und von ganz nah.", "conditions": ["kameraDaheim"]},
         {"text": "Um 09:14 öffnet jemand bei der Meldestelle Cybercrime einen Anhang. Es reicht für einen Durchsuchungsbeschluss.", "conditions": ["uploadedEvidence"]},
         {"text": "Tobi meldet dich noch am selben Tag als vermisst. Er hört nicht auf zu fragen.", "conditions": ["toldFriendTruth"]},
         {"text": "Die unbekannte Nummer schreibt noch einmal. Nur: „es tut mir leid“.", "conditions": ["!provokedStranger"]},

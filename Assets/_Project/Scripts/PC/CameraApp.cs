@@ -9,7 +9,7 @@ namespace Nachtschicht
     {
         public const string Key = "cameras";
 
-        static readonly string[] Names = { "Straße", "Hausflur", "Treppe", "Deine Etage" };
+        static readonly string[] Names = { "Straße", "Hausflur", "Treppe", "Deine Etage", "Eigene" };
 
         readonly DesktopOS os;
 
@@ -27,7 +27,10 @@ namespace Nachtschicht
     {
         RawImage screen, noise;
         TextMeshProUGUI label;
-        readonly Button[] tabs = new Button[4];
+        /// <summary>Das fünfte Bild ist die selbst aufgestellte Kamera.</summary>
+        const int Own = 4;
+
+        readonly Button[] tabs = new Button[5];
         string[] names;
         RenderTexture picture;
         Texture2D grain;
@@ -59,11 +62,14 @@ namespace Nachtschicht
             {
                 int feed = i;
                 tabs[i] = UIFactory.Button(content, $"{i + 1}  {names[i]}", PcTheme.Button, PcTheme.Text, 17, () => Show(feed));
-                ((RectTransform)tabs[i].transform).Place(0, 1, 20 + i * 182, -425, 174, 40);
+                ((RectTransform)tabs[i].transform).Place(0, 1, 20 + i * 145, -425, 139, 40);
             }
 
             var light = UIFactory.Button(content, "Licht an", UIFactory.Hex("#b5852f"), Color.white, 20,
-                () => Stalker.Instance.Light(current));
+                () =>
+            {
+                if (current != Own) Stalker.Instance.Light(current);
+            });
             light.name = "Button Licht";
             ((RectTransform)light.transform).Place(0, 1, 20, -475, 200, 48);
 
@@ -82,12 +88,27 @@ namespace Nachtschicht
 
         void Show(int feed)
         {
+            if (feed == Own && !OwnCamera.Instance.Placed) feed = 0;
             current = feed;
-            foreach (var camera in Stalker.Instance.feeds) camera.targetTexture = null;
-            Stalker.Instance.feeds[feed].targetTexture = picture;
+            Release();
+            Feed(feed).targetTexture = picture;
             for (int i = 0; i < tabs.Length; i++)
                 tabs[i].GetComponent<Image>().color = i == feed ? PcTheme.CardActive : PcTheme.Button;
             glitch = 0.25f;
+        }
+
+        static Camera Feed(int feed) => feed == Own ? OwnCamera.Instance.lens : Stalker.Instance.feeds[feed];
+
+        static void Release()
+        {
+            foreach (var camera in Stalker.Instance.feeds)
+                if (camera != null) camera.targetTexture = null;
+            var own = OwnCamera.Instance;
+            if (own != null)
+            {
+                own.lens.targetTexture = null;
+                own.lens.enabled = false;
+            }
         }
 
         void OnMoved(int feed)
@@ -99,7 +120,12 @@ namespace Nachtschicht
         {
             bool live = GameState.Seated && !GameState.Blocked;
             // Ohne Ziel würde die Kamera das Spielbild übermalen.
-            Stalker.Instance.Watch(live && Stalker.Instance.feeds[current].targetTexture != null ? current : -1);
+            var own = OwnCamera.Instance;
+            tabs[Own].interactable = own.Placed;
+            if (current == Own && !own.Placed) Show(0);
+            bool ready = live && Feed(current).targetTexture != null;
+            Stalker.Instance.Watch(ready && current != Own ? current : -1);
+            own.lens.enabled = ready && current == Own;
 
             glitch -= Time.deltaTime;
             bool broken = glitch > 0;
@@ -120,6 +146,7 @@ namespace Nachtschicht
         void OnDisable()
         {
             if (Stalker.Instance != null) Stalker.Instance.Watch(-1);
+            if (OwnCamera.Instance != null) OwnCamera.Instance.lens.enabled = false;
         }
 
         void OnDestroy()
@@ -128,8 +155,7 @@ namespace Nachtschicht
             {
                 Stalker.Instance.Moved -= OnMoved;
                 Stalker.Instance.Watch(-1);
-                foreach (var camera in Stalker.Instance.feeds)
-                    if (camera != null) camera.targetTexture = null;
+                Release();
             }
             if (picture != null) picture.Release();
             Destroy(grain);

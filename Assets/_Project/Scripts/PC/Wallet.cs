@@ -27,6 +27,8 @@ namespace Nachtschicht
                 text = "Schaltet einmal das Licht ein, wenn er auf der Treppe steht. Verbraucht sich." },
             new ShopItem { id = "scharf", price = 50, needs = "cameras", name = "Bildverbesserung",
                 text = "Doppelte Auflösung und weniger Rauschen auf den Kameras." },
+            new ShopItem { id = "kamera", price = 90, needs = "cameras", name = "Eigene Kamera",
+                text = "Zum Selbst-Aufstellen. Liegt danach in deiner Leiste: in die Hand nehmen, auf eine Fläche zeigen." },
             new ShopItem { id = "kuehler", price = 60, name = "Lüfterprofil",
                 text = "Der Rechner wird beim Mining nur halb so schnell heiß." },
             new ShopItem { id = "rechenzeit", price = 120, name = "Gemietete Rechenzeit",
@@ -67,6 +69,7 @@ namespace Nachtschicht
             coins -= item.price;
             if (item.id == "automatik") charges++;
             else Owned.Add(item.id);
+            if (item.id == OwnCamera.Item) Inventory.Instance.Add(OwnCamera.Item);
             return true;
         }
 

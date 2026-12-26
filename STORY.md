@@ -15,7 +15,13 @@ einstuft, landet als Angebot im Katalog. **Du hast ausgewählt.**
 4. **Die Auktion** – Das Gebot auf dein Finale steigt. Angebot der Firma: Such Platz 5 aus, dann wird dein
    Finale abgesagt. Vier Minuten Frist. Kandidaten: Jana Roth (neue Bewerberin), Karin Winter, Tobi. Wer wählt,
    sieht die Person live und kann sie noch warnen; dann kommt er doch zu dir.
-5. **Die Fahrt** – Mit dem Auto durch die Nacht dorthin, wo der Server steht. (noch nicht gebaut)
+5. **Der Hausmeister** – Die Firma sagt nichts ab. Rike hat dir einen Schlüssel in den Briefkasten geworfen. Er
+   sitzt unten im Haus: vier Bildschirme mit deinem Zimmer, Fotos von dir beim Schlafen, dein Autoschlüssel an
+   seinem Brett und die Adresse der Güterhalle 3.
+6. **Die Fahrt** – Mit dem eigenen Wagen durch die Nacht. Jemand fährt hinterher, Tobi sieht dich vorbeifahren,
+   auf der Fahrbahn steht einer. Wer vorher eine Kamera in sein Zimmer gestellt hat, sieht unterwegs, wer drin ist.
+7. **Die Halle** – 212 Nächte auf Servern, Rikes Stuhl, die Festplatte. Und jemand zwischen den Regalen.
+8. **Heimweg und Finale** – zurück, Platte an den PC, dann beginnt der Countdown.
 
 ## Enden
 Gebaut: die fünf aus Akt 4 und **weitergereicht** (Platz 5 ausgesucht und nicht gewarnt).

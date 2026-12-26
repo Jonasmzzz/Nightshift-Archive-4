@@ -98,9 +98,9 @@ namespace Nachtschicht
                 var entry = item;
                 var card = UIFactory.Panel("Ware " + entry.id, store, PcTheme.Card, false).Rounded(10);
                 var title = PcTheme.Line(card.transform, $"<b>{entry.name}</b>", 17, PcTheme.Text);
-                title.rectTransform.Place(0, 1, 14, -6, 420, 24);
+                title.rectTransform.Place(0, 1, 14, -4, 420, 22);
                 var text = UIFactory.Text(card.transform, entry.text, 13, PcTheme.Muted);
-                text.rectTransform.Place(0, 1, 14, -31, 420, 34);
+                text.rectTransform.Place(0, 1, 14, -26, 420, 34);
                 var button = UIFactory.Button(card.transform, "", PcTheme.Button, PcTheme.Text, 16, () => Buy(entry));
                 button.name = "Button Kaufen " + entry.id;
                 ((RectTransform)button.transform).Place(1, 0.5f, -12, 0, 130, 40);
@@ -139,8 +139,8 @@ namespace Nachtschicht
                     bool offered = string.IsNullOrEmpty(row.item.needs) || os.Story.HasFlag(row.item.needs);
                     row.card.gameObject.SetActive(offered);
                     if (!offered) continue;
-                    row.card.Place(0.5f, 1, 0, y, 588, 70);
-                    y -= 76;
+                    row.card.Place(0.5f, 1, 0, y, 588, 62);
+                    y -= 66;
 
                     bool owned = !row.item.consumable && Wallet.Has(row.item.id);
                     row.button.interactable = !owned && Wallet.Coins >= row.item.price;

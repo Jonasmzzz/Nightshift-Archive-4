@@ -23,6 +23,7 @@ namespace Nachtschicht
         public float minutes;
         public float countdown;
         public float auction;           // Restzeit der Auktion
+        public float playSeconds;       // so lange läuft diese Schicht schon
         public string objective;
         public List<string> flags = new List<string>();
         public List<string> fired = new List<string>();
@@ -124,6 +125,12 @@ namespace Nachtschicht
         public bool doorOpen, houseDoorOpen;
         public List<string> lightsOn = new List<string>();
         public List<InspectSave> inspected = new List<InspectSave>();
+        // Inventar und eigene Kamera
+        public List<string> items = new List<string>();
+        public string held;
+        public bool cameraPlaced;
+        public Vector3 cameraPosition;
+        public Quaternion cameraRotation;
     }
 
     [Serializable]

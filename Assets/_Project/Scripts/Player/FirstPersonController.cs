@@ -53,7 +53,7 @@ namespace Nachtschicht
 
         void Update()
         {
-            if (GameState.Seated || GameState.Overlay || GameState.Ended || GameState.Blocked || GameState.Locked || GameState.Scare)
+            if (GameState.Seated || GameState.Overlay || GameState.Ended || GameState.Blocked || GameState.Locked || GameState.Scare || GameState.Driving)
             {
                 skipLook = 3;
                 return;
@@ -128,7 +128,7 @@ namespace Nachtschicht
                 float pitch = Random.Range(0.88f, 1.08f);
                 // Draußen vor der Tür ist Stein: härter, und nichts knarrt.
                 var at = transform.position;
-                bool stone = at.z < -4.1f || at.z > 2.4f || at.y < -1f;
+                bool stone = at.z < -4.1f || at.z > 2.4f || at.y < -1f || at.x > 100f || at.x < -1.75f;
                 AudioManager.Play("step" + Random.Range(0, 4), stone ? 0.34f : 0.2f, stone ? pitch * 1.25f : pitch);
                 // Nicht bei jedem Schritt knarrt eine Diele.
                 if (!stone && Random.value < 0.55f)

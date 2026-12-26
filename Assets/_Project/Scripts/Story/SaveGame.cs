@@ -25,7 +25,7 @@ namespace Nachtschicht
 
         /// <summary>Nur während einer laufenden Schicht gibt es etwas zu speichern.</summary>
         static bool Possible =>
-            StoryDirector.Instance != null && StoryDirector.Instance.Running && !GameState.InMenu && !GameState.Ended && !GameState.Locked;
+            StoryDirector.Instance != null && StoryDirector.Instance.Running && !GameState.InMenu && !GameState.Ended && !GameState.Locked && !GameState.Driving;
 
         void LateUpdate()
         {
@@ -76,6 +76,8 @@ namespace Nachtschicht
             world.yaw = player.Yaw;
             world.pitch = player.Pitch;
             world.seated = GameState.Seated;
+            Inventory.Instance.Capture(world);
+            OwnCamera.Instance.Capture(world);
             foreach (var door in FindObjectsByType<FrontDoor>())
             {
                 world.doorLocked = door.locked;
@@ -92,6 +94,8 @@ namespace Nachtschicht
         void RestoreWorld(WorldSave world)
         {
             player.SetPose(world.position, world.yaw, world.pitch);
+            Inventory.Instance.Restore(world);
+            OwnCamera.Instance.Restore(world);
             foreach (var door in FindObjectsByType<FrontDoor>())
             {
                 door.Set(world.doorLocked);

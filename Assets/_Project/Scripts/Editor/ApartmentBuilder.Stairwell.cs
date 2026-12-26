@@ -43,6 +43,7 @@ namespace Nachtschicht.EditorTools
             BuildLandings(Group("Flure", root));
             BuildNiche(Group("Nische", root));
             BuildHouseEntrance(Group("Hausflur", root));
+            BuildCaretaker(Group("Hausmeisterraum", root));
             BuildStairLighting(Group("Treppenlicht", root));
             BuildFacade(Group("Eigenes Haus"));
             BuildStreetAccess(Group("Buergersteig"));
@@ -146,7 +147,11 @@ namespace Nachtschicht.EditorTools
                 Block("Wand innen", parent, left, right, Mathf.Max(y0, 0f), 2.6f, LandingNorth + 0.075f, LandingNorth + 0.15f, wall);
             }
 
-            Outer(-1.75f, -1.6f, Bottom, StairTop, LandingSouth, LandingNorth);                 // Flur West
+            // Flur West, unten mit der Tür zum Hausmeisterraum
+            Outer(-1.75f, -1.6f, Bottom, StairTop, LandingSouth, CaretakerDoorSouth);
+            Outer(-1.75f, -1.6f, Bottom, StairTop, CaretakerDoorNorth, LandingNorth);
+            Outer(-1.75f, -1.6f, Bottom, Ground, CaretakerDoorSouth, CaretakerDoorNorth);
+            Outer(-1.75f, -1.6f, Ground + 2.15f, StairTop, CaretakerDoorSouth, CaretakerDoorNorth);
             Outer(3.4f, 3.55f, Bottom, StairTop, LandingSouth, LandingNorth);                    // Flur Ost
             Outer(-1.75f, -0.2f, Bottom, StairTop, LandingSouth - 0.15f, LandingSouth);          // Flur Süd links
             Outer(2.4f, 3.55f, Bottom, StairTop, LandingSouth - 0.15f, LandingSouth);            // Flur Süd rechts
@@ -163,7 +168,12 @@ namespace Nachtschicht.EditorTools
             {
                 void Dado(float x0, float x1, float z0, float z1) =>
                     Block("Sockel", parent, x0, x1, y, y + 1.15f, z0, z1, stairDado, false);
-                Dado(-1.6f, -1.588f, LandingSouth, LandingNorth);
+                if (y > Ground + 0.1f) Dado(-1.6f, -1.588f, LandingSouth, LandingNorth);
+                else
+                {
+                    Dado(-1.6f, -1.588f, LandingSouth, CaretakerDoorSouth);
+                    Dado(-1.6f, -1.588f, CaretakerDoorNorth, LandingNorth);
+                }
                 Dado(3.388f, 3.4f, LandingSouth, LandingNorth);
                 Dado(-1.6f, -0.2f, LandingSouth, LandingSouth + 0.012f);
                 Dado(2.4f, 3.4f, LandingSouth, LandingSouth + 0.012f);
@@ -279,8 +289,6 @@ namespace Nachtschicht.EditorTools
             NeighbourDoor(parent, new Vector3(3.4f, Floor1, -5.2f), east, "NOWAK", "nowak", "Nowak. Vor der Tür stehen Kinderstiefel.");
             NeighbourDoor(parent, new Vector3(1.4f, Floor1, LandingNorth), south, "SEIDEL", "seidel",
                 "Seidel. Wohnt direkt unter mir. Ich habe ihn nie gesehen.");
-            NeighbourDoor(parent, new Vector3(-1.6f, Ground, -5.2f), west, "HAUSMEISTER", "hausmeister",
-                "Sprechzeiten dienstags. Darunter klebt ein alter Zettel: „Haustür nachts bitte zuziehen!“");
 
             // Etagenschilder
             var ink = new Color(0.34f, 0.32f, 0.27f);

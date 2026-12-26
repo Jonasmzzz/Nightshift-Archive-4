@@ -23,6 +23,8 @@ namespace Nachtschicht
             "Akt 3 · Stromausfall",
             "Akt 3 · _system_backup ist offen",
             "Akt 3 · Die Auktion",
+            "Akt 3 · Der Hausmeister",
+            "Akt 3 · Die Fahrt",
             "Akt 4 · Finale mit Countdown",
             "Akt 4 · Beweise gesendet"
         };
@@ -90,7 +92,24 @@ namespace Nachtschicht
 
             run.Event("auktion");
             run.Event("auktion_niemand");
-            if (index == 8) return run.Live("akt4_start");
+            run.Give("kamera");
+            if (index == 8) return run.Live("fahrt_start");
+
+            run.Event("fahrt_start");
+            run.Event("fahrt_briefkasten");
+            run.Give("schluessel");
+            run.Flag("hausmeisterOffen", true);
+            run.Event("fahrt_raum");
+            run.Event("fahrt_adresse");
+            run.Give("autoschluessel");
+            run.Event("fahrt_bereit_b");
+            run.Flag("abfahrtBereit", true);
+            if (index == 9) return run.Live("fahrt_zum_auto");
+
+            run.Flag("warInHalle", true);
+            run.Flag("zurueck", true);
+            run.Give("festplatte");
+            if (index == 10) return run.Live("akt4_start");
 
             run.Event("akt4_start");
             run.Event("akt4_nachrichten");
@@ -233,6 +252,13 @@ namespace Nachtschicht
                     var file = Array.Find(story.Files.files, f => f.id == id);
                     if (file != null) data.desktop.marks.Add(new MarkSave { file = id, category = file.category });
                 }
+            }
+
+            /// <summary>Etwas in die Leiste legen, samt dem Flag, dass es eingesammelt ist.</summary>
+            public void Give(string item)
+            {
+                if (!data.world.items.Contains(item)) data.world.items.Add(item);
+                if (item != OwnCamera.Item) Flag(Pickup.Flag(item), true);
             }
 
             public void Upload(string assignment) => data.desktop.uploaded.Add(assignment);

@@ -21,7 +21,7 @@ namespace Nachtschicht
             if (hud == null) return;
             bool pressed = KeyBinds.Down(KeyBinds.Bind.Interact);
 
-            if (GameState.Blocked || GameState.Scare)
+            if (GameState.Blocked || GameState.Scare || GameState.Driving)
             {
                 hud.SetPrompt(null);
                 return;
@@ -48,8 +48,23 @@ namespace Nachtschicht
             }
 
             var target = Aim();
+            if (target == null && PlaceCamera(hud, pressed)) return;
             hud.SetPrompt(target != null ? target.Prompt : null);
             if (pressed && target != null) target.Interact();
+        }
+
+        /// <summary>Mit der eigenen Kamera in der Hand lässt sie sich auf jede Fläche in Reichweite stellen.</summary>
+        bool PlaceCamera(HUD hud, bool pressed)
+        {
+            var bag = Inventory.Instance;
+            if (bag == null || !bag.Holding(OwnCamera.Item)) return false;
+            var eye = playerCamera.transform.position;
+            if (!Physics.Raycast(eye, playerCamera.transform.forward, out var hit, range, Physics.DefaultRaycastLayers,
+                    QueryTriggerInteraction.Ignore))
+                return false;
+            hud.SetPrompt("Kamera aufstellen");
+            if (pressed) OwnCamera.Instance.Place(hit.point, hit.normal, eye);
+            return true;
         }
 
         /// <summary>

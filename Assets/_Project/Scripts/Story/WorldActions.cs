@@ -101,8 +101,10 @@ namespace Nachtschicht
 
             var story = StoryDirector.Instance;
             var ending = Array.Find(story.Story.endings, e => e.id == id);
+            int minutes = Mathf.RoundToInt(story.PlaySeconds / 60f);
             if (ending != null)
-                yield return HUD.Instance.Epilogue(ending.lines.Where(l => story.Met(l.conditions)).Select(l => l.text).ToArray());
+                yield return HUD.Instance.Epilogue(ending.lines.Where(l => story.Met(l.conditions)).Select(l => l.text)
+                    .Append($"<size=60%><color=#6d7380>Deine Schicht: {minutes} Minuten.</color></size>").ToArray());
             else Debug.LogWarning($"[Story] Ende '{id}' fehlt.");
 
             audio.SetLoop("rain", 0, 2f);

@@ -677,6 +677,186 @@
           ]
         }
       ]
+    },
+    {
+      "id": "rike_schluessel",
+      "contact": "unknown",
+      "nodes": [
+        {
+          "id": "n1",
+          "lines": [
+            {"text": "ich bin's. R.", "delay": 2.0},
+            {"text": "sie haben nichts abgesagt. dein finale ist um halb vier", "delay": 2.5},
+            {"text": "und er kommt nicht von weit her. er sitzt in deinem haus. unten", "delay": 3}
+          ],
+          "replies": [
+            {"text": "Rike? Wo bist du?", "next": "wo"},
+            {"text": "Woher soll ich wissen, dass du das bist?", "next": "beweis", "flags": ["distrustStranger"]},
+            {"text": "Was soll ich tun?", "next": "weiter"}
+          ]
+        },
+        {
+          "id": "wo",
+          "lines": [
+            {"text": "nicht am telefon", "delay": 2}
+          ],
+          "next": "weiter"
+        },
+        {
+          "id": "beweis",
+          "lines": [
+            {"text": "winter. null drei elf. reicht das?", "delay": 2.5}
+          ],
+          "next": "weiter"
+        },
+        {
+          "id": "weiter",
+          "lines": [
+            {"text": "vor drei wochen hab ich dir einen schlüssel eingeworfen. der kasten ohne namen", "delay": 3},
+            {"text": "er gehört zum hausmeisterraum. erdgeschoss", "delay": 2.5},
+            {"text": "er ist gerade weg. nicht lange", "delay": 2}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rike_abfahrt",
+      "contact": "unknown",
+      "nodes": [
+        {
+          "id": "n1",
+          "lines": [
+            {"text": "du warst drin. dann weißt du jetzt, wo sie alles speichern", "delay": 3},
+            {"text": "ohne die platte von dort ist es ein gerücht. mit ihr ist es vorbei", "delay": 3},
+            {"text": "nimm dein auto", "delay": 1.5}
+          ],
+          "replies": [
+            {"text": "Und wenn er währenddessen in meine Wohnung geht?", "next": "rein"},
+            {"text": "Ich soll allein da raus?", "next": "allein"}
+          ]
+        },
+        {
+          "id": "rein",
+          "lines": [
+            {"text": "das wird er", "delay": 2}
+          ],
+          "next": "kamera"
+        },
+        {
+          "id": "allein",
+          "lines": [
+            {"text": "allein ist gut. dich erwartet er hier, nicht da", "delay": 3}
+          ],
+          "next": "kamera"
+        },
+        {
+          "id": "kamera",
+          "lines": [
+            {"text": "wenn du eine kamera hast, lass sie in deinem zimmer. sonst weißt du nie, ob er schon drin war", "delay": 3.5}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rike_zimmer",
+      "contact": "unknown",
+      "nodes": [
+        {
+          "id": "n1",
+          "lines": [
+            {"text": "er ist eben in deine wohnung. ich seh es im stream", "delay": 2},
+            {"text": "er setzt sich auf deinen stuhl", "delay": 3}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tobi_fahrt",
+      "contact": "tobi",
+      "nodes": [
+        {
+          "id": "n1",
+          "lines": [
+            {"text": "alter", "delay": 1},
+            {"text": "bist du das grad an mir vorbeigefahren?? um drei uhr??", "delay": 2.5}
+          ],
+          "replies": [
+            {"text": "Ja. Frag nicht.", "next": "ok"},
+            {"text": "Wenn ich um vier nicht schreibe, ruf die Polizei.", "next": "wecker", "flags": ["friendCalledPolice"]}
+          ]
+        },
+        {
+          "id": "ok",
+          "lines": [
+            {"text": "ok. ich frag morgen. und dann will ich alles hören", "delay": 2.5}
+          ]
+        },
+        {
+          "id": "wecker",
+          "lines": [
+            {"text": "was??", "delay": 1.5},
+            {"text": "nein. ich ruf die jetzt an. mir egal ob du sauer bist", "delay": 2.5}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chef_fahrt",
+      "contact": "chef",
+      "nodes": [
+        {
+          "id": "n1",
+          "lines": [
+            {"text": "Du bist nicht an deinem Platz.", "delay": 2},
+            {"text": "Der Stuhl ist leer. Die Zuschauer werden unruhig.", "delay": 2.5}
+          ],
+          "replies": [
+            {"text": "Sollen sie.", "next": "teuer"},
+            {"text": "Ich hole nur kurz Luft.", "next": "luege", "flags": ["liedToBoss"]}
+          ]
+        },
+        {
+          "id": "teuer",
+          "lines": [
+            {"text": "Jede Minute kostet. Ich rechne sie dir an.", "delay": 2}
+          ]
+        },
+        {
+          "id": "luege",
+          "lines": [
+            {"text": "Mit dem Auto? Du lügst schlecht.", "delay": 2},
+            {"text": "Ich habe das Finale vorgezogen.", "delay": 2}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rike_halle",
+      "contact": "unknown",
+      "nodes": [
+        {
+          "id": "n1",
+          "lines": [
+            {"text": "du bist in der halle oder?", "delay": 1.5},
+            {"text": "dann hör zu. er ist nicht der einzige", "delay": 2.5},
+            {"text": "nicht rennen. geh raus und fahr", "delay": 2}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rike_zurueck",
+      "contact": "unknown",
+      "nodes": [
+        {
+          "id": "n1",
+          "lines": [
+            {"text": "wenn du oben bist: tür abschließen. dann die platte an den rechner", "delay": 3},
+            {"text": "und noch was. ich bin raus. seit zehn minuten", "delay": 3.5},
+            {"text": "danke", "delay": 1.5}
+          ]
+        }
+      ]
     }
   ]
 }

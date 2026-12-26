@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 
 namespace Nachtschicht
 {
-    /// <summary>Die frei belegbaren Tasten, in PlayerPrefs gespeichert. ESC, 1–3 und die Maus sind fest.</summary>
+    /// <summary>Die frei belegbaren Tasten, in PlayerPrefs gespeichert. ESC, 1–4 und die Maus sind fest.</summary>
     public static class KeyBinds
     {
         public enum Bind { Forward, Back, Left, Right, Run, Interact, Phone, LookBack }
@@ -19,7 +19,7 @@ namespace Nachtschicht
         public static Key Get(Bind bind) => (Key)PlayerPrefs.GetInt(Pref(bind), (int)Defaults[(int)bind]);
 
         public static bool Allowed(Key key) =>
-            key != Key.None && key != Key.Escape && key != Key.Digit1 && key != Key.Digit2 && key != Key.Digit3;
+            key != Key.None && key != Key.Escape && key != Key.Digit1 && key != Key.Digit2 && key != Key.Digit3 && key != Key.Digit4;
 
         /// <summary>Ist die Taste schon vergeben, tauschen die beiden.</summary>
         public static void Set(Bind bind, Key key)

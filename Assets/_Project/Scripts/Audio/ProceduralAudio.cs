@@ -44,6 +44,7 @@ namespace Nachtschicht
                 case "car_pass": return Clip(id, CarPass(rng), 0.5f);
                 case "tape": return Clip(id, TapeStart(rng), 0.7f);
                 case "miner_fan": return Loop(id, MinerFan(rng, 4f));
+                case "engine": return Loop(id, Engine(rng, 4f));
                 case "coin": return Clip(id, Tones(0.28f, (1318f, 0f), (1760f, 0.07f)), 0.5f);
                 case "fan": return Loop(id, Fan(rng, 4f));
                 case "drone": return Loop(id, Drone(rng, 8f));
@@ -84,6 +85,23 @@ namespace Nachtschicht
                 float whine = Mathf.Sin(2f * Mathf.PI * 620f * t) * 0.035f + Mathf.Sin(2f * Mathf.PI * 1240.5f * t) * 0.015f;
                 float wobble = 1f + 0.12f * Mathf.Sin(2f * Mathf.PI * 0.75f * t);
                 data[i] = (low * 0.55f + whine) * wobble;
+            }
+            return data;
+        }
+
+        /// <summary>Ein alter Motor im Leerlauf, dazu Reifen auf nasser Straße (nahtlos: nur ganze Schwingungen).</summary>
+        static float[] Engine(System.Random r, float seconds)
+        {
+            var data = new float[(int)(Rate * seconds)];
+            float low = 0, road = 0;
+            for (int i = 0; i < data.Length; i++)
+            {
+                float t = i / (float)Rate, noise = Noise(r);
+                low += (noise - low) * 0.02f;
+                road += (noise - road) * 0.18f;
+                float motor = Mathf.Sin(2f * Mathf.PI * 46f * t) * 0.3f + Mathf.Sin(2f * Mathf.PI * 92f * t) * 0.14f
+                    + Mathf.Sin(2f * Mathf.PI * 23f * t) * 0.12f + Mathf.Sin(2f * Mathf.PI * 138.5f * t) * 0.05f;
+                data[i] = (motor + low * 1.4f + road * 0.16f) * 0.6f;
             }
             return data;
         }

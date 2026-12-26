@@ -211,6 +211,12 @@ namespace Nachtschicht
             voice.until = 0;
         }
 
+        /// <summary>Tonhöhe einer laufenden Schleife (Motor).</summary>
+        public void Tune(string id, float pitch)
+        {
+            if (loops.TryGetValue(id, out var voice)) voice.source.pitch = pitch;
+        }
+
         /// <summary>Lässt ein Musikstück nach einer Weile von selbst verstummen.</summary>
         public void Expire(string id, float seconds)
         {
