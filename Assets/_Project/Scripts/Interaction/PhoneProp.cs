@@ -7,6 +7,9 @@ namespace Nachtschicht
     {
         public Renderer[] body;
         public Light screenGlow;
+        [Tooltip("Leuchtet auf dem Schreibtisch, solange etwas Ungelesenes da ist.")]
+        public GameObject lockScreen;
+        public TMPro.TextMeshPro lockClock;
 
         public override string Prompt => GameState.PhoneOpen ? "" : "Handy nehmen";
 
@@ -17,10 +20,14 @@ namespace Nachtschicht
             bool visible = !GameState.PhoneOpen;
             foreach (var r in body) r.enabled = visible;
 
-            if (screenGlow == null) return;
             var phone = PhoneController.Instance;
-            screenGlow.enabled = visible && phone != null && phone.UnreadCount > 0;
-            screenGlow.intensity = 0.25f + Mathf.PingPong(Time.time, 0.6f) * 0.4f;
+            bool news = visible && phone != null && phone.UnreadCount > 0;
+            if (lockScreen != null) lockScreen.SetActive(news);
+            if (news && lockClock != null) lockClock.text = StoryDirector.Instance.TimeString;
+
+            if (screenGlow == null) return;
+            screenGlow.enabled = news;
+            screenGlow.intensity = 0.1f + Mathf.PingPong(Time.time, 0.6f) * 0.25f;
         }
     }
 }

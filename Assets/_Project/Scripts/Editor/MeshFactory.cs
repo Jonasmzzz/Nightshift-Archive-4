@@ -106,6 +106,129 @@ namespace Nachtschicht.EditorTools
             return list;
         }
 
+        // ---- Flache Körper mit runden Ecken (Handy, Tasten, Gerätegehäuse) ----
+
+        /// <summary>
+        /// Von oben gesehen ein abgerundetes Rechteck; unten "bottom", oben "top" groß. Ursprung in der Mitte der
+        /// Unterseite.
+        /// </summary>
+        public static Mesh Slab(Vector2 bottom, Vector2 top, float height, float radius, float bevel) =>
+            Store($"slab{bottom:F4}{top:F4}{height:F4}{radius:F4}{bevel:F4}", () =>
+            {
+                const int corner = 6;
+                Vector3[] Outline(Vector2 size, float inset, float y)
+                {
+                    var half = size * 0.5f - Vector2.one * inset;
+                    float r = Mathf.Max(0.0002f, Mathf.Min(radius - inset, Mathf.Min(half.x, half.y)));
+                    var points = new Vector3[4 * (corner + 1)];
+                    int n = 0;
+                    for (int q = 0; q < 4; q++)
+                    {
+                        float cx = (q == 0 || q == 3 ? 1 : -1) * (half.x - r);
+                        float cz = (q < 2 ? 1 : -1) * (half.y - r);
+                        for (int i = 0; i <= corner; i++)
+                        {
+                            float angle = (q + i / (float)corner) * Mathf.PI * 0.5f;
+                            points[n++] = new Vector3(cx + Mathf.Cos(angle) * r, y, cz + Mathf.Sin(angle) * r);
+                        }
+                    }
+                    return points;
+                }
+
+                var layers = new[]
+                {
+                    Outline(bottom, bevel, 0), Outline(bottom, 0, bevel), Outline(top, 0, height - bevel), Outline(top, bevel, height)
+                };
+                var vertices = new List<Vector3>();
+                var uvs = new List<Vector2>();
+                var triangles = new List<int>();
+                int count = layers[0].Length;
+
+                void Add(Vector3 p)
+                {
+                    vertices.Add(p);
+                    uvs.Add(new Vector2(p.x, p.z + p.y));
+                }
+
+                // Jede Schicht mit eigenen Punkten, damit die Kanten lesbar bleiben.
+                for (int band = 0; band < 3; band++)
+                {
+                    int start = vertices.Count;
+                    for (int i = 0; i <= count; i++)
+                    {
+                        Add(layers[band][i % count]);
+                        Add(layers[band + 1][i % count]);
+                    }
+                    for (int i = 0; i < count; i++)
+                    {
+                        int a = start + i * 2;
+                        triangles.AddRange(new[] { a, a + 1, a + 3, a, a + 3, a + 2 });
+                    }
+                }
+                foreach (bool upper in new[] { true, false })
+                {
+                    var ring = layers[upper ? 3 : 0];
+                    int center = vertices.Count;
+                    Add(new Vector3(0, ring[0].y, 0));
+                    foreach (var p in ring) Add(p);
+                    for (int i = 0; i < count; i++)
+                    {
+                        int a = center + 1 + i, b = center + 1 + (i + 1) % count;
+                        triangles.AddRange(upper ? new[] { center, b, a } : new[] { center, a, b });
+                    }
+                }
+
+                var mesh = new Mesh();
+                mesh.SetVertices(vertices);
+                mesh.SetUVs(0, uvs);
+                mesh.SetTriangles(triangles, 0);
+                mesh.RecalculateNormals();
+                return mesh;
+            });
+
+        // ---- Computermaus ----
+
+        const float MouseLength = 0.118f;
+
+        /// <summary>Punkt auf der Schale: t von hinten (0) nach vorn (1), angle von rechts (0) über oben nach links (Pi).</summary>
+        public static Vector3 MousePoint(float t, float angle)
+        {
+            float round = Mathf.Pow(Mathf.Max(0, 1 - Mathf.Pow(Mathf.Abs(2 * t - 1), 2.6f)), 0.45f);
+            float width = 0.033f * round * (1 - 0.1f * Mathf.Sin(t * Mathf.PI * 1.6f));
+            float height = Mathf.Lerp(0.036f, 0.022f, Mathf.SmoothStep(0, 1, (t - 0.35f) / 0.65f)) * Mathf.Pow(round, 0.7f);
+            float c = Mathf.Cos(angle), s = Mathf.Sin(angle);
+            return new Vector3(Mathf.Sign(c) * Mathf.Pow(Mathf.Abs(c), 0.7f) * width,
+                Mathf.Pow(Mathf.Max(0, s), 0.8f) * height, (t - 0.5f) * MouseLength);
+        }
+
+        public static Mesh Mouse() => Store("maus", () =>
+        {
+            const int along = 40, around = 32;
+            var vertices = new List<Vector3>();
+            var uvs = new List<Vector2>();
+            var triangles = new List<int>();
+            for (int i = 0; i <= along; i++)
+            for (int k = 0; k <= around; k++)
+            {
+                float t = i / (float)along;
+                vertices.Add(MousePoint(t, k / (float)around * Mathf.PI));
+                uvs.Add(new Vector2(k / (float)around, t));
+            }
+            int ring = around + 1;
+            for (int i = 0; i < along; i++)
+            for (int k = 0; k < around; k++)
+            {
+                int a = i * ring + k;
+                triangles.AddRange(new[] { a, a + 1, a + ring + 1, a, a + ring + 1, a + ring });
+            }
+            var mesh = new Mesh();
+            mesh.SetVertices(vertices);
+            mesh.SetUVs(0, uvs);
+            mesh.SetTriangles(triangles, 0);
+            mesh.RecalculateNormals();
+            return mesh;
+        });
+
         // ---- Rotationskörper (Tasse, Lampenschirm, Rohr ...) ----
 
         /// <summary>profile: x = Radius, y = Höhe, von außen unten nach oben (und innen wieder hinab).</summary>

@@ -122,58 +122,13 @@ namespace Nachtschicht.EditorTools
             BuildMonitor(station);
             BuildKeyboard(station);
 
-            var mouseBody = Box("Maus", station, new Vector3(0.03f, 0.773f, 1.57f), new Vector3(0.064f, 0.036f, 0.11f), dark, true, 0.018f);
-            Box("Mausrad", station, new Vector3(0.03f, 0.791f, 1.595f), new Vector3(0.008f, 0.012f, 0.022f), metal, false, 0.004f);
-            Box("Mauspad", desk, new Vector3(0.03f, 0.757f, 1.57f), new Vector3(0.24f, 0.004f, 0.21f), leather, false, 0.002f);
-            mouseBody.GetComponent<BoxCollider>().size = new Vector3(0.1f, 0.05f, 0.14f);
+            BuildMouse(station, desk);
 
             BuildTower(desk);
             BuildDeskProps(desk);
             BuildPhoneProp();
             BuildChair(station);
             BuildLamp();
-        }
-
-        static void BuildMonitor(Transform station)
-        {
-            // Gehäuse liegt knapp hinter der Bildfläche (z = ScreenCenter.z), Kinn unten etwas breiter.
-            Box("Monitor", station, ScreenCenter + new Vector3(0, -0.006f, 0.016f), new Vector3(0.744f, 0.445f, 0.028f), black, true, 0.01f);
-            Box("Ruecken", station, ScreenCenter + new Vector3(0, -0.02f, 0.042f), new Vector3(0.46f, 0.26f, 0.036f), dark, false, 0.016f);
-            Box("Logo", station, ScreenCenter + new Vector3(0, -0.216f, 0.001f), new Vector3(0.05f, 0.006f, 0.002f), metal, false, 0.001f);
-            Box("Power", station, ScreenCenter + new Vector3(0.33f, -0.216f, 0.001f), new Vector3(0.006f, 0.006f, 0.002f), led, false, 0.001f);
-            Box("Hals", station, new Vector3(-0.3f, 0.86f, 1.995f), new Vector3(0.07f, 0.22f, 0.024f), metal, false, 0.01f);
-            Box("Standfuss", station, new Vector3(-0.3f, 0.761f, 1.97f), new Vector3(0.26f, 0.012f, 0.19f), metal, false, 0.005f);
-        }
-
-        static void BuildKeyboard(Transform station)
-        {
-            var origin = new Vector3(-0.34f, 0.766f, 1.57f);
-            var body = Box("Tastatur", station, origin, new Vector3(0.45f, 0.02f, 0.165f), black, true, 0.008f);
-            body.GetComponent<BoxCollider>().size = new Vector3(0.46f, 0.05f, 0.18f);
-            var key = Mat("Tasten", "#2d3038", 0.35f);
-            var accent = Mat("TastenAkzent", "#8a3b34", 0.35f);
-
-            const float unit = 0.0283f;
-            for (int row = 0; row < 5; row++)
-            {
-                float z = origin.z - 0.06f + row * 0.0295f;
-                float x = origin.x - 0.212f;
-                // Breiten in Tasteneinheiten; die untere Reihe hat die Leertaste.
-                float[] widths = row == 0
-                    ? new[] { 1.3f, 1.3f, 1.3f, 6.1f, 1.3f, 1.3f, 1.3f, 1.1f }
-                    : row == 1 ? new[] { 2.3f, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2.7f }
-                    : row == 2 ? new[] { 1.8f, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2.2f }
-                    : row == 3 ? new[] { 1.5f, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.5f }
-                    : new[] { 1.1f, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.9f };
-                for (int i = 0; i < widths.Length; i++)
-                {
-                    float w = widths[i] * unit;
-                    bool special = row == 4 && i == 0 || row == 2 && i == widths.Length - 1;
-                    Box("Taste", station, new Vector3(x + w * 0.5f, 0.7785f, z), new Vector3(w - 0.0045f, 0.011f, 0.0248f),
-                        special ? accent : key, false, 0.0042f);
-                    x += w;
-                }
-            }
         }
 
         static void BuildTower(Transform desk)
@@ -221,20 +176,6 @@ namespace Nachtschicht.EditorTools
                 new Vector3(0.2f, 0.45f, 2.16f), new Vector3(0.26f, 0.38f, 2.13f), 0.003f);
             Cable(desk, new Vector3(0.3f, 0.05f, 2.12f), new Vector3(0.5f, 0.0f, 2.17f),
                 new Vector3(0.9f, 0.0f, 2.1f), new Vector3(1.0f, 0.2f, 2.2f), 0.005f);
-        }
-
-        static void BuildPhoneProp()
-        {
-            var phone = Group("Handy");
-            phone.position = new Vector3(0.3f, 0.763f, 1.58f);
-            var body = Box("Gehaeuse", phone, phone.position, new Vector3(0.076f, 0.01f, 0.156f), metal, true, 0.005f);
-            body.GetComponent<BoxCollider>().size = new Vector3(0.12f, 0.06f, 0.2f);
-            var glass = Box("Glas", phone, phone.position + new Vector3(0, 0.0052f, 0), new Vector3(0.069f, 0.0015f, 0.148f),
-                Mat("HandyGlas", "#070a11", 0.92f), false, 0.0007f);
-            var prop = phone.gameObject.AddComponent<PhoneProp>();
-            prop.body = new[] { body.GetComponent<Renderer>(), glass.GetComponent<Renderer>() };
-            prop.screenGlow = PointLight("Handy Licht", phone, phone.position + Vector3.up * 0.08f, "#8fc4ff", 0.4f, 0.6f);
-            prop.screenGlow.enabled = false;
         }
 
         static void BuildChair(Transform station)
