@@ -38,6 +38,8 @@ namespace Nachtschicht
         ViewerApp viewer;
         CameraApp cameras;
         GameObject cameraIcon, netIcon, hackIcon;
+        readonly List<RectTransform> icons = new List<RectTransform>();   // in der Reihenfolge, in der sie dazukommen
+        const int IconRows = 4;
         NetApp net;
         MinerApp miner;
         HackApp hack;
@@ -194,6 +196,7 @@ namespace Nachtschicht
             // Ältere Spielstände haben das Flag "netz" nicht immer: Wer schon weiter ist, braucht das Symbol trotzdem.
             netIcon.SetActive(Story.HasFlag("netz") || Story.HasFlag("unknownBack") || Story.HasFlag("auktionStart") || Story.HasFlag("act4"));
             hackIcon.SetActive(Story.HasFlag("act2"));
+            ArrangeIcons();
             if (Story.HasFlag("act2") && Story.Running && Wallet.Owned.Add("hack_seen"))
                 HUD.Instance.Toast("<b>Neues Programm</b>\nHack-Tool. Das war vorher nicht da.");
             Changed?.Invoke();
@@ -216,19 +219,20 @@ namespace Nachtschicht
             brand.rectTransform.Place(1, 0, -34, 74, 620, 90);
             brand.characterSpacing = 6;
 
-            AddIcon(root, 0, UISprites.Folder, "#e0a23c", "Dateien", () => explorer.Open());
-            var mailTile = AddIcon(root, 1, UISprites.Mail, "#3f86d8", "Mail", () => mail.Open());
-            AddIcon(root, 2, UISprites.Upload, "#36a271", "Portal", () => portal.Open());
-            cameraIcon = AddIcon(root, 3, UISprites.Video, "#a8433c", "Kameras", () => cameras.Open()).transform.parent.gameObject;
+            AddIcon(root, UISprites.Folder, "#e0a23c", "Dateien", () => explorer.Open());
+            var mailTile = AddIcon(root, UISprites.Mail, "#3f86d8", "Mail", () => mail.Open());
+            AddIcon(root, UISprites.Upload, "#36a271", "Portal", () => portal.Open());
+            AddIcon(root, UISprites.Coin, "#b5852f", "Miner", () => miner.Open());
+            AddIcon(root, UISprites.Blocks, "#2f6f8a", "Spiele", () => arcade.Open());
+            // Ab hier Programme, die erst später auftauchen.
+            cameraIcon = AddIcon(root, UISprites.Video, "#a8433c", "Kameras", () => cameras.Open()).transform.parent.gameObject;
             cameraIcon.SetActive(false);
-            // Zweite Spalte; dieses Symbol hat niemand selbst angelegt.
-            netIcon = AddIcon(root, 0, UISprites.Signal, "#6b1f22", "Darknet", () => net.Open()).transform.parent.gameObject;
-            ((RectTransform)netIcon.transform).anchoredPosition += new Vector2(140, 0);
-            netIcon.SetActive(false);
-            AddSecondColumn(root, 1, UISprites.Coin, "#b5852f", "Miner", () => miner.Open());
-            hackIcon = AddSecondColumn(root, 2, UISprites.Key, "#1d6b3a", "Hack-Tool", () => hack.Open());
+            hackIcon = AddIcon(root, UISprites.Key, "#1d6b3a", "Hack-Tool", () => hack.Open()).transform.parent.gameObject;
             hackIcon.SetActive(false);
-            AddSecondColumn(root, 3, UISprites.Blocks, "#2f6f8a", "Spiele", () => arcade.Open());
+            // Dieses Symbol hat niemand selbst angelegt.
+            netIcon = AddIcon(root, UISprites.Signal, "#6b1f22", "Darknet", () => net.Open()).transform.parent.gameObject;
+            netIcon.SetActive(false);
+            ArrangeIcons();
 
             var badge = UIFactory.Panel("Badge", mailTile.transform, PcTheme.Bad, false);
             badge.sprite = UISprites.Circle;
@@ -308,10 +312,11 @@ namespace Nachtschicht
             return t;
         }
 
-        Image AddIcon(RectTransform root, int index, Sprite icon, string color, string label, Action open)
+        Image AddIcon(RectTransform root, Sprite icon, string color, string label, Action open)
         {
             var holder = UIFactory.Panel("Icon " + label, root, new Color(1, 1, 1, 0.001f));
-            holder.rectTransform.Place(0, 1, 28, -28 - index * 132, 124, 118);
+            holder.rectTransform.Place(0, 1, 28, -28, 124, 118);
+            icons.Add(holder.rectTransform);
             var button = holder.gameObject.AddComponent<Button>();
             button.navigation = new Navigation { mode = Navigation.Mode.None };
             button.onClick.AddListener(() =>
@@ -331,11 +336,16 @@ namespace Nachtschicht
             return tile;
         }
 
-        GameObject AddSecondColumn(RectTransform root, int index, Sprite icon, string color, string label, Action open)
+        /// <summary>Sichtbare Symbole lückenlos setzen: erst nach unten, dann in die nächste Spalte.</summary>
+        void ArrangeIcons()
         {
-            var holder = AddIcon(root, index, icon, color, label, open).transform.parent.gameObject;
-            ((RectTransform)holder.transform).anchoredPosition += new Vector2(140, 0);
-            return holder;
+            int slot = 0;
+            foreach (var icon in icons)
+            {
+                if (!icon.gameObject.activeSelf) continue;
+                icon.anchoredPosition = new Vector2(28 + slot / IconRows * 140, -28 - slot % IconRows * 132);
+                slot++;
+            }
         }
 
         // ---- Fenster ----
