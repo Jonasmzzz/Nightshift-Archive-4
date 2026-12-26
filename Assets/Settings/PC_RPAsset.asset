@@ -120,7 +120,7 @@ MonoBehaviour:
   m_PrefilterWriteSmoothness: 1
   m_PrefilterDebugKeywords: 1
   m_PrefilterWriteRenderingLayers: 1
-  m_PrefilterHDROutput: 1
+  m_PrefilterHDROutput: 0
   m_PrefilterAlphaOutput: 1
   m_PrefilterSSAOKeywords: 0
   m_PrefilterDBufferMRT1: 1
@@ -199,6 +199,6 @@ MonoBehaviour:
   m_ReactiveMaskThreshold: 0.2
   m_ReactiveMaskBinaryValue: 1
   m_FSR3QualityMode: 1
-  m_EnableSharpening: 0
-  m_Sharpness: 0.92
+  m_EnableSharpening: 1
+  m_Sharpness: 0.6
   m_EnableDebugChecking: 0

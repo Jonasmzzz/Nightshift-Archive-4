@@ -39,6 +39,13 @@ namespace Nachtschicht
 
         const float Width = 470, Height = 960;
         const float TopBar = 132, BottomBar = 34;
+        // Damit einen das Handy nicht überrollt: Es schreibt immer nur einer, zwischen zwei Kontakten
+        // ist kurz Ruhe, und ein Schwung Nachrichten meldet sich nur einmal mit Ton.
+        const float QuietBetweenContacts = 8f, SameContactAlert = 20f;
+
+        Thread writing;                // tippt gerade
+        Thread lastSender, lastAlerted;
+        float lastIncoming = -100f, lastAlert = -100f;
 
         readonly Dictionary<string, Thread> threads = new Dictionary<string, Thread>();
         readonly HashSet<string> started = new HashSet<string>();
@@ -133,6 +140,7 @@ namespace Nachtschicht
         {
             if (!threads.TryGetValue(contact, out var t)) return;
             if (t.routine != null) StopCoroutine(t.routine);
+            if (writing == t) writing = null;
             t.running = t.typing = false;
             t.queue.Clear();
             t.conversation = null;
@@ -175,9 +183,12 @@ namespace Nachtschicht
                 {
                     var line = node.lines[thread.line];
                     yield return new WaitForSeconds(0.7f);
+                    yield return new WaitUntil(() => MayWrite(thread));
+                    if (!Watching(thread)) writing = thread;
                     thread.typing = dirty = scrollDown = true;
                     yield return new WaitForSeconds(line.delay);
                     thread.typing = false;
+                    if (writing == thread) writing = null;
                     thread.line++;
                     Receive(thread, line.text);
                 }
@@ -268,18 +279,32 @@ namespace Nachtschicht
             dirty = scrollDown = true;
         }
 
+        /// <summary>Den Chat hat man gerade vor sich.</summary>
+        bool Watching(Thread thread) => GameState.PhoneOpen && current == thread;
+
+        /// <summary>Wer im offenen Chat liest, wartet nie. Alle anderen kommen nacheinander dran.</summary>
+        bool MayWrite(Thread thread) => Watching(thread)
+            || writing == null && (lastSender == thread || Time.time - lastIncoming >= QuietBetweenContacts);
+
         void Receive(Thread thread, string text)
         {
             Add(thread, text, false);
-            if (GameState.PhoneOpen && current == thread)
+            lastSender = thread;
+            lastIncoming = Time.time;
+            if (Watching(thread))
             {
-                AudioManager.Play("notify", 0.3f);
+                AudioManager.Play("notify", 0.25f);
                 return;
             }
             thread.unread++;
+            HUD.Instance.Toast($"<b>{thread.contact.name}</b>\n{text}");
+
+            // Weitere Zeilen desselben Schwungs kommen leise: Der Hinweis oben und die Zahl reichen.
+            if (lastAlerted == thread && Time.time - lastAlert < SameContactAlert) return;
+            lastAlerted = thread;
+            lastAlert = Time.time;
             Vibrate();
             AudioManager.Play("notify", 0.45f);
-            HUD.Instance.Toast($"<b>{thread.contact.name}</b>\n{text}");
         }
 
         // ---- Oberfläche ----
