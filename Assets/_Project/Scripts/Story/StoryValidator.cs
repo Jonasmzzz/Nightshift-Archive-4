@@ -8,7 +8,7 @@ namespace Nachtschicht
     {
         static readonly string[] ActionTypes =
         {
-            "wait", "setFlag", "clearFlag", "setAct", "setTime", "countdown", "mail", "chat", "cancelChats", "sound",
+            "wait", "setFlag", "clearFlag", "setAct", "setTime", "countdown", "auction", "mail", "chat", "cancelChats", "sound",
             "loop", "music", "stairlight", "thought", "objective", "toast", "flicker", "vibrate", "checkpoint", "sysalert", "fade", "lock", "ending", "jumpscare"
         };
 
@@ -16,7 +16,7 @@ namespace Nachtschicht
         static readonly string[] CodeFlags =
         {
             "doorLocked", "hidden", "fled", "cameraCovered", "misfiled", "uploadedEvidence", "sentInternal",
-            "imTreppenhaus", "manClose"
+            "imTreppenhaus", "manClose", "auktionVerstrichen"
         };
 
         public static List<string> Check(StoryFile story, FileSystemData fs, MailFile mails, ChatFile chats)

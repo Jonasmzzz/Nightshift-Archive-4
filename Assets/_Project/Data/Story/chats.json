@@ -442,6 +442,97 @@
       ]
     },
     {
+      "id": "chef_auktion",
+      "contact": "chef",
+      "nodes": [
+        {
+          "id": "n1",
+          "lines": [
+            {"text": "Saubere Arbeit heute, Platz 4.", "delay": 1.5},
+            {"text": "Dein Gebot steht bei 4.400. Bei 5.000 fährt der Außendienst hoch.", "delay": 2.5},
+            {"text": "Es geht auch anders. Such Platz 5 aus, und ich sage dein Finale ab.", "delay": 2.5},
+            {"text": "Die Kandidaten liegen im Netz unter „Auktion“. Du hast ein gutes Auge.", "delay": 2.5}
+          ],
+          "replies": [
+            {"text": "Ich suche niemanden aus.", "next": "nein"},
+            {"text": "Was passiert mit Platz 5?", "next": "was"},
+            {"text": "Und das soll ich dir glauben?", "next": "glauben"}
+          ]
+        },
+        {
+          "id": "nein",
+          "lines": [
+            {"text": "Brandt hat das auch gesagt. Du hast ihr Finale gesehen.", "delay": 2}
+          ]
+        },
+        {
+          "id": "was",
+          "lines": [
+            {"text": "Dasselbe wie mit dir. Nur später.", "delay": 2}
+          ]
+        },
+        {
+          "id": "glauben",
+          "lines": [
+            {"text": "Steht in deinem Vertrag, Seite 7. Ich halte Verträge.", "delay": 2}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chef_zuschlag",
+      "contact": "chef",
+      "nodes": [
+        {
+          "id": "n1",
+          "lines": [
+            {"text": "Notiert.", "delay": 1.5},
+            {"text": "Dein Finale ist abgesagt.", "delay": 2},
+            {"text": "Platz 5 geht gleich live. Schau ruhig zu. Du hast ein Recht darauf.", "delay": 2.5}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chef_abgelehnt",
+      "contact": "chef",
+      "nodes": [
+        {
+          "id": "n1",
+          "lines": [
+            {"text": "Schade. Ich mochte dich.", "delay": 2},
+            {"text": "Dann eben du.", "delay": 2}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chef_verstrichen",
+      "contact": "chef",
+      "nodes": [
+        {
+          "id": "n1",
+          "lines": [
+            {"text": "Keine Antwort ist auch eine.", "delay": 1.5},
+            {"text": "Er fährt jetzt hoch.", "delay": 2}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chef_strafe",
+      "contact": "chef",
+      "nodes": [
+        {
+          "id": "n1",
+          "lines": [
+            {"text": "Das war nicht vorgesehen.", "delay": 1.5},
+            {"text": "Die Zuschauer wollen ihr Geld zurück. Sie nehmen stattdessen dich.", "delay": 2.5}
+          ]
+        }
+      ]
+    },
+    {
       "id": "chef_ende",
       "contact": "chef",
       "nodes": [

@@ -69,6 +69,10 @@ namespace Nachtschicht
             epilogueText = UIFactory.Text(epilogue.transform, "", 27, new Color(0.78f, 0.79f, 0.8f), TextAlignmentOptions.Center);
             epilogueText.rectTransform.Place(0.5f, 0.5f, 0, 0, 1300, 800);
             epilogueText.lineSpacing = 12;
+            // Manche Enden haben viele Zeilen: dann wird die Schrift kleiner statt abgeschnitten.
+            epilogueText.enableAutoSizing = true;
+            epilogueText.fontSizeMin = 17;
+            epilogueText.fontSizeMax = 27;
 
             CursorControl.Apply();
         }

@@ -22,6 +22,7 @@ namespace Nachtschicht
         public int act;
         public float minutes;
         public float countdown;
+        public float auction;           // Restzeit der Auktion
         public string objective;
         public List<string> flags = new List<string>();
         public List<string> fired = new List<string>();

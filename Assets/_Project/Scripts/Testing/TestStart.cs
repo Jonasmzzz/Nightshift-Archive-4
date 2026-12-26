@@ -22,6 +22,7 @@ namespace Nachtschicht
             "Akt 3 · Unbekannte Nummer",
             "Akt 3 · Stromausfall",
             "Akt 3 · _system_backup ist offen",
+            "Akt 3 · Die Auktion",
             "Akt 4 · Finale mit Countdown",
             "Akt 4 · Beweise gesendet"
         };
@@ -82,9 +83,14 @@ namespace Nachtschicht
             if (index == 6) return run.Live("backup_offen");
 
             run.Event("backup_offen");
+            run.Event("netz_live");
             run.Event("unbekannt_zurueck");
             run.Event("schluessel_da");
-            if (index == 7) return run.Live("akt4_start");
+            if (index == 7) return run.Live("auktion");
+
+            run.Event("auktion");
+            run.Event("auktion_niemand");
+            if (index == 8) return run.Live("akt4_start");
 
             run.Event("akt4_start");
             run.Event("akt4_nachrichten");

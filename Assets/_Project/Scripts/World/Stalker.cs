@@ -61,7 +61,9 @@ namespace Nachtschicht
         /// <summary>Ab dem Moment, in dem das Foto der eigenen Tür aufgetaucht ist; im Finale läuft die eigene Uhr.</summary>
         static bool Active =>
             Story != null && Story.Running && Story.HasFlag("act2Door") && !Story.HasFlag("act4")
-            && !Story.HasFlag("powerOut") && !Story.HasFlag("visitor") && !Story.HasFlag("manOnStairs");
+            && !Story.HasFlag("powerOut") && !Story.HasFlag("visitor") && !Story.HasFlag("manOnStairs")
+            // Wer jemand anderen ausgesucht hat, dessen Besuch ist abgesagt - bis man die Person warnt.
+            && !(Story.HasFlag("platz5") && !Story.HasFlag("fuenfGewarnt"));
 
         static bool Frozen => GameState.Blocked || GameState.Ended || GameState.Locked || GameState.Scare;
 

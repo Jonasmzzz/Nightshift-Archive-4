@@ -17,6 +17,9 @@ namespace Nachtschicht
 
         public bool Nudged;
 
+        /// <summary>Bis zu welcher Stufe die Zuschauer über Platz 5 schon geredet haben (-1 = noch gar nicht).</summary>
+        public int FiveSaid = -1;
+
         public NetApp(DesktopOS os) => this.os = os;
 
         public void Open()
@@ -28,8 +31,8 @@ namespace Nachtschicht
 
     public partial class NetView : MonoBehaviour
     {
-        static readonly string[] Pages = { "live", "katalog", "plaetze", "markt" };
-        static readonly string[] Titles = { "●  LIVE: Platz 4", "Katalog", "Frühere Plätze", "Markt" };
+        static readonly string[] Pages = { "live", "katalog", "plaetze", "markt", "auktion" };
+        static readonly string[] Titles = { "●  LIVE: Platz 4", "Katalog", "Frühere Plätze", "Markt", "Auktion" };
 
         static readonly string[] Small =
         {
@@ -60,7 +63,7 @@ namespace Nachtschicht
         NetApp app;
         RectTransform page;
         TextMeshProUGUI address, chat, counter;
-        readonly Button[] tabs = new Button[4];
+        readonly Button[] tabs = new Button[5];
         RawImage screen;
         RenderTexture picture;
         float nextLine, hello = 1.5f;
@@ -85,12 +88,13 @@ namespace Nachtschicht
                 string id = Pages[i];
                 tabs[i] = UIFactory.Button(content, Titles[i], PcTheme.Button, PcTheme.Text, 16, () => Go(id));
                 tabs[i].name = "Button " + id;
-                ((RectTransform)tabs[i].transform).Place(0, 1, 12 + i * 200, -44, 192, 34);
+                ((RectTransform)tabs[i].transform).Place(0, 1, 12 + i * 180, -44, 176, 34);
             }
 
             page = UIFactory.Rect("Page", content).Stretch(12, 12, 86, 6);
             picture = new RenderTexture(640, 360, 24) { filterMode = FilterMode.Point };
-            Go("live");
+            auctionState = AuctionKey;
+            Go(Has("auktionOffen") && !Has("auktionEntschieden") ? "auktion" : "live");
         }
 
         void Go(string id)
@@ -99,16 +103,23 @@ namespace Nachtschicht
             UIFactory.Clear(page);
             screen = null;
             chat = counter = null;
+            bidText = feedText = null;
+            feed = null;
             if (StreamRoom.Instance != null) StreamRoom.Instance.Show(null);
             for (int i = 0; i < tabs.Length; i++)
                 tabs[i].GetComponent<Image>().color = Pages[i] == id ? UIFactory.Hex("#6b1f22") : PcTheme.Button;
-            address.text = "http://p4xk9q2vhn7tsz3r.onion/" + (id == "live" ? "platz4" : id);
+            tabs[4].gameObject.SetActive(AuctionVisible);
+            tabs[0].GetComponentInChildren<TextMeshProUGUI>().text = FiveIsLive ? "●  LIVE: Platz 5" : Titles[0];
+            address.text = "http://p4xk9q2vhn7tsz3r.onion/" + (id == "live" ? (FiveIsLive ? "platz5" : "platz4") : id);
 
-            if (id == "live") BuildLive();
+            if (id == "live" && FiveIsLive) BuildFive();
+            else if (id == "live") BuildLive();
             else if (id == "katalog") BuildCatalogue();
             else if (id == "plaetze") BuildSeats();
+            else if (id == "auktion") BuildAuction();
             else BuildMarket();
-            GameEvents.Raise("netPage", id);
+            // Das fremde Zimmer ist eine eigene Seite: die Gedanken zum eigenen Zimmer passen dort nicht.
+            GameEvents.Raise("netPage", id == "live" && FiveIsLive ? "fuenf" : id);
         }
 
         // ---- Seiten ----
@@ -199,6 +210,7 @@ namespace Nachtschicht
 
         void Update()
         {
+            UpdateAuction();
             var room = StreamRoom.Instance;
             if (current != "live" || room == null || screen == null) return;
             bool live = GameState.Seated && !GameState.Blocked;
@@ -208,13 +220,17 @@ namespace Nachtschicht
             float minutes = Story.GameMinutes;
             int viewers = 1204 + (int)(minutes * 4) + (int)(Mathf.PerlinNoise(Time.time * 0.2f, 0.5f) * 60);
             bool sold = Story.HasFlag("act4");
+            bool auction = Story.HasFlag("auktionOffen") && !Story.HasFlag("auktionEntschieden");
             int bonus = Story.HasFlag(Reported) ? ReportBonus : 0;
-            int bid = sold ? 5000 : (int)Mathf.Clamp(1200 + bonus + (minutes - 140) * 52, 900, 4850) / 50 * 50;
+            int bid = sold ? 5000 : auction ? AuctionBid : (int)Mathf.Clamp(1200 + bonus + (minutes - 140) * 52, 900, 4850) / 50 * 50;
             int filled = bid / 250;
+            bool cancelled = !sold && Story.HasFlag("platz5");
+            if (cancelled) { bid = 0; filled = 0; }
             counter.text = $"<color=#ff4a3d>● LIVE</color>   {viewers:N0} Zuschauer   ·   Kamera {(room.Covered ? "2" : "1")}\n\n" +
                            $"Auftrag „Außendienst“:  <b>{bid:N0} / 5.000 TSC</b>\n" +
                            $"<color=#e0626a>{new string('█', filled)}</color><color=#3a4356>{new string('█', 20 - filled)}</color>\n" +
                            (sold ? "<color=#e0626a><b>ZUSCHLAG. Er ist unterwegs.</b></color>"
+                               : cancelled ? "<color=#8d9bb3><b>ABGESAGT. Er fährt heute woanders hin.</b></color>"
                                : "<color=#8d9bb3>Bei 5.000 kommt er hoch.</color>");
 
             if (hello > 0)

@@ -43,6 +43,7 @@ namespace Nachtschicht.EditorTools
             ShootBed(Add);
             Add("kueche", ShootKitchen());
             ShootMarket(Add);
+            ShootAuction(Add);
 
             RenderSettings.reflectionIntensity = reflections;
             ShaderUtil.allowAsyncCompilation = async;

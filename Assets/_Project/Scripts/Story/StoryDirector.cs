@@ -32,6 +32,12 @@ namespace Nachtschicht
         /// <summary>Restzeit im Finale in Sekunden; 0 = kein Countdown.</summary>
         public float Countdown { get; private set; }
 
+        /// <summary>Frist der Auktion (Aktion "auction" in story.json).</summary>
+        public const float AuctionSeconds = 240;
+
+        /// <summary>Restzeit der Auktion in Sekunden; 0 = keine läuft.</summary>
+        public float Auction { get; private set; }
+
         readonly HashSet<string> flags = new HashSet<string>();
         readonly HashSet<string> fired = new HashSet<string>();
         readonly Dictionary<string, Action<StoryAction>> handlers = new Dictionary<string, Action<StoryAction>>();
@@ -95,6 +101,7 @@ namespace Nachtschicht
             save.act = Act;
             save.minutes = GameMinutes;
             save.countdown = Countdown;
+            save.auction = Auction;
             save.flags.AddRange(flags);
             save.fired.AddRange(fired);
             foreach (var s in sequences)
@@ -107,6 +114,7 @@ namespace Nachtschicht
             Act = save.act;
             GameMinutes = save.minutes;
             Countdown = save.countdown;
+            Auction = save.auction;
             flags.Clear();
             flags.UnionWith(save.flags);
             fired.Clear();
@@ -128,6 +136,11 @@ namespace Nachtschicht
         {
             if (!running || GameState.Ended) return;
             GameMinutes += Time.deltaTime * Story.gameMinutesPerSecond;
+            if (Auction > 0)
+            {
+                Auction = Mathf.Max(0, Auction - Time.deltaTime);
+                if (Auction <= 0) SetFlag("auktionVerstrichen");
+            }
             if (Countdown <= 0) return;
 
             float before = Countdown;
@@ -218,6 +231,9 @@ namespace Nachtschicht
                         break;
                     case "countdown":
                         Countdown = a.value;
+                        break;
+                    case "auction":
+                        Auction = a.value;
                         break;
                     default:
                         if (handlers.TryGetValue(a.type, out var handler)) handler(a);
