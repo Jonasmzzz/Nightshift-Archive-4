@@ -45,8 +45,6 @@ namespace Nachtschicht
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ForgetSplash() => splashShown = false;
 
-        /// <summary>Die offizielle Logodatei von NVIDIA, sobald sie unter Resources/Brand/NvidiaRtx liegt.</summary>
-        static Texture2D NvidiaLogo => Resources.Load<Texture2D>("Brand/NvidiaRtx");
 
         void Start()
         {
@@ -345,37 +343,96 @@ namespace Nachtschicht
 
         // ---- Startbild ----
 
-        /// <summary>Wer DLSS ausliefert, muss NVIDIA beim Start nennen. Jede Taste überspringt.</summary>
+        /// <summary>Wer DLSS ausliefert, muss NVIDIA beim Start nennen: nach "Made with Unity" baut sich
+        /// der Schriftzug in Grün auf. Eigene Schrift und Animation, nicht NVIDIAs Logo. Jede Taste überspringt.</summary>
         IEnumerator Splash()
         {
             splashing = true;
             var back = Layer("Startbild");
             Show(back, true);
             UIFactory.Panel("Schwarz", back.transform, Color.black).rectTransform.Stretch();
-
             var content = UIFactory.Rect("Inhalt", back.transform).Stretch().gameObject.AddComponent<CanvasGroup>();
             var root = content.transform;
-            var logo = NvidiaLogo;
-            if (logo != null) Logo(root, logo, 150).rectTransform.Place(0.5f, 0.5f, 0, 120, 150f * logo.width / logo.height, 150);
-            var name = UIFactory.Text(root, "<b>NVIDIA DLSS</b>", 64, Color.white, TextAlignmentOptions.Center);
-            name.rectTransform.Place(0.5f, 0.5f, 0, logo != null ? -20 : 20, 1200, 90);
-            var line = MenuStyle.Typed(root, "Dieses Spiel nutzt NVIDIA DLSS.", 24, MenuStyle.Muted, TextAlignmentOptions.Center);
-            line.rectTransform.Place(0.5f, 0.5f, 0, logo != null ? -90 : -50, 1200, 40);
+            var green = UIFactory.Hex("#76b900");
+
+            var halo = SoftSpot();
+            var glow = UIFactory.Rect("Schein", root).Place(0.5f, 0.5f, 0, 36, 1700, 560).gameObject.AddComponent<RawImage>();
+            glow.texture = halo;
+            glow.raycastTarget = false;
+            glow.color = Color.clear;
+
+            // Der Schriftzug steckt in einem Fenster, das von links aufgeht.
+            var window = UIFactory.Rect("Fenster", root).Place(0.5f, 0.5f, 0, 40, 0, 170);
+            window.pivot = new Vector2(0, 0.5f);
+            window.gameObject.AddComponent<RectMask2D>();
+            var name = UIFactory.Text(window, "<b><i>NVIDIA RTX</i></b>", 128, green, TextAlignmentOptions.Center);
+            name.textWrappingMode = TextWrappingModes.NoWrap;
+            name.rectTransform.Place(0, 0.5f, 0, 0, 1000, 170);
+            var edge = UIFactory.Panel("Lichtkante", root, Color.clear, false);
+            edge.rectTransform.Place(0.5f, 0.5f, 0, 40, 6, 150);
+
+            var rule = UIFactory.Panel("Linie", root, green, false);
+            rule.rectTransform.Place(0.5f, 0.5f, 0, -52, 0, 4);
+            var line = MenuStyle.Typed(root, "Dieses Spiel nutzt NVIDIA DLSS.", 26, Color.clear, TextAlignmentOptions.Center);
+            line.rectTransform.Place(0.5f, 0.5f, 0, -100, 1200, 40);
             var marks = MenuStyle.Typed(root, "NVIDIA, NVIDIA RTX und DLSS sind Marken der NVIDIA Corporation.", 17,
-                MenuStyle.Muted, TextAlignmentOptions.Center);
+                Color.clear, TextAlignmentOptions.Center);
             marks.rectTransform.Place(0.5f, 0, 0, 44, 1400, 30);
 
-            const float In = 0.6f, Hold = 2.2f, Out = 0.6f;
-            // Gedeckelt: das erste Bild nach dem Laden dauert lange und würde das Startbild verschlucken.
-            for (float t = 0; t < In + Hold; t += Mathf.Min(Time.unscaledDeltaTime, 0.05f))
+            // Solange Unitys eigenes Startbild läuft, bleibt alles schwarz.
+            content.alpha = 0;
+            while (!UnityEngine.Rendering.SplashScreen.isFinished) yield return null;
+            content.alpha = 1;
+
+            const float Length = 3.6f, Width = 1000;
+            static float Ease(float from, float to, float t) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(from, to, t));
+            // Gedeckelt: das erste Bild nach dem Laden dauert lange und würde die Animation verschlucken.
+            for (float t = 0; t < Length; t += Mathf.Min(Time.unscaledDeltaTime, 0.05f))
             {
-                content.alpha = Mathf.Clamp01(t / In);
+                // Erst schießt die Linie aus der Mitte, dann wischt eine helle Kante den Schriftzug frei.
+                rule.rectTransform.sizeDelta = new Vector2(760 * Ease(0.1f, 0.7f, t), 4);
+                float open = Ease(0.5f, 1.5f, t);
+                window.anchoredPosition = new Vector2(-Width / 2, 40);
+                window.sizeDelta = new Vector2(Width * open, 170);
+                name.characterSpacing = Mathf.Lerp(14, 2, Ease(0.5f, 2.6f, t));
+                edge.rectTransform.anchoredPosition = new Vector2(-Width / 2 + Width * open, 40);
+                float sweep = open > 0 && open < 1 ? Mathf.Sin(open * Mathf.PI) : 0;
+                edge.color = new Color(0.86f, 1f, 0.6f, sweep);
+
+                // Ist er ganz da, zuckt er kurz wie ein schlechtes Band und bleibt dann ruhig.
+                bool jolt = t > 1.55f && t < 1.8f && !GameSettings.CalmLight.On;
+                name.rectTransform.anchoredPosition = new Vector2(jolt ? Mathf.Round(Mathf.Sin(t * 120)) * 7 : 0, 0);
+                float pulse = Ease(1.3f, 1.7f, t) * (1f - 0.45f * Ease(1.7f, 2.8f, t));
+                glow.color = new Color(green.r, green.g, green.b, 0.3f * pulse);
+
+                line.color = new Color(MenuStyle.Ink.r, MenuStyle.Ink.g, MenuStyle.Ink.b, Ease(1.6f, 2.2f, t));
+                line.rectTransform.anchoredPosition = new Vector2(0, -100 - 14 * (1 - Ease(1.6f, 2.2f, t)));
+                marks.color = new Color(MenuStyle.Muted.r, MenuStyle.Muted.g, MenuStyle.Muted.b, Ease(1.8f, 2.4f, t));
+
                 if (t > 0.4f && Skipped()) break;
                 yield return null;
             }
-            yield return Fade(back, 0, Out);
+            yield return Fade(back, 0, 0.6f);
             Destroy(back.gameObject);
+            Destroy(halo);
             splashing = false;
+        }
+
+        /// <summary>Runder, weich auslaufender Fleck für den Schein hinter dem Schriftzug.</summary>
+        static Texture2D SoftSpot()
+        {
+            const int Size = 128;
+            var spot = new Texture2D(Size, Size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            var pixels = new Color32[Size * Size];
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                float x = (i % Size + 0.5f) / Size * 2 - 1, y = (i / Size + 0.5f) / Size * 2 - 1;
+                float fall = Mathf.Clamp01(1 - Mathf.Sqrt(x * x + y * y));
+                pixels[i] = new Color32(255, 255, 255, (byte)(255 * fall * fall));
+            }
+            spot.SetPixels32(pixels);
+            spot.Apply();
+            return spot;
         }
 
         static bool Skipped()
@@ -383,16 +440,6 @@ namespace Nachtschicht
             var keys = UnityEngine.InputSystem.Keyboard.current;
             var mouse = UnityEngine.InputSystem.Mouse.current;
             return keys != null && keys.anyKey.wasPressedThisFrame || mouse != null && mouse.leftButton.wasPressedThisFrame;
-        }
-
-        /// <summary>Das Logo unverändert: weder gefärbt noch verzerrt, so verlangt es NVIDIA.</summary>
-        static RawImage Logo(Transform parent, Texture2D logo, float height)
-        {
-            var image = UIFactory.Rect("Logo", parent).gameObject.AddComponent<RawImage>();
-            image.texture = logo;
-            image.raycastTarget = false;
-            image.rectTransform.sizeDelta = new Vector2(height * logo.width / logo.height, height);
-            return image;
         }
 
         // ---- Aufbau ----
@@ -612,13 +659,6 @@ namespace Nachtschicht
                 {
                     Flush();
                     Plain(UIFactory.Text(content, "\n" + line.Substring(3), 27, MenuStyle.PaperLit));
-                    var logo = NvidiaLogo;
-                    if (logo != null && line.Contains("NVIDIA"))
-                    {
-                        var holder = UIFactory.Rect("Logozeile", content);
-                        UIFactory.Height(holder, 70);
-                        Logo(holder, logo, 60).rectTransform.Place(0, 0.5f, 0, 0, 60f * logo.width / logo.height, 60);
-                    }
                     continue;
                 }
                 block.Append(line).Append('\n');
