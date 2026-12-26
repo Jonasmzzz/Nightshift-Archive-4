@@ -72865,6 +72865,7 @@ MonoBehaviour:
   menuView: {fileID: 1385323789}
   stage: {fileID: 441523375}
   typewriter: {fileID: 11400000, guid: 7a4cfdac129cb5f41a521711cf0c2754, type: 2}
+  marker: {fileID: 11400000, guid: 729a16305dc6a4742a55d5ba584734f7, type: 2}
 --- !u!114 &996046722
 MonoBehaviour:
   m_ObjectHideFlags: 0

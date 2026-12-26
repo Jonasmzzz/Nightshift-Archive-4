@@ -16,9 +16,11 @@ namespace Nachtschicht
         public MenuStage stage;
         [Tooltip("Schreibmaschinenschrift für die kleinen Texte.")]
         public TMP_FontAsset typewriter;
+        [Tooltip("Filzstift für die Kassettenetiketten.")]
+        public TMP_FontAsset marker;
 
         static readonly Color Accent = new Color(0.93f, 0.66f, 0.36f);
-        static readonly Color Ink = new Color(0.92f, 0.92f, 0.9f);
+        static readonly Color Ink = MenuStyle.Ink;
         static readonly Color Muted = new Color(0.62f, 0.66f, 0.72f);
         static readonly Color ButtonColor = new Color(0.12f, 0.14f, 0.18f, 0.88f);
         static readonly Color PanelColor = new Color(0.055f, 0.066f, 0.09f, 0.97f);
@@ -28,18 +30,19 @@ namespace Nachtschicht
         Transform canvas;
         CanvasGroup mainMenu, pauseMenu, settings, confirm, cover;
         RectTransform rows;
-        readonly Button[] tabButtons = new Button[3];
+        readonly TapeButton[] tabButtons = new TapeButton[3];
+        TapeButton resumeTape;
+        TextMeshProUGUI pauseNote;
+        Image settingsDim;
         int tab;
         bool starting, loading;
-
-        // Titel mit Bildstörungen
-        TextMeshProUGUI title, titleRed, titleCyan;
-        float glitchAt, glitchUntil;
 
         void Start()
         {
             var c = UIFactory.OverlayCanvas("Menu Canvas", 100, transform);
             canvas = c.transform;
+            MenuStyle.Marker = marker;
+            MenuStyle.Typewriter = typewriter;
             BuildMainMenu();
             BuildPauseMenu();
             BuildSettings();
@@ -93,7 +96,7 @@ namespace Nachtschicht
             {
                 case 0: Load(0, Continue); break;
                 case 1:
-                    if (SaveSystem.HasSave) Show(confirm, true);
+                    if (SaveSystem.HasSave) ShowConfirm(true);
                     else Load(1, NewShift);
                     break;
                 case 2: OpenSettings(); break;
@@ -126,7 +129,6 @@ namespace Nachtschicht
             var at = stage != null ? stage.view : menuView;
             if (at == null) return;
 
-            Glitch();
             // Die Kamera atmet und folgt der Maus ein wenig, als beuge man sich über den Tisch.
             float t = Time.unscaledTime;
             var mouse = UnityEngine.InputSystem.Mouse.current;
@@ -141,24 +143,6 @@ namespace Nachtschicht
             cam.fieldOfView = 50;
         }
 
-        /// <summary>Ab und zu reißt der Titel auf wie ein schlechtes Band.</summary>
-        void Glitch()
-        {
-            if (title == null) return;
-            float t = Time.unscaledTime;
-            if (t >= glitchAt)
-            {
-                glitchUntil = t + UnityEngine.Random.Range(0.07f, 0.28f);
-                glitchAt = t + UnityEngine.Random.Range(2.5f, 7f);
-            }
-            bool on = t < glitchUntil;
-            titleRed.enabled = titleCyan.enabled = on;
-            title.rectTransform.anchoredPosition = TitlePlace + (on ? new Vector2(UnityEngine.Random.Range(-5f, 5f), 0) : Vector2.zero);
-            if (!on) return;
-            titleRed.rectTransform.anchoredPosition = TitlePlace + new Vector2(UnityEngine.Random.Range(6f, 16f), UnityEngine.Random.Range(-3f, 3f));
-            titleCyan.rectTransform.anchoredPosition = TitlePlace - new Vector2(UnityEngine.Random.Range(6f, 16f), UnityEngine.Random.Range(-3f, 3f));
-        }
-
         // ---- Ablauf ----
 
         /// <summary>Gibt es schon einen Spielstand, erst nachfragen.</summary>
@@ -168,7 +152,7 @@ namespace Nachtschicht
 #if UNITY_EDITOR
             SaveSystem.TestRun = false;
 #endif
-            if (SaveSystem.HasSave) Show(confirm, true);
+            if (SaveSystem.HasSave) ShowConfirm(true);
             else Begin(null);
         }
 
@@ -214,6 +198,9 @@ namespace Nachtschicht
             GameState.Paused = true;
             Time.timeScale = 0;
             CursorControl.Set("menu", true);
+            var story = StoryDirector.Instance;
+            resumeTape.text.text = $"WEITER\n<size=55%>Akt {Mathf.Max(1, story.Act)}  ·  {story.TimeString} Uhr</size>";
+            pauseNote.text = $"Bei dir ist es {DateTime.Now:HH:mm}. Das Band wartet.";
             Show(pauseMenu, true);
         }
 
@@ -230,7 +217,7 @@ namespace Nachtschicht
         {
             if (confirm.alpha > 0)
             {
-                Show(confirm, false);
+                ShowConfirm(false);
                 return true;
             }
             if (settings.alpha > 0)
@@ -250,6 +237,10 @@ namespace Nachtschicht
         {
             Show(settings, true);
             ShowTab(tab);
+            // Aus der Pause heraus liegt oft der helle Monitor dahinter.
+            var dim = settingsDim.color;
+            dim.a = GameState.Paused ? 0.95f : 0.5f;
+            settingsDim.color = dim;
             // Das Menü dahinter würde durch die Box schimmern.
             mainMenu.alpha = pauseMenu.alpha = 0;
         }
@@ -260,6 +251,13 @@ namespace Nachtschicht
             Show(settings, false);
             mainMenu.alpha = mainMenu.gameObject.activeSelf ? 1 : 0;
             pauseMenu.alpha = pauseMenu.gameObject.activeSelf ? 1 : 0;
+        }
+
+        /// <summary>Die Rückfrage steht an der Stelle des Hauptmenüs, nicht darüber.</summary>
+        void ShowConfirm(bool visible)
+        {
+            Show(confirm, visible);
+            mainMenu.alpha = visible || !mainMenu.gameObject.activeSelf ? 0 : 1;
         }
 
         static void Show(CanvasGroup group, bool visible)
@@ -292,61 +290,66 @@ namespace Nachtschicht
             return group;
         }
 
-        static readonly Vector2 TitlePlace = new Vector2(96, -64);
-
-        TextMeshProUGUI Title(Transform root, Color color)
-        {
-            var text = UIFactory.Text(root, "NIGHTSHIFT", 104, color, TextAlignmentOptions.TopLeft);
-            text.rectTransform.Place(0, 1, TitlePlace.x, TitlePlace.y, 900, 130);
-            text.fontStyle = FontStyles.Bold;
-            text.characterSpacing = 10;
-            text.textWrappingMode = TextWrappingModes.NoWrap;
-            text.raycastTarget = false;
-            return text;
-        }
-
-        void Typed(TextMeshProUGUI text)
-        {
-            if (typewriter != null) text.font = typewriter;
-        }
-
         /// <summary>Nur Titel und Kleingedrucktes: die Menüpunkte liegen als Kassetten auf dem Tisch.</summary>
         void BuildMainMenu()
         {
             mainMenu = Layer("Hauptmenue");
             var root = mainMenu.transform;
 
-            var shade = UIFactory.Panel("Shade", root, new Color(0, 0, 0, 0.8f));
-            shade.sprite = UISprites.FadeRight;
-            shade.raycastTarget = false;
-            shade.rectTransform.anchorMin = Vector2.zero;
-            shade.rectTransform.anchorMax = new Vector2(0, 1);
-            shade.rectTransform.pivot = new Vector2(0, 0.5f);
-            shade.rectTransform.sizeDelta = new Vector2(820, 0);
+            Heading(root, 0, 820, "NIGHTSHIFT", 104, "ARCHIVE 4");
 
-            titleRed = Title(root, new Color(0.85f, 0.08f, 0.05f, 0.75f));
-            titleCyan = Title(root, new Color(0.1f, 0.75f, 0.8f, 0.55f));
-            title = Title(root, Ink);
-            titleRed.enabled = titleCyan.enabled = false;
-
-            var subtitle = UIFactory.Text(root, "ARCHIVE 4", 32, new Color(0.8f, 0.16f, 0.12f), TextAlignmentOptions.TopLeft);
-            subtitle.rectTransform.Place(0, 1, 102, -184, 600, 44);
-            subtitle.characterSpacing = 58;
-            Typed(subtitle);
-            subtitle.raycastTarget = false;
-
-            var footer = UIFactory.Text(root, Greeting(), 22, new Color(0.75f, 0.76f, 0.8f), TextAlignmentOptions.BottomLeft);
+            var footer = MenuStyle.Typed(root, Greeting(), 22, new Color(0.75f, 0.76f, 0.8f), TextAlignmentOptions.BottomLeft);
             footer.rectTransform.Place(0, 0, 98, 92, 900, 30);
-            footer.raycastTarget = false;
-            Typed(footer);
-            var hint = UIFactory.Text(root, "Kassette anklicken  ·  Pfeiltasten und Enter  ·  am besten mit Kopfhörern", 18, Muted,
-                TextAlignmentOptions.BottomLeft);
-            hint.rectTransform.Place(0, 0, 98, 54, 900, 26);
-            hint.raycastTarget = false;
-            Typed(hint);
+            Footer(root, "Kassette anklicken  ·  Pfeiltasten und Enter  ·  am besten mit Kopfhörern");
 #if UNITY_EDITOR
             BuildTestPanel(root);
 #endif
+        }
+
+        /// <summary>Kopf jeder Menüseite: Schatten von links, Titel mit Bildstörungen, rote Zeile.</summary>
+        static Image Heading(Transform root, float dim, float shadeWidth, string title, float size, string subtitle)
+        {
+            Image all = null;
+            if (dim > 0)
+            {
+                // Fängt Klicks ab, damit nichts dahinter reagiert.
+                all = UIFactory.Panel("Dunkel", root, new Color(0.004f, 0.006f, 0.012f, dim));
+                all.rectTransform.Stretch();
+            }
+            var shade = UIFactory.Panel("Shade", root, new Color(0, 0, 0, dim > 0 ? 0.92f : 0.8f), false);
+            shade.sprite = UISprites.FadeRight;
+            shade.rectTransform.anchorMin = Vector2.zero;
+            shade.rectTransform.anchorMax = new Vector2(0, 1);
+            shade.rectTransform.pivot = new Vector2(0, 0.5f);
+            shade.rectTransform.sizeDelta = new Vector2(shadeWidth, 0);
+
+            GlitchTitle.Create(root, title, size, 96, -64);
+            var line = MenuStyle.Typed(root, subtitle, 30, MenuStyle.Red, TextAlignmentOptions.TopLeft);
+            line.rectTransform.Place(0, 1, 102, -76 - size * 1.12f, 900, 44);
+            line.characterSpacing = 40;
+            return all;
+        }
+
+        static void Footer(Transform root, string text)
+        {
+            var hint = MenuStyle.Typed(root, text, 18, MenuStyle.Muted, TextAlignmentOptions.BottomLeft);
+            hint.rectTransform.Place(0, 0, 98, 36, 1000, 26);
+        }
+
+        /// <summary>Unauffälliger Knopf aus Schreibmaschinenschrift.</summary>
+        static void Link(Transform parent, string label, float ax, float ay, float x, float y, float width, Action onClick)
+        {
+            var area = UIFactory.Panel("Link " + label, parent, new Color(1, 1, 1, 0.001f));
+            area.rectTransform.Place(ax, ay, x, y, width, 40);
+            var text = MenuStyle.Typed(area.transform, "<u>" + label + "</u>", 20, MenuStyle.Muted);
+            text.rectTransform.Stretch();
+            var button = MenuStyle.Plain(area.gameObject, onClick);
+            button.transition = Selectable.Transition.ColorTint;
+            button.targetGraphic = text;
+            var colors = button.colors;
+            colors.highlightedColor = new Color(1.5f, 1.5f, 1.4f, 1f);
+            colors.selectedColor = Color.white;
+            button.colors = colors;
         }
 
         /// <summary>Das Menü weiß, wie spät es bei dir ist.</summary>
@@ -400,33 +403,33 @@ namespace Nachtschicht
         void BuildPauseMenu()
         {
             pauseMenu = Layer("Pause");
-            var shade = UIFactory.Panel("Shade", pauseMenu.transform, new Color(0.01f, 0.015f, 0.025f, 0.82f));
-            shade.rectTransform.Stretch();
+            var root = pauseMenu.transform;
+            Heading(root, 0.95f, 1100, "PAUSE", 104, "DAS BAND STEHT");
 
-            var title = UIFactory.Text(pauseMenu.transform, "PAUSE", 54, Ink, TextAlignmentOptions.Center);
-            title.rectTransform.Place(0.5f, 0.5f, 0, 220, 600, 80);
-            title.characterSpacing = 24;
-
-            MenuButton(pauseMenu.transform, "Weiter", 0.5f, 0.5f, 0, 90, true, Resume);
-            MenuButton(pauseMenu.transform, "Einstellungen", 0.5f, 0.5f, 0, 6, false, OpenSettings);
-            MenuButton(pauseMenu.transform, "Speichern & Hauptmenü", 0.5f, 0.5f, 0, -78, false, () =>
+            var list = pauseMenu.gameObject.AddComponent<TapeList>();
+            resumeTape = MenuStyle.Tape(root, "WEITER", 0, 96, -290, 440, 104, Resume, list);
+            MenuStyle.Tape(root, "EINSTELLUNGEN", 2, 96, -408, 440, 104, OpenSettings, list);
+            MenuStyle.Tape(root, "HAUPTMENÜ\n<size=55%>wird gespeichert</size>", 3, 96, -526, 440, 104, () =>
             {
                 GameSettings.Save();
                 SaveGame.Instance.Save();
                 GameSession.Restart();
-            });
-            MenuButton(pauseMenu.transform, "Speichern & beenden", 0.5f, 0.5f, 0, -162, false, () =>
+            }, list);
+            MenuStyle.Tape(root, "BEENDEN\n<size=55%>wird gespeichert</size>", 1, 96, -644, 440, 104, () =>
             {
                 GameSettings.Save();
                 SaveGame.Instance.Save();
                 GameSession.Quit();
-            });
+            }, list);
 
-            var note = UIFactory.Text(pauseMenu.transform,
-                "Das Spiel speichert auch von selbst an Checkpoints.", 20, Muted, TextAlignmentOptions.Center);
-            note.rectTransform.Place(0.5f, 0.5f, 0, -240, 800, 30);
+            pauseNote = MenuStyle.Typed(root, "", 22, new Color(0.75f, 0.76f, 0.8f), TextAlignmentOptions.BottomLeft);
+            pauseNote.rectTransform.Place(0, 0, 98, 110, 900, 30);
+            var saved = MenuStyle.Typed(root, "Gespeichert wird auch von selbst an Checkpoints.", 18, MenuStyle.Muted,
+                TextAlignmentOptions.BottomLeft);
+            saved.rectTransform.Place(0, 0, 98, 76, 900, 26);
+            Footer(root, "Pfeiltasten und Enter  ·  ESC weiter");
 #if UNITY_EDITOR
-            MenuButton(pauseMenu.transform, "Test: anderen Start wählen", 0.5f, 0.5f, 0, -320, false, () =>
+            Link(root, "Test: anderen Start wählen", 1, 1, -30, -20, 330, () =>
             {
                 GameSettings.Save();
                 SaveGame.Instance.Save();
@@ -439,76 +442,47 @@ namespace Nachtschicht
         void BuildConfirm()
         {
             confirm = Layer("Nachfrage");
-            var shade = UIFactory.Panel("Shade", confirm.transform, new Color(0, 0, 0, 0.7f));
-            shade.rectTransform.Stretch();
+            var root = confirm.transform;
+            Heading(root, 0.5f, 1100, "NEUE SCHICHT?", 84, "DER ALTE STAND GEHT VERLOREN");
 
-            var box = UIFactory.Panel("Box", confirm.transform, PanelColor).Rounded(18);
-            box.rectTransform.Place(0.5f, 0.5f, 0, 0, 760, 300);
-            UIFactory.DropShadow(box.rectTransform, 50, 16);
-
-            var title = UIFactory.Text(box.transform, "<b>Neue Schicht beginnen?</b>", 34, Ink, TextAlignmentOptions.Center);
-            title.rectTransform.Place(0.5f, 1, 0, -40, 700, 48);
-            var text = UIFactory.Text(box.transform, "Dein gespeicherter Stand geht dabei verloren.", 23, Muted,
-                TextAlignmentOptions.Center);
-            text.rectTransform.Place(0.5f, 1, 0, -108, 700, 40);
-
-            var cancel = UIFactory.Button(box.transform, "Abbrechen", ButtonColor, Ink, 25, () => Show(confirm, false));
-            ((RectTransform)cancel.transform).Place(0, 0, 60, 40, 300, 64);
-            var start = UIFactory.Button(box.transform, "Neu beginnen", Accent, new Color(0.09f, 0.06f, 0.03f), 25, () =>
+            var list = confirm.gameObject.AddComponent<TapeList>();
+            MenuStyle.Tape(root, "DOCH NICHT", 0, 96, -300, 440, 104, () => ShowConfirm(false), list);
+            MenuStyle.Tape(root, "NEU BEGINNEN\n<size=55%>alles von vorn</size>", 1, 96, -418, 440, 104, () =>
             {
-                Show(confirm, false);
+                ShowConfirm(false);
                 if (!starting && !loading) Load(1, () => Begin(null));
-            });
-            ((RectTransform)start.transform).Place(1, 0, -60, 40, 300, 64);
-        }
-
-        static void MenuButton(Transform parent, string label, float ax, float ay, float x, float y, bool primary, Action onClick)
-        {
-            var button = UIFactory.Button(parent, label, primary ? Accent : ButtonColor,
-                primary ? new Color(0.09f, 0.06f, 0.03f) : Ink, 28, onClick);
-            ((RectTransform)button.transform).Place(ax, ay, x, y, 420, 68);
-            var text = button.GetComponentInChildren<TextMeshProUGUI>();
-            text.fontStyle = primary ? FontStyles.Bold : FontStyles.Normal;
+            }, list);
+            Footer(root, "Pfeiltasten und Enter  ·  ESC zurück");
         }
 
         void BuildSettings()
         {
             settings = Layer("Einstellungen");
-            var shade = UIFactory.Panel("Shade", settings.transform, new Color(0, 0, 0, 0.55f));
-            shade.rectTransform.Stretch();
-
-            var box = UIFactory.Panel("Box", settings.transform, PanelColor).Rounded(18);
-            box.rectTransform.Place(0.5f, 0.5f, 0, 0, 1040, 900);
-            UIFactory.DropShadow(box.rectTransform, 50, 16);
-
-            var title = UIFactory.Text(box.transform, "<b>Einstellungen</b>", 38, Ink, TextAlignmentOptions.MidlineLeft);
-            title.rectTransform.Place(0, 1, 50, -28, 600, 56);
+            var root = settings.transform;
+            settingsDim = Heading(root, 0.5f, 1350, "EINSTELLUNGEN", 80, "ARCHIVE 4");
 
             for (int i = 0; i < Tabs.Length; i++)
             {
                 int index = i;
-                tabButtons[i] = UIFactory.Button(box.transform, Tabs[i], ButtonColor, Ink, 24, () => ShowTab(index));
-                ((RectTransform)tabButtons[i].transform).Place(0, 1, 50 + i * 316, -104, 308, 56);
+                tabButtons[i] = MenuStyle.Tape(root, Tabs[i].ToUpper(), i, 96 + i * 300, -236, 268, 82, () => ShowTab(index));
             }
 
-            rows = UIFactory.Rect("Rows", box.transform).Place(0.5f, 1, 0, -184, 940, 600);
+            rows = UIFactory.Rect("Rows", root).Place(0, 1, 96, -344, 880, 540);
 
-            var reset = UIFactory.Button(box.transform, "Standard wiederherstellen", ButtonColor, Muted, 22, () =>
+            MenuStyle.Tape(root, "FERTIG", 1, 96, 0, 268, 82, CloseSettings)
+                .GetComponent<RectTransform>().Place(0, 0, 96, 74, 268, 82);
+            Link(root, "Standard wiederherstellen", 0, 0, 420, 94, 330, () =>
             {
                 GameSettings.ResetAll();
                 ShowTab(tab);
             });
-            ((RectTransform)reset.transform).Place(0, 0, 50, 32, 340, 60);
-
-            var done = UIFactory.Button(box.transform, "Fertig", Accent, new Color(0.09f, 0.06f, 0.03f), 26, CloseSettings);
-            ((RectTransform)done.transform).Place(1, 0, -50, 32, 240, 60);
+            Footer(root, "ESC zurück");
         }
 
         void ShowTab(int index)
         {
             tab = index;
-            for (int i = 0; i < tabButtons.Length; i++)
-                tabButtons[i].image.color = i == index ? new Color(0.29f, 0.33f, 0.42f, 1f) : ButtonColor;
+            for (int i = 0; i < tabButtons.Length; i++) tabButtons[i].Marked = i == index;
 
             UIFactory.Clear(rows);
             int row = 0;
@@ -528,10 +502,10 @@ namespace Nachtschicht
                 ToggleRow(row++, "Y-Achse umkehren", GameSettings.InvertY);
                 ToggleRow(row++, "Kopfwackeln beim Gehen", GameSettings.HeadBob);
                 SliderRow(row++, "Sichtfeld", GameSettings.FieldOfView, v => Mathf.RoundToInt(v) + "°");
-                var keys = UIFactory.Text(rows,
+                var keys = MenuStyle.Typed(rows,
                     "WASD gehen  ·  Shift schneller  ·  E benutzen  ·  Tab Handy\nESC / Rechtsklick zurück  ·  Q am PC: über die Schulter schauen",
-                    21, Muted, TextAlignmentOptions.Center);
-                keys.rectTransform.Place(0.5f, 1, 0, -row * 66 - 40, 900, 80);
+                    20, MenuStyle.Muted, TextAlignmentOptions.TopLeft);
+                keys.rectTransform.Place(0, 1, 16, -row * RowHeight - 36, 860, 80);
             }
             else
             {
@@ -547,45 +521,64 @@ namespace Nachtschicht
             }
         }
 
+        const float RowHeight = 58;
+
+        /// <summary>Eine Zeile wie auf einer getippten Liste, mit dünnem Strich darunter.</summary>
         RectTransform Row(int index, string label)
         {
-            var row = UIFactory.Panel("Row", rows, new Color(1, 1, 1, index % 2 == 0 ? 0.04f : 0.018f), false).Rounded(8);
-            row.rectTransform.Place(0.5f, 1, 0, -index * 66, 940, 60);
-            var text = UIFactory.Text(row.transform, label, 23, Ink, TextAlignmentOptions.MidlineLeft);
-            text.rectTransform.Place(0, 0.5f, 24, 0, 440, 50);
-            return row.rectTransform;
+            var row = UIFactory.Rect("Row", rows).Place(0, 1, 0, -index * RowHeight, 880, RowHeight);
+            var line = UIFactory.Panel("Strich", row, new Color(0.89f, 0.83f, 0.66f, 0.14f), false);
+            line.rectTransform.Place(0.5f, 0, 0, 0, 860, 1);
+            var text = MenuStyle.Typed(row, label, 23, MenuStyle.Note);
+            text.rectTransform.Place(0, 0.5f, 16, 0, 450, 50);
+            return row;
         }
 
         void SliderRow(int index, string label, GameSettings.Option option, Func<float, string> format)
         {
             var row = Row(index, label);
-            var value = UIFactory.Text(row, format(option.Value), 22, Accent, TextAlignmentOptions.MidlineRight);
-            value.rectTransform.Place(1, 0.5f, -24, 0, 100, 40);
-            var slider = UIFactory.Slider(row, option.min, option.max, option.Value, Accent, v =>
+            var value = MenuStyle.Hand(row, format(option.Value), 24, MenuStyle.PaperLit, TextAlignmentOptions.MidlineRight);
+            value.rectTransform.Place(1, 0.5f, -16, 0, 110, 40);
+            var slider = UIFactory.Slider(row, option.min, option.max, option.Value, MenuStyle.Paper, v =>
             {
                 option.Value = v;
                 value.text = format(v);
             });
-            ((RectTransform)slider.transform).Place(1, 0.5f, -144, 0, 320, 40);
+            ((RectTransform)slider.transform).Place(1, 0.5f, -144, 0, 270, 40);
+            // Der Griff sieht aus wie eine Bandspule.
+            var handle = slider.handleRect.GetComponent<Image>();
+            handle.color = MenuStyle.PaperLit;
+            UIFactory.Icon(handle.transform, UISprites.Circle, MenuStyle.Dark, 9);
+        }
+
+        /// <summary>Ein kleines Etikett zum Anklicken; hell heißt gewählt.</summary>
+        Button Label(RectTransform row, float x, float width, Action onClick)
+        {
+            var paper = UIFactory.Panel("Etikett", row, MenuStyle.Paper).Rounded(5);
+            paper.rectTransform.Place(1, 0.5f, x, 0, width, 40);
+            var text = MenuStyle.Hand(paper.transform, "", 21, MenuStyle.PenInk);
+            text.rectTransform.Stretch(4, 4, 0, 0);
+            return MenuStyle.Plain(paper.gameObject, onClick);
+        }
+
+        static void Paint(Button label, string text, bool on)
+        {
+            label.GetComponent<Image>().color = on ? MenuStyle.PaperLit : new Color(1, 1, 1, 0.07f);
+            var caption = label.GetComponentInChildren<TextMeshProUGUI>();
+            caption.text = text;
+            caption.color = on ? MenuStyle.PenInk : MenuStyle.Muted;
         }
 
         void ToggleRow(int index, string label, GameSettings.Option option)
         {
             var row = Row(index, label);
             Button button = null;
-            button = UIFactory.Button(row, "", ButtonColor, Ink, 22, () =>
+            button = Label(row, -16, 130, () =>
             {
                 option.On = !option.On;
-                Paint();
+                Paint(button, option.On ? "AN" : "AUS", option.On);
             });
-            ((RectTransform)button.transform).Place(1, 0.5f, -24, 0, 150, 44);
-
-            void Paint()
-            {
-                button.image.color = option.On ? new Color(0.24f, 0.48f, 0.36f) : ButtonColor;
-                button.GetComponentInChildren<TextMeshProUGUI>().text = option.On ? "An" : "Aus";
-            }
-            Paint();
+            Paint(button, option.On ? "AN" : "AUS", option.On);
         }
 
         void ChoiceRow(int index, string label, GameSettings.Option option, params string[] choices)
@@ -593,22 +586,21 @@ namespace Nachtschicht
             var row = Row(index, label);
             var buttons = new Button[choices.Length];
 
-            void Paint()
+            void PaintAll()
             {
                 for (int i = 0; i < buttons.Length; i++)
-                    buttons[i].image.color = i == Mathf.RoundToInt(option.Value) ? new Color(0.24f, 0.48f, 0.36f) : ButtonColor;
+                    Paint(buttons[i], choices[i].ToUpper(), i == Mathf.RoundToInt(option.Value));
             }
             for (int i = 0; i < choices.Length; i++)
             {
                 int choice = i;
-                buttons[i] = UIFactory.Button(row, choices[i], ButtonColor, Ink, 21, () =>
+                buttons[i] = Label(row, -16 - (choices.Length - 1 - i) * 134, 126, () =>
                 {
                     option.Value = choice;
-                    Paint();
+                    PaintAll();
                 });
-                ((RectTransform)buttons[i].transform).Place(1, 0.5f, -24 - (choices.Length - 1 - i) * 148, 0, 140, 44);
             }
-            Paint();
+            PaintAll();
         }
     }
 }
