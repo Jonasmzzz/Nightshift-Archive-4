@@ -354,6 +354,7 @@ namespace Nachtschicht
             var content = UIFactory.Rect("Inhalt", back.transform).Stretch().gameObject.AddComponent<CanvasGroup>();
             var root = content.transform;
 
+            // Die Texte hier sind absichtlich immer englisch, auch bei deutscher Spielsprache.
             // Die Datei bringt den vorgeschriebenen Freiraum rund um das Logo schon mit.
             var logo = Resources.Load<Texture2D>("Brand/NvidiaLogo");
             if (logo != null)
@@ -362,9 +363,9 @@ namespace Nachtschicht
                 picture.texture = logo;
                 picture.raycastTarget = false;
             }
-            var line = MenuStyle.Typed(root, "Dieses Spiel nutzt NVIDIA RTX und DLSS.", 26, MenuStyle.Ink, TextAlignmentOptions.Center);
+            var line = MenuStyle.Typed(root, "This game uses NVIDIA RTX and DLSS.", 26, MenuStyle.Ink, TextAlignmentOptions.Center);
             line.rectTransform.Place(0.5f, 0.5f, 0, -210, 1200, 40);
-            var marks = MenuStyle.Typed(root, "NVIDIA, das NVIDIA-Logo, NVIDIA RTX und DLSS sind Marken der NVIDIA Corporation.", 17,
+            var marks = MenuStyle.Typed(root, "NVIDIA, the NVIDIA logo, NVIDIA RTX and DLSS are trademarks of NVIDIA Corporation.", 17,
                 MenuStyle.Muted, TextAlignmentOptions.Center);
             marks.rectTransform.Place(0.5f, 0, 0, 44, 1400, 30);
 
