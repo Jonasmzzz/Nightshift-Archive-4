@@ -40,6 +40,8 @@ namespace Nachtschicht
                 case "whisper": return Clip(id, MusicSynth.Whisper(variant), 0.55f);
                 case "breath": return Clip(id, MusicSynth.Breath(variant), 0.6f);
                 case "rain": return Loop(id, Rain(rng, 6f));
+                case "peep": return Loop(id, Stairwell(rng, 5f));
+                case "car_pass": return Clip(id, CarPass(rng), 0.5f);
                 case "fan": return Loop(id, Fan(rng, 4f));
                 case "drone": return Loop(id, Drone(rng, 8f));
                 case "vibrate": return Clip(id, Vibrate(rng));
@@ -66,6 +68,44 @@ namespace Nachtschicht
         }
 
         static float Noise(System.Random r) => (float)(r.NextDouble() * 2.0 - 1.0);
+
+        /// <summary>Das Ohr an der Tür: Luftzug im Treppenhaus und das Brummen der Leitungen.</summary>
+        static float[] Stairwell(System.Random r, float seconds)
+        {
+            var data = new float[(int)(Rate * seconds)];
+            float low = 0, lower = 0;
+            for (int i = 0; i < data.Length; i++)
+            {
+                float t = i / (float)Rate, noise = Noise(r);
+                low += (noise - low) * 0.12f;
+                lower += (low - lower) * 0.02f;
+                // Ganze Schwingungen je Schleife, sonst knackt es am Übergang.
+                float breath = 0.75f + 0.25f * Mathf.Sin(t * 2f * Mathf.PI / seconds * 2f);
+                float hum = Mathf.Sin(t * 2f * Mathf.PI * 50f) * 0.035f + Mathf.Sin(t * 2f * Mathf.PI * 100f) * 0.012f;
+                data[i] = (low - lower) * 0.5f * breath + noise * 0.015f + hum;
+            }
+            return data;
+        }
+
+        /// <summary>Ein Auto auf nasser Straße: Reifenrauschen, das anschwillt und vergeht, darunter der Motor.</summary>
+        static float[] CarPass(System.Random r)
+        {
+            const float seconds = 7f;
+            var data = new float[(int)(Rate * seconds)];
+            float low = 0, phase = 0;
+            for (int i = 0; i < data.Length; i++)
+            {
+                float k = i / (float)data.Length;
+                float near = Mathf.Exp(-Mathf.Pow((k - 0.5f) * 5f, 2));
+                low += (Noise(r) - low) * (0.03f + 0.16f * near);
+                // Vorbeifahrt: die Tonhöhe fällt.
+                phase += 2f * Mathf.PI * Mathf.Lerp(78f, 62f, Mathf.SmoothStep(0.35f, 0.65f, k)) / Rate;
+                float engine = Mathf.Sin(phase) * 0.18f + Mathf.Sin(phase * 2f) * 0.07f;
+                float edge = Mathf.Clamp01(k * 10f) * Mathf.Clamp01((1 - k) * 10f);
+                data[i] = (low + engine * 0.5f) * near * edge;
+            }
+            return data;
+        }
 
         static AudioClip Clip(string id, float[] data, float gain = 1f)
         {

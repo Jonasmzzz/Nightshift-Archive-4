@@ -482,6 +482,8 @@
         {"type": "sound", "id": "knock", "text": "door", "value": 1},
         {"type": "music", "id": "dread", "value": 0.8},
         {"type": "wait", "value": 1.5},
+        {"type": "voice", "id": "tuer_platz", "conditions": ["visitor"]},
+        {"type": "wait", "value": 6},
         {"type": "thought", "text": "Nicht jetzt."},
         {"type": "wait", "value": 25, "conditions": ["visitor"]},
         {"type": "sound", "id": "steps_hall", "text": "stairs", "conditions": ["visitor"]},
@@ -930,7 +932,9 @@
         {"type": "sound", "id": "steps_hall", "text": "hallway", "value": 1},
         {"type": "wait", "value": 4},
         {"type": "setFlag", "id": "visitor"},
-        {"type": "thought", "text": "Schritte im Treppenhaus. Sie bleiben vor meiner Tür stehen."}
+        {"type": "thought", "text": "Schritte im Treppenhaus. Sie bleiben vor meiner Tür stehen."},
+        {"type": "wait", "value": 5},
+        {"type": "voice", "id": "tuer_schluessel", "conditions": ["visitor"]}
       ]
     },
     {

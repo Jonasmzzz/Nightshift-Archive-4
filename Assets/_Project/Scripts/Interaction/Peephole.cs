@@ -9,8 +9,9 @@ namespace Nachtschicht
         public override void Interact()
         {
             if (door != null && door.IsOpen) return;
-            HUD.Instance.OpenPeephole();
-            GameEvents.Raise("peephole");
+            if (GameState.Overlay) return;
+            // Das Signal erst, wenn man wirklich hindurchsieht.
+            HUD.Instance.OpenPeephole(transform, () => GameEvents.Raise("peephole"));
         }
     }
 }

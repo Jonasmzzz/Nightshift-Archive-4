@@ -1,0 +1,26 @@
+{
+  "lines": [
+    { "id": "tuer_wach",       "group": "tuer",     "klang": "tuer",     "quelle": "Hinter der Tür", "parts": [ { "voice": "Stefan", "text": "Bist du noch wach?" } ] },
+    { "id": "tuer_atmen",      "group": "tuer",     "klang": "tuer",     "quelle": "Hinter der Tür", "parts": [ { "voice": "Stefan", "text": "Ich höre dich atmen." } ] },
+    { "id": "tuer_auf",        "group": "tuer",     "klang": "tuer",     "quelle": "Hinter der Tür", "parts": [ { "voice": "Stefan", "text": "Mach auf. Nur ganz kurz." } ] },
+    { "id": "tuer_zeit",       "group": "tuer",     "klang": "tuer",     "quelle": "Hinter der Tür", "parts": [ { "voice": "Stefan", "text": "Ist schon gut. Ich hab Zeit." } ] },
+    { "id": "tuer_licht",      "group": "tuer",     "klang": "tuer",     "quelle": "Hinter der Tür", "parts": [ { "voice": "Stefan", "text": "Unter deiner Tür ist Licht." } ] },
+
+    { "id": "tuer_platz",      "group": "story",    "klang": "tuer",     "quelle": "Hinter der Tür", "parts": [ { "voice": "Stefan", "text": "Platz vier. Die Sicherung ist raus. Mach auf." } ] },
+    { "id": "tuer_schluessel", "group": "story",    "klang": "tuer",     "quelle": "Hinter der Tür", "parts": [ { "voice": "Stefan", "text": "Ich hab einen Schlüssel. Ich wollte nur höflich sein." } ] },
+
+    { "id": "nebenan_wach",    "group": "nebenan",  "klang": "wand",     "quelle": "Nebenan", "parts": [ { "voice": "Katja", "text": "Hast du das auch gehört?" }, { "voice": "Stefan", "text": "Nein. Schlaf jetzt." } ] },
+    { "id": "nebenan_unten",   "group": "nebenan",  "klang": "wand",     "quelle": "Nebenan", "parts": [ { "voice": "Katja", "text": "Da stand heute wieder einer unten." }, { "voice": "Stefan", "text": "Dann guck halt nicht raus." } ] },
+    { "id": "nebenan_radio",   "group": "nebenan",  "klang": "wand",     "quelle": "Ein Radio nebenan", "parts": [ { "voice": "Hedda", "text": "Die Polizei bittet um Hinweise. Die junge Frau wurde zuletzt vor ihrer Wohnung gesehen." } ] },
+
+    { "id": "treppe_unten",    "group": "treppe",   "klang": "treppe",   "quelle": "Im Treppenhaus", "parts": [ { "voice": "Stefan", "text": "Ja. Ich bin unten." } ] },
+    { "id": "treppe_etage",    "group": "treppe",   "klang": "treppe",   "quelle": "Im Treppenhaus", "parts": [ { "voice": "Stefan", "text": "Zweiter Stock. Die Tür rechts." } ] },
+    { "id": "treppe_licht",    "group": "treppe",   "klang": "treppe",   "quelle": "Im Treppenhaus", "parts": [ { "voice": "Stefan", "text": "Nein, noch nicht. Da brennt noch Licht." } ] },
+    { "id": "treppe_minuten",  "group": "treppe",   "klang": "treppe",   "quelle": "Im Treppenhaus", "parts": [ { "voice": "Stefan", "text": "Gib mir zehn Minuten." } ] },
+
+    { "id": "rike_tuer",       "group": "fluestern", "klang": "fluester", "quelle": "Ein Flüstern", "parts": [ { "voice": "Katja", "text": "Mach nicht auf." } ] },
+    { "id": "rike_kamera",     "group": "fluestern", "klang": "fluester", "quelle": "Ein Flüstern", "parts": [ { "voice": "Katja", "text": "Sieh auf die Kameras." } ] },
+    { "id": "rike_haus",       "group": "fluestern", "klang": "fluester", "quelle": "Ein Flüstern", "parts": [ { "voice": "Katja", "text": "Er ist schon im Haus." } ] },
+    { "id": "rike_schrank",    "group": "fluestern", "klang": "fluester", "quelle": "Ein Flüstern", "parts": [ { "voice": "Katja", "text": "Nicht unter das Bett. In den Schrank." } ] }
+  ]
+}

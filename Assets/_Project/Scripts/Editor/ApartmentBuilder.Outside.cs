@@ -27,7 +27,9 @@ namespace Nachtschicht.EditorTools
             var b = new GeometryBatch();
             var random = new System.Random(41);
             BuildStreet(b);
+            outDark.Clear();
             BuildHouses(b, random);
+            var windows = new List<Vector4>(outDark); // die Häuser quer zählen nicht mit
             BuildStreetThings(b, random);
             BuildLitRoom(outside, b);
             b.Build(outside);
@@ -38,6 +40,7 @@ namespace Nachtschicht.EditorTools
 
             BuildSky(outside);
             BuildStreetLamps(outside);
+            BuildStreetLife(outside, windows);
             BuildOutsideLights(outside);
             Rain(outside);
         }
@@ -278,7 +281,11 @@ namespace Nachtschicht.EditorTools
                 {
                     bool lit = skipGlass != null && skipGlass(floor, i);
                     WindowParts(b, surround, openings[i], z, !lit);
-                    if (!lit) WindowDressing(b, random, openings[i], z);
+                    if (!lit)
+                    {
+                        WindowDressing(b, random, openings[i], z);
+                        outDark.Add(new Vector4(openings[i].x, (openings[i].bottom + openings[i].top) * 0.5f, z, openings[i].width));
+                    }
                 }
                 b.Box(outStone, new Vector3((x0 + x1) * 0.5f, y + 0.02f, z - 0.03f), new Vector3(x1 - x0, 0.11f, 0.1f));
             }

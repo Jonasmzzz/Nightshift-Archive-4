@@ -20,12 +20,14 @@ namespace Nachtschicht
 
         Image crosshair;
         TextMeshProUGUI prompt, thought, objective, toast, hint;
-        CanvasGroup content, promptGroup, thoughtGroup, toastGroup, objectiveGroup, peephole, fade, savedGroup;
+        CanvasGroup content, promptGroup, thoughtGroup, toastGroup, objectiveGroup, fade, savedGroup, subtitleGroup;
+        TextMeshProUGUI subtitle;
+        Coroutine subtitleRoutine;
         RectTransform promptBox;
         Coroutine thoughtRoutine, toastRoutine, savedRoutine;
         CanvasGroup countdownGroup, hiding, epilogue;
         TextMeshProUGUI countdownText, epilogueText;
-        RawImage peepholeView;
+        PeepholeView peephole;
 
         public string CurrentObjective { get; private set; } = "";
 
@@ -62,7 +64,8 @@ namespace Nachtschicht
 
             hiding = BuildHiding(canvas);
             hiding.transform.SetAsFirstSibling(); // Texte und Countdown bleiben lesbar
-            peephole = BuildPeephole(canvas);
+            peephole = PeepholeView.Create(canvas);
+            BuildSubtitle(canvas); // bleibt auch beim Blick durch den Spion lesbar
             fade = BuildFull(canvas, "Fade", Color.black);
 
             epilogue = BuildFull(canvas, "Nachsatz", new Color(0, 0, 0, 0));
@@ -132,6 +135,29 @@ namespace Nachtschicht
             toast.overflowMode = TextOverflowModes.Ellipsis;
         }
 
+        void BuildSubtitle(Transform parent)
+        {
+            var box = UIFactory.Rect("Untertitel", parent).Place(0.5f, 0, 0, 225, 1100, 70);
+            subtitleGroup = box.gameObject.AddComponent<CanvasGroup>();
+            subtitleGroup.alpha = 0;
+            subtitleGroup.blocksRaycasts = false;
+            var shade = UIFactory.Panel("Shade", box, new Color(0, 0, 0, 0.55f), false);
+            shade.sprite = UISprites.Shadow;
+            shade.type = Image.Type.Sliced;
+            shade.rectTransform.Stretch(-30, -30, -14, -14);
+            subtitle = UIFactory.Text(box, "", 23, new Color(0.8f, 0.83f, 0.88f), TextAlignmentOptions.Center);
+            subtitle.rectTransform.Stretch(16, 16, 0, 0);
+        }
+
+        /// <summary>Was eine Stimme sagt (eigene Zeile, damit sie keine Gedanken verdrängt).</summary>
+        public void Subtitle(string text, float seconds)
+        {
+            if (GameState.Ended) return;
+            if (subtitleRoutine != null) StopCoroutine(subtitleRoutine);
+            subtitle.text = text;
+            subtitleRoutine = StartCoroutine(ShowFor(subtitleGroup, seconds));
+        }
+
         void BuildThought(Transform parent)
         {
             var box = UIFactory.Rect("Thought", parent).Place(0.5f, 0, 0, 110, 1100, 120);
@@ -153,17 +179,6 @@ namespace Nachtschicht
             var group = img.gameObject.AddComponent<CanvasGroup>();
             group.alpha = 0;
             group.blocksRaycasts = false;
-            return group;
-        }
-
-        CanvasGroup BuildPeephole(Transform canvas)
-        {
-            var group = BuildFull(canvas, "Peephole", Color.black);
-            var view = UIFactory.Rect("View", group.transform).Place(0.5f, 0.5f, 0, 0, 1080, 1080);
-            peepholeView = view.gameObject.AddComponent<RawImage>();
-            peepholeView.raycastTarget = false;
-            var caption = UIFactory.Text(group.transform, "[E] / [ESC]  zurück", 22, new Color(1, 1, 1, 0.5f), TextAlignmentOptions.Center);
-            caption.rectTransform.Place(0.5f, 0, 0, 30, 600, 30);
             return group;
         }
 
@@ -255,6 +270,7 @@ namespace Nachtschicht
             note.anchoredPosition = seated ? new Vector2(-16, -6) : new Vector2(-32, -30);
             note.sizeDelta = new Vector2(460, seated ? 76 : 92);
             ((RectTransform)thoughtGroup.transform).anchoredPosition = new Vector2(0, seated ? -16 : 110);
+            ((RectTransform)subtitleGroup.transform).anchoredPosition = new Vector2(0, seated ? 62 : 225);
         }
 
         public void SetPrompt(string text)
@@ -296,35 +312,37 @@ namespace Nachtschicht
             savedRoutine = StartCoroutine(ShowFor(savedGroup, 2.2f));
         }
 
-        public void OpenPeephole()
+        /// <summary>Man beugt sich zur Linse; "looked" läuft, sobald man hindurchsieht.</summary>
+        public void OpenPeephole(Transform lens, System.Action looked)
         {
             var story = StoryDirector.Instance;
             bool someone = story != null && story.HasFlag("visitor") || Stalker.Instance != null && Stalker.Instance.IsAtDoor;
             var picture = someone && peepholeVisitor != null ? peepholeVisitor : peepholeImage;
-            peepholeView.texture = picture != null ? (Texture)picture : ProceduralImages.Get("spion");
-            GameState.Overlay = true;
-            peephole.alpha = 1;
+            peephole.Show(picture != null ? (Texture)picture : ProceduralImages.Get("spion"));
+            var player = FindAnyObjectByType<FirstPersonController>();
+            peephole.Open(lens, player.playerCamera, looked);
         }
 
         /// <summary>Jetzt steht doch jemand davor (Schreckmoment, während man noch schaut).</summary>
         public void ShowPeepholeVisitor()
         {
-            if (peepholeVisitor != null) peepholeView.texture = peepholeVisitor;
+            if (peepholeVisitor != null) peephole.Show(peepholeVisitor);
         }
 
         public bool ClosePeephole()
         {
             if (!GameState.Overlay) return false;
             if (GameState.Scare) return true;
-            GameState.Overlay = false;
-            peephole.alpha = 0;
+            peephole.Close(false);
             return true;
         }
 
         /// <summary>Räumt Hinweise weg, bevor die Schicht endet.</summary>
         public void HideForEnding()
         {
-            ClosePeephole();
+            peephole.Close(true);
+            if (subtitleRoutine != null) StopCoroutine(subtitleRoutine);
+            subtitleGroup.alpha = 0;
             if (thoughtRoutine != null) StopCoroutine(thoughtRoutine);
             if (toastRoutine != null) StopCoroutine(toastRoutine);
             thoughtGroup.alpha = toastGroup.alpha = promptGroup.alpha = countdownGroup.alpha = hiding.alpha = 0;

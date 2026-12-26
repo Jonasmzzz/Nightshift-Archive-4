@@ -127,7 +127,34 @@ namespace Nachtschicht
                 foreach (var o in overrides)
                     if (o.id == id && o.clip != null)
                         return clips[id] = o.clip;
+            // Gesprochenes liegt als Aufnahme bei, alles andere wird berechnet.
+            if (id.StartsWith(VoicePrefix)) return clips[id] = Resources.Load<AudioClip>("Stimmen/" + id.Substring(VoicePrefix.Length));
             return clips[id] = ProceduralAudio.Create(id);
+        }
+
+        const string VoicePrefix = "voice_";
+
+        /// <summary>Eine gesprochene Zeile ohne verstellte Tonhöhe. Gibt ihre Länge zurück (0 = fehlt).</summary>
+        public float PlayVoice(string id, Vector3 position, float volume)
+        {
+            var clip = Get(VoicePrefix + id);
+            if (clip == null) return 0;
+            var source = NewSource("Stimme " + id, position, 0.7f);
+            source.minDistance = 2.5f;
+            source.clip = clip;
+            source.volume = volume * EffectsGain(VoicePrefix + id);
+            source.Play();
+            Destroy(source.gameObject, clip.length + 0.3f);
+            return clip.length;
+        }
+
+        public Vector3 AnchorPosition(string anchorName, Vector3 fallback)
+        {
+            if (anchors != null)
+                foreach (var a in anchors)
+                    if (a.name == anchorName && a.transform != null)
+                        return a.transform.position;
+            return fallback;
         }
 
         public static void Play(string id, float volume = 1f, float pitch = 1f)
@@ -162,7 +189,7 @@ namespace Nachtschicht
         {
             // Schreckschläge ohne zusätzliche Dämpfung: nur die Regler des Spielers gelten.
             if (IsStinger(id)) return GameSettings.Tension.Value * GameSettings.Master.Value;
-            bool scary = id == "knock" || id == "sting" || id == "steps_hall" || id == "keys" || id == "tap"
+            bool scary = id.StartsWith(VoicePrefix) || id == "knock" || id == "sting" || id == "steps_hall" || id == "keys" || id == "tap"
                          || id == "door_open" || id == "siren" || id == "alarm";
             float channel = scary ? tensionVolume * GameSettings.Tension.Value : sfxVolume * GameSettings.Effects.Value;
             return channel * masterVolume * GameSettings.Master.Value;

@@ -28,9 +28,9 @@ Downloads (Modelle) vorher mit Name, Quelle und Größe bestätigen lassen.
 - [ ] **6. Story und Ende** – geht in U2 auf
 - [x] **7. Bilder in den Dateien** – in U4 erledigt
 - [x] **8. Plötzlich ist jemand da** – Jumpscares, an Handlungen gekoppelt (25.12.)
-- [ ] **9. Mehr Audio** – z. B. manchmal Stimmen, die reden
+- [x] **9. Mehr Audio** – 18 gesprochene Zeilen: Nachbarn, Treppenhaus, Flüstern, er vor der Tür (26.12., Abhören offen)
 - [x] **10. Hitboxen** – Zielhilfe, auch aus der Nähe (25.12.)
 - [x] **11. Fehler am PC** – Fenster bleiben auf der Arbeitsfläche (25.12.)
-- [ ] **12. Guckloch** – Rauschen und eine Animation, wie man hineinschaut
+- [x] **12. Guckloch** – man beugt sich zur Linse, rundes Bild mit Rauschen, Atmen und Treppenhaus-Brummen (26.12.)
 - [x] **Zusatz (25.12.)** – Geräusche mit Varianten und viel seltener, Haus und Treppenhaus mit echten Texturen und Modellen
-- [ ] **13. Draußen** – mehr Geschehen, Lichter gehen an und aus
+- [x] **13. Draußen** – Fenster gehen an und aus, Fernseher, Gestalt am Fenster, Auto, flackernde Laternen (26.12.)

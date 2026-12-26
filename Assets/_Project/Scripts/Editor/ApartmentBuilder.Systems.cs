@@ -102,6 +102,7 @@ namespace Nachtschicht.EditorTools
             story.filesJson = Json("files");
             story.mailsJson = Json("mails");
             story.chatsJson = Json("chats");
+            game.AddComponent<Voices>().player = Object.FindAnyObjectByType<FirstPersonController>();
             var audio = game.AddComponent<AudioManager>();
             audio.anchors = new[]
             {
