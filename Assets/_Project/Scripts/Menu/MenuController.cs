@@ -38,7 +38,15 @@ namespace Nachtschicht
         Image settingsDim;
         int tab;
         int listening = -1; // welche Taste gerade neu belegt wird
-        bool starting, loading;
+        bool starting, loading, splashing;
+        static bool splashShown; // nur beim Programmstart, nicht bei jeder Rückkehr ins Menü
+
+        // Im Editor bleiben statische Werte sonst vom letzten Testlauf stehen.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ForgetSplash() => splashShown = false;
+
+        /// <summary>Die offizielle Logodatei von NVIDIA, sobald sie unter Resources/Brand/NvidiaRtx liegt.</summary>
+        static Texture2D NvidiaLogo => Resources.Load<Texture2D>("Brand/NvidiaRtx");
 
         void Start()
         {
@@ -57,6 +65,9 @@ namespace Nachtschicht
             cover = black.gameObject.AddComponent<CanvasGroup>();
             cover.alpha = 0;
             cover.blocksRaycasts = false;
+
+            if (!splashShown) StartCoroutine(Splash());
+            splashShown = true;
 
             InputRouter.RegisterBack(100, Back);
             InputRouter.Unhandled += Pause;
@@ -155,7 +166,7 @@ namespace Nachtschicht
         void LateUpdate()
         {
             if (stage != null)
-                stage.Interactive = GameState.InMenu && !starting && !loading && mainMenu.alpha > 0
+                stage.Interactive = GameState.InMenu && !starting && !loading && !splashing && mainMenu.alpha > 0
                     && settings.alpha == 0 && confirm.alpha == 0 && licenses.alpha == 0;
             if (!GameState.InMenu) return;
             var at = stage != null ? stage.view : menuView;
@@ -330,6 +341,58 @@ namespace Nachtschicht
                 yield return null;
             }
             group.alpha = target;
+        }
+
+        // ---- Startbild ----
+
+        /// <summary>Wer DLSS ausliefert, muss NVIDIA beim Start nennen. Jede Taste überspringt.</summary>
+        IEnumerator Splash()
+        {
+            splashing = true;
+            var back = Layer("Startbild");
+            Show(back, true);
+            UIFactory.Panel("Schwarz", back.transform, Color.black).rectTransform.Stretch();
+
+            var content = UIFactory.Rect("Inhalt", back.transform).Stretch().gameObject.AddComponent<CanvasGroup>();
+            var root = content.transform;
+            var logo = NvidiaLogo;
+            if (logo != null) Logo(root, logo, 150).rectTransform.Place(0.5f, 0.5f, 0, 120, 150f * logo.width / logo.height, 150);
+            var name = UIFactory.Text(root, "<b>NVIDIA DLSS</b>", 64, Color.white, TextAlignmentOptions.Center);
+            name.rectTransform.Place(0.5f, 0.5f, 0, logo != null ? -20 : 20, 1200, 90);
+            var line = MenuStyle.Typed(root, "Dieses Spiel nutzt NVIDIA DLSS.", 24, MenuStyle.Muted, TextAlignmentOptions.Center);
+            line.rectTransform.Place(0.5f, 0.5f, 0, logo != null ? -90 : -50, 1200, 40);
+            var marks = MenuStyle.Typed(root, "NVIDIA, NVIDIA RTX und DLSS sind Marken der NVIDIA Corporation.", 17,
+                MenuStyle.Muted, TextAlignmentOptions.Center);
+            marks.rectTransform.Place(0.5f, 0, 0, 44, 1400, 30);
+
+            const float In = 0.6f, Hold = 2.2f, Out = 0.6f;
+            // Gedeckelt: das erste Bild nach dem Laden dauert lange und würde das Startbild verschlucken.
+            for (float t = 0; t < In + Hold; t += Mathf.Min(Time.unscaledDeltaTime, 0.05f))
+            {
+                content.alpha = Mathf.Clamp01(t / In);
+                if (t > 0.4f && Skipped()) break;
+                yield return null;
+            }
+            yield return Fade(back, 0, Out);
+            Destroy(back.gameObject);
+            splashing = false;
+        }
+
+        static bool Skipped()
+        {
+            var keys = UnityEngine.InputSystem.Keyboard.current;
+            var mouse = UnityEngine.InputSystem.Mouse.current;
+            return keys != null && keys.anyKey.wasPressedThisFrame || mouse != null && mouse.leftButton.wasPressedThisFrame;
+        }
+
+        /// <summary>Das Logo unverändert: weder gefärbt noch verzerrt, so verlangt es NVIDIA.</summary>
+        static RawImage Logo(Transform parent, Texture2D logo, float height)
+        {
+            var image = UIFactory.Rect("Logo", parent).gameObject.AddComponent<RawImage>();
+            image.texture = logo;
+            image.raycastTarget = false;
+            image.rectTransform.sizeDelta = new Vector2(height * logo.width / logo.height, height);
+            return image;
         }
 
         // ---- Aufbau ----
@@ -549,6 +612,13 @@ namespace Nachtschicht
                 {
                     Flush();
                     Plain(UIFactory.Text(content, "\n" + line.Substring(3), 27, MenuStyle.PaperLit));
+                    var logo = NvidiaLogo;
+                    if (logo != null && line.Contains("NVIDIA"))
+                    {
+                        var holder = UIFactory.Rect("Logozeile", content);
+                        UIFactory.Height(holder, 70);
+                        Logo(holder, logo, 60).rectTransform.Place(0, 0.5f, 0, 0, 60f * logo.width / logo.height, 60);
+                    }
                     continue;
                 }
                 block.Append(line).Append('\n');
