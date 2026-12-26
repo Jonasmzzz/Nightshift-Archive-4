@@ -1,6 +1,5 @@
 using System.Collections;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace Nachtschicht
 {
@@ -125,8 +124,7 @@ namespace Nachtschicht
         {
             if (!GameState.Seated || moving || GameState.Blocked || GameState.Ended || overShoulderTarget == null) return;
 
-            var kb = Keyboard.current;
-            bool wantsLook = kb != null && kb.qKey.isPressed && !GameState.TextEntry;
+            bool wantsLook = KeyBinds.Held(KeyBinds.Bind.LookBack) && !GameState.TextEntry;
             float before = lookBack;
             lookBack = Mathf.MoveTowards(lookBack, wantsLook ? 1 : 0, Time.deltaTime * 2.5f);
             if (before == 0 && lookBack == 0) return;

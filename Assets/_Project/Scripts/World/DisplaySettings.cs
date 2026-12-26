@@ -12,14 +12,17 @@ namespace Nachtschicht
         public Camera mainCamera;
         public Volume volume;
 
-        static readonly int[] FrameLimits = { 60, 120, 144, -1 };
-
         ColorAdjustments color;
         FilmGrain grain;
         Vignette vignette;
         ChromaticAberration aberration;
         MotionBlur motionBlur;
-        float baseExposure, baseGrain, baseVignette;
+        Bloom bloom;
+        float baseExposure, baseContrast, baseGrain, baseVignette;
+
+        ScriptableRendererFeature occlusion;
+        bool originalOcclusion;
+        AnisotropicFiltering originalAniso;
 
         readonly Dictionary<Light, LightShadows> shadows = new Dictionary<Light, LightShadows>();
         UniversalRenderPipelineAsset pipeline;
@@ -39,7 +42,12 @@ namespace Nachtschicht
         {
             // "profile" liefert eine Kopie, das Asset selbst bleibt unverändert.
             var profile = volume.profile;
-            if (profile.TryGet(out color)) baseExposure = color.postExposure.value;
+            if (profile.TryGet(out color))
+            {
+                baseExposure = color.postExposure.value;
+                baseContrast = color.contrast.value;
+            }
+            profile.TryGet(out bloom);
             if (profile.TryGet(out grain)) baseGrain = grain.intensity.value;
             if (profile.TryGet(out vignette)) baseVignette = vignette.intensity.value;
             profile.TryGet(out aberration);
@@ -50,6 +58,12 @@ namespace Nachtschicht
             pipeline = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
             if (pipeline != null) originalScale = pipeline.renderScale;
             originalVSync = QualitySettings.vSyncCount;
+            originalAniso = QualitySettings.anisotropicFiltering;
+            if (pipeline != null)
+                foreach (var data in pipeline.rendererDataList)
+                    foreach (var feature in data.rendererFeatures)
+                        if (feature != null && feature.GetType().Name == "ScreenSpaceAmbientOcclusion") occlusion = feature;
+            if (occlusion != null) originalOcclusion = occlusion.isActive;
             originalHdr = HDROutputSettings.main.available && HDROutputSettings.main.active;
 
             var shader = Resources.Load<Shader>("Shaders/NsRetro");
@@ -71,6 +85,8 @@ namespace Nachtschicht
             // Im Editor würden diese Werte sonst über das Spielende hinaus bestehen bleiben.
             if (pipeline != null) pipeline.renderScale = originalScale;
             QualitySettings.vSyncCount = originalVSync;
+            QualitySettings.anisotropicFiltering = originalAniso;
+            if (occlusion != null) occlusion.SetActive(originalOcclusion);
             SetHdr(originalHdr);
             if (retro != null) Destroy(retro.material);
         }
@@ -124,38 +140,45 @@ namespace Nachtschicht
 
         void Apply()
         {
-            if (color != null) color.postExposure.Override(baseExposure + GameSettings.Brightness.Value * 0.9f);
+            if (color != null)
+            {
+                color.postExposure.Override(baseExposure + GameSettings.Brightness.Value * 0.9f);
+                color.contrast.Override(baseContrast + GameSettings.Contrast.Value * 25f);
+            }
             if (grain != null) grain.intensity.Override(Mathf.Clamp01(baseGrain * GameSettings.FilmGrain.Value * 2f));
             if (vignette != null) vignette.intensity.Override(Mathf.Clamp01(baseVignette * GameSettings.Vignette.Value * 2f));
             if (aberration != null) aberration.active = GameSettings.Aberration.On;
             if (motionBlur != null) motionBlur.active = GameSettings.MotionBlur.On;
+            if (bloom != null) bloom.active = GameSettings.Bloom.On;
+            if (occlusion != null) occlusion.SetActive(GameSettings.AmbientOcclusion.On);
+            QualitySettings.anisotropicFiltering = GameSettings.Anisotropic.On
+                ? AnisotropicFiltering.ForceEnable : AnisotropicFiltering.Disable;
 
-            int quality = Mathf.RoundToInt(GameSettings.Quality.Value);
-            mainCamera.GetUniversalAdditionalCameraData().antialiasing = quality == 2
+            int smoothing = Mathf.RoundToInt(GameSettings.AntiAliasing.Value);
+            mainCamera.GetUniversalAdditionalCameraData().antialiasing = smoothing == 2
                 ? AntialiasingMode.SubpixelMorphologicalAntiAliasing
-                : AntialiasingMode.FastApproximateAntialiasing;
+                : smoothing == 1 ? AntialiasingMode.FastApproximateAntialiasing : AntialiasingMode.None;
             // Mit DLSS/FSR bestimmt deren Stufe die Auflösung.
             if (pipeline != null)
-                pipeline.renderScale = Upscaler.Current != Upscaler.Off ? 1f : quality == 0 ? 0.7f : quality == 1 ? 0.85f : 1f;
+                pipeline.renderScale = Upscaler.Current != Upscaler.Off ? 1f : GameSettings.RenderScale.Value;
             upscaled = null; // beim nächsten Bild neu setzen
 
+            int shadowLevel = Mathf.RoundToInt(GameSettings.Shadows.Value);
             foreach (var pair in shadows)
             {
                 if (pair.Key == null) continue;
-                pair.Key.shadows = pair.Value == LightShadows.None || quality == 0 ? LightShadows.None
-                    : quality == 1 ? LightShadows.Hard : pair.Value;
+                pair.Key.shadows = pair.Value == LightShadows.None || shadowLevel == 0 ? LightShadows.None
+                    : shadowLevel == 1 ? LightShadows.Hard : pair.Value;
             }
 
             QualitySettings.vSyncCount = GameSettings.VSync.On ? 1 : 0;
-            Application.targetFrameRate = GameSettings.VSync.On ? -1
-                : FrameLimits[Mathf.RoundToInt(GameSettings.FrameLimit.Value)];
+            int cap = Mathf.RoundToInt(GameSettings.FrameCap.Value);
+            Application.targetFrameRate = GameSettings.VSync.On ? -1 : cap == 0 ? DisplayModes.DesktopHertz : cap;
+            DisplayModes.Apply();
 
             SetHdr(GameSettings.Hdr.On);
             if (HDROutputSettings.main.available && HDROutputSettings.main.active)
                 HDROutputSettings.main.paperWhiteNits = GameSettings.HdrBrightness.Value;
-
-            if (!Application.isEditor)
-                Screen.fullScreenMode = GameSettings.Fullscreen.On ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed;
 
             if (!GameState.Seated && !GameState.InMenu) mainCamera.fieldOfView = GameSettings.FieldOfView.Value;
         }

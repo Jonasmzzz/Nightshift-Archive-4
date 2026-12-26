@@ -63,7 +63,7 @@ namespace Nachtschicht
             edge.texture = rim;
             edge.raycastTarget = false;
 
-            var text = UIFactory.Text(transform, "[E] / [ESC]  zurück", 22, new Color(1, 1, 1, 0.5f), TMPro.TextAlignmentOptions.Center);
+            var text = UIFactory.Text(transform, $"[{KeyBinds.Name(KeyBinds.Bind.Interact)}] / [ESC]  zurück", 22, new Color(1, 1, 1, 0.5f), TMPro.TextAlignmentOptions.Center);
             text.rectTransform.Place(0.5f, 0, 0, 30, 600, 30);
             caption = text.gameObject.AddComponent<CanvasGroup>();
         }

@@ -1,9 +1,8 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace Nachtschicht
 {
-    /// <summary>Raycast aus der Bildmitte; zeigt den Hinweis und löst mit [E] aus.</summary>
+    /// <summary>Raycast aus der Bildmitte; zeigt den Hinweis und löst mit der Benutzen-Taste aus.</summary>
     public class Interactor : MonoBehaviour
     {
         public Camera playerCamera;
@@ -20,8 +19,7 @@ namespace Nachtschicht
         {
             var hud = HUD.Instance;
             if (hud == null) return;
-            var kb = Keyboard.current;
-            bool pressed = kb != null && kb.eKey.wasPressedThisFrame;
+            bool pressed = KeyBinds.Down(KeyBinds.Bind.Interact);
 
             if (GameState.Blocked || GameState.Scare)
             {

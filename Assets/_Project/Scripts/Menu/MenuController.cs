@@ -26,16 +26,17 @@ namespace Nachtschicht
         static readonly Color ButtonColor = new Color(0.12f, 0.14f, 0.18f, 0.88f);
         static readonly Color PanelColor = new Color(0.055f, 0.066f, 0.09f, 0.97f);
 
-        static readonly string[] Tabs = { "Ton", "Steuerung", "Bild", "Grafik" };
+        static readonly string[] Tabs = { "Ton", "Spiel", "Tasten", "Anzeige", "Grafik", "Bild" };
 
         Transform canvas;
         CanvasGroup mainMenu, pauseMenu, settings, confirm, cover;
         RectTransform rows;
-        readonly TapeButton[] tabButtons = new TapeButton[4];
+        readonly TapeButton[] tabButtons = new TapeButton[6];
         TapeButton resumeTape;
         TextMeshProUGUI pauseNote;
         Image settingsDim;
         int tab;
+        int listening = -1; // welche Taste gerade neu belegt wird
         bool starting, loading;
 
         void Start()
@@ -87,7 +88,35 @@ namespace Nachtschicht
             if (!starting) cover.alpha = 0; // kein Spielstand: im Menü bleiben
         }
 
-        void OnDestroy() => InputRouter.Unhandled -= Pause;
+        void OnDestroy()
+        {
+            InputRouter.Unhandled -= Pause;
+            AudioListener.volume = 1;
+        }
+
+        // Wer wegklickt, soll nichts verpassen und niemanden stören. Im Editor wäre das nur lästig.
+        void OnApplicationFocus(bool focus)
+        {
+            if (Application.isEditor) return;
+            bool quiet = GameSettings.BackgroundPause.On;
+            AudioListener.volume = focus || !quiet ? 1 : 0;
+            if (!focus && quiet && pauseMenu != null && !GameState.InMenu && !GameState.Paused) Pause();
+        }
+
+        void Update()
+        {
+            if (listening < 0) return;
+            var keys = UnityEngine.InputSystem.Keyboard.current;
+            if (keys == null) return;
+            foreach (var key in keys.allKeys)
+            {
+                if (key == null || !key.wasPressedThisFrame || !KeyBinds.Allowed(key.keyCode)) continue;
+                KeyBinds.Set((KeyBinds.Bind)listening, key.keyCode);
+                listening = -1;
+                ShowTab(tab);
+                break;
+            }
+        }
 
         /// <summary>Eine Kassette wurde gewählt: 0 Fortsetzen, 1 Neue Schicht, 2 Einstellungen, 3 Beenden.</summary>
         void Choose(int index)
@@ -216,6 +245,12 @@ namespace Nachtschicht
 
         bool Back()
         {
+            if (listening >= 0)
+            {
+                listening = -1;
+                ShowTab(tab);
+                return true;
+            }
             if (confirm.alpha > 0)
             {
                 ShowConfirm(false);
@@ -248,6 +283,7 @@ namespace Nachtschicht
 
         void CloseSettings()
         {
+            listening = -1;
             GameSettings.Save();
             Show(settings, false);
             mainMenu.alpha = mainMenu.gameObject.activeSelf ? 1 : 0;
@@ -465,7 +501,12 @@ namespace Nachtschicht
             for (int i = 0; i < Tabs.Length; i++)
             {
                 int index = i;
-                tabButtons[i] = MenuStyle.Tape(root, Tabs[i].ToUpper(), i, 96 + i * 300, -236, 268, 82, () => ShowTab(index));
+                tabButtons[i] = MenuStyle.Tape(root, Tabs[i].ToUpper(), i, 96 + i * 206, -236, 196, 82, () =>
+                {
+                    listening = -1;
+                    ShowTab(index);
+                });
+                tabButtons[i].push = new Vector2(0, 10);
             }
 
             rows = UIFactory.Rect("Rows", root).Place(0, 1, 96, -344, 880, 540);
@@ -486,46 +527,126 @@ namespace Nachtschicht
             for (int i = 0; i < tabButtons.Length; i++) tabButtons[i].Marked = i == index;
 
             UIFactory.Clear(rows);
-            int row = 0;
-            Func<float, string> percent = v => Mathf.RoundToInt(v * 100) + " %";
+            if (index == 0) SoundRows();
+            else if (index == 1) GameRows();
+            else if (index == 2) KeyRows();
+            else if (index == 3) ScreenRows();
+            else if (index == 4) GraphicsRows();
+            else PictureRows();
+        }
 
-            if (index == 0)
+        static string Percent(float v) => Mathf.RoundToInt(v * 100) + " %";
+        static string Signed(float v) => (v > 0.005f ? "+" : "") + Mathf.RoundToInt(v * 100);
+
+        void SoundRows()
+        {
+            int row = 0;
+            SliderRow(row++, "Gesamtlautstärke", GameSettings.Master, Percent);
+            SliderRow(row++, "Umgebung (Regen, Lüfter)", GameSettings.Ambience, Percent);
+            SliderRow(row++, "Effekte (Klicks, Handy, Schritte)", GameSettings.Effects, Percent);
+            SliderRow(row++, "Grusel (Klopfen, Schreckmomente)", GameSettings.Tension, Percent);
+            SliderRow(row++, "Musik", GameSettings.Music, Percent);
+            ToggleRow(row++, "Im Hintergrund pausieren", GameSettings.BackgroundPause);
+        }
+
+        void GameRows()
+        {
+            int row = 0;
+            SliderRow(row++, "Mausempfindlichkeit", GameSettings.MouseSensitivity, v => v.ToString("0.00") + "×");
+            ToggleRow(row++, "Y-Achse umkehren", GameSettings.InvertY);
+            SliderRow(row++, "Sichtfeld", GameSettings.FieldOfView, v => Mathf.RoundToInt(v) + "°");
+            ToggleRow(row++, "Kopfwackeln beim Gehen", GameSettings.HeadBob);
+            ChoiceRow(row++, "Rennen", GameSettings.RunToggle, "Halten", "Tippen");
+            ToggleRow(row++, "Fadenkreuz", GameSettings.Crosshair);
+            ToggleRow(row++, "Tastenhinweise unten", GameSettings.Hints);
+            ToggleRow(row++, "Aufgabe anzeigen", GameSettings.Objective);
+            ToggleRow(row++, "Weniger Flackern", GameSettings.CalmLight);
+        }
+
+        void KeyRows()
+        {
+            int row = 0;
+            for (; row < KeyBinds.Labels.Length; row++)
             {
-                SliderRow(row++, "Gesamtlautstärke", GameSettings.Master, percent);
-                SliderRow(row++, "Umgebung (Regen, Lüfter)", GameSettings.Ambience, percent);
-                SliderRow(row++, "Effekte (Klicks, Handy, Schritte)", GameSettings.Effects, percent);
-                SliderRow(row++, "Grusel (Klopfen, Schreckmomente)", GameSettings.Tension, percent);
-                SliderRow(row++, "Musik", GameSettings.Music, percent);
+                int bind = row;
+                var line = Row(row, KeyBinds.Labels[row]);
+                var button = Label(line, -16, 270, () =>
+                {
+                    listening = bind;
+                    ShowTab(tab);
+                });
+                Paint(button, listening == bind ? "TASTE DRÜCKEN …" : KeyBinds.Name((KeyBinds.Bind)bind), listening == bind);
             }
-            else if (index == 1)
+            var note = MenuStyle.Typed(rows, "Anklicken, dann die neue Taste drücken. ESC bricht ab.", 19, MenuStyle.Muted,
+                TextAlignmentOptions.TopLeft);
+            note.rectTransform.Place(0, 1, 16, -row * RowHeight - 14, 860, 30);
+        }
+
+        void ScreenRows()
+        {
+            int row = 0;
+            var monitors = DisplayModes.Monitors();
+            if (monitors.Count > 1)
             {
-                SliderRow(row++, "Mausempfindlichkeit", GameSettings.MouseSensitivity, v => v.ToString("0.00") + "×");
-                ToggleRow(row++, "Y-Achse umkehren", GameSettings.InvertY);
-                ToggleRow(row++, "Kopfwackeln beim Gehen", GameSettings.HeadBob);
-                SliderRow(row++, "Sichtfeld", GameSettings.FieldOfView, v => Mathf.RoundToInt(v) + "°");
-                var keys = MenuStyle.Typed(rows,
-                    "WASD gehen  ·  Shift schneller  ·  E benutzen  ·  Tab Handy\nESC / Rechtsklick zurück  ·  Q am PC: über die Schulter schauen",
-                    20, MenuStyle.Muted, TextAlignmentOptions.TopLeft);
-                keys.rectTransform.Place(0, 1, 16, -row * RowHeight - 36, 860, 80);
+                int now = DisplayModes.CurrentMonitor(monitors);
+                var names = new string[monitors.Count];
+                for (int i = 0; i < names.Length; i++)
+                    names[i] = $"{i + 1}: {monitors[i].name} ({Mathf.RoundToInt((float)monitors[i].refreshRate.value)} Hz)";
+                Selector(row++, "Monitor", names, now, i =>
+                {
+                    DisplayModes.MoveTo(monitors[i]);
+                    StartCoroutine(Refresh());
+                });
             }
-            else if (index == 2)
+            ChoiceRow(row++, "Fenstermodus", GameSettings.WindowMode, new[] { 0, 1, 2 },
+                new[] { "Randlos", "Vollbild", "Fenster" }, DisplayModes.Mode, () => ShowTab(tab));
+
+            if (DisplayModes.Mode == DisplayModes.Borderless)
+                Note(row++, "Auflösung", $"wie Windows ({DisplayModes.Native.x} × {DisplayModes.Native.y})");
+            else
             {
-                SliderRow(row++, "Helligkeit", GameSettings.Brightness, v => (v > 0.005f ? "+" : "") + Mathf.RoundToInt(v * 100));
-                ChoiceRow(row++, "Retro-Filter", GameSettings.Retro, "Aus", "Kassette", "Pixel");
-                ToggleRow(row++, "Rauschen und Bandzeilen", GameSettings.Vhs);
-                SliderRow(row++, "Filmkorn", GameSettings.FilmGrain, percent);
-                SliderRow(row++, "Randabdunklung", GameSettings.Vignette, percent);
-                ToggleRow(row++, "Farbsäume (Linsenfehler)", GameSettings.Aberration);
-                ToggleRow(row++, "Bewegungsunschärfe", GameSettings.MotionBlur);
-                ToggleRow(row++, "Scanlines auf dem Monitor", GameSettings.Scanlines);
+                var sizes = DisplayModes.Sizes();
+                Selector(row++, "Auflösung", sizes.ConvertAll(v => v.x + " × " + v.y).ToArray(), sizes.IndexOf(DisplayModes.Size), i =>
+                {
+                    GameSettings.Height.Value = sizes[i].y;
+                    GameSettings.Width.Value = sizes[i].x;
+                });
             }
-            else GraphicsRows();
+            if (DisplayModes.Mode != DisplayModes.Exclusive)
+                Note(row++, "Bildwiederholrate", $"wie Windows ({DisplayModes.DesktopHertz} Hz)");
+            else
+            {
+                var rates = DisplayModes.Rates();
+                Selector(row++, "Bildwiederholrate", rates.ConvertAll(r => r + " Hz").ToArray(), rates.IndexOf(DisplayModes.Hertz),
+                    i => GameSettings.RefreshRate.Value = rates[i]);
+            }
+
+            ToggleRow(row++, "VSync", GameSettings.VSync);
+            int[] caps = { 0, 30, 60, 90, 120, 144, 165, 200, 240, -1 };
+            var capNames = Array.ConvertAll(caps, c => c == 0 ? "Wie Monitor" : c < 0 ? "Unbegrenzt" : c + " FPS");
+            Selector(row++, "Bildrate (ohne VSync)", capNames,
+                Mathf.Max(0, Array.IndexOf(caps, Mathf.RoundToInt(GameSettings.FrameCap.Value))), i => GameSettings.FrameCap.Value = caps[i]);
+            ToggleRow(row++, "FPS anzeigen", GameSettings.ShowFps);
+
+            if (HDROutputSettings.main.available)
+            {
+                ToggleRow(row++, "HDR", GameSettings.Hdr);
+                SliderRow(row++, "HDR-Helligkeit", GameSettings.HdrBrightness, v => Mathf.RoundToInt(v) + " nit");
+            }
+            else Note(row++, "HDR", "Bildschirm oder Windows ohne HDR");
+        }
+
+        /// <summary>Nach dem Wechsel des Monitors stimmen Auflösung und Hertz erst ein paar Bilder später.</summary>
+        IEnumerator Refresh()
+        {
+            yield return new WaitForSecondsRealtime(0.5f);
+            if (settings.alpha > 0 && tab == 3) ShowTab(tab);
         }
 
         void GraphicsRows()
         {
             int row = 0;
-            ChoiceRow(row++, "Qualität", GameSettings.Quality, "Niedrig", "Mittel", "Hoch");
+            Presets(row++);
 
             var values = new List<int> { Upscaler.Off };
             var names = new List<string> { "Aus" };
@@ -544,23 +665,88 @@ namespace Nachtschicht
             if (Upscaler.Current != Upscaler.Off)
                 ChoiceRow(row++, "Stufe", GameSettings.UpscaleLevel, Upscaler.Current == Upscaler.Dlss ? "DLAA" : "Voll",
                     "Qualität", "Mittel", "Schnell");
-
-            if (HDROutputSettings.main.available)
-            {
-                ToggleRow(row++, "HDR", GameSettings.Hdr);
-                SliderRow(row++, "HDR-Helligkeit", GameSettings.HdrBrightness, v => Mathf.RoundToInt(v) + " nit");
-            }
             else
             {
-                var none = MenuStyle.Typed(Row(row++, "HDR"), "Bildschirm oder Windows ohne HDR", 19, MenuStyle.Muted,
-                    TextAlignmentOptions.MidlineRight);
-                none.rectTransform.Place(1, 0.5f, -16, 0, 560, 40);
+                SliderRow(row++, "Renderauflösung", GameSettings.RenderScale, Percent);
+                ChoiceRow(row++, "Kantenglättung", GameSettings.AntiAliasing, "Aus", "FXAA", "SMAA");
             }
 
-            ToggleRow(row++, "Vollbild", GameSettings.Fullscreen);
-            ToggleRow(row++, "VSync", GameSettings.VSync);
-            ChoiceRow(row++, "Bildrate ohne VSync", GameSettings.FrameLimit, "60", "120", "144", "Frei");
-            ToggleRow(row++, "FPS anzeigen", GameSettings.ShowFps);
+            ChoiceRow(row++, "Schatten", GameSettings.Shadows, "Aus", "Hart", "Weich");
+            ToggleRow(row++, "Umgebungsverdeckung", GameSettings.AmbientOcclusion);
+            ToggleRow(row++, "Leuchteffekt (Bloom)", GameSettings.Bloom);
+            ToggleRow(row++, "Scharfe Texturen (anisotrop)", GameSettings.Anisotropic);
+            ToggleRow(row++, "Bewegungsunschärfe", GameSettings.MotionBlur);
+        }
+
+        /// <summary>Drei fertige Pakete; wer einzeln etwas ändert, hat keines davon mehr.</summary>
+        void Presets(int index)
+        {
+            var packs = new[] // Schatten, Verdeckung, Kantenglättung, Renderauflösung
+            {
+                new[] { 0f, 0f, 1f, 0.7f }, new[] { 1f, 1f, 1f, 0.85f }, new[] { 2f, 1f, 2f, 1f }
+            };
+            var options = new[]
+                { GameSettings.Shadows, GameSettings.AmbientOcclusion, GameSettings.AntiAliasing, GameSettings.RenderScale };
+            int selected = Array.FindIndex(packs, pack =>
+            {
+                for (int i = 0; i < pack.Length; i++)
+                    if (Mathf.Abs(options[i].Value - pack[i]) > 0.01f) return false;
+                return true;
+            });
+
+            var row = Row(index, "Voreinstellung");
+            var names = new[] { "NIEDRIG", "MITTEL", "HOCH" };
+            for (int i = 0; i < names.Length; i++)
+            {
+                int choice = i;
+                Paint(Label(row, -16 - (names.Length - 1 - i) * 134, 126, () =>
+                {
+                    for (int k = 0; k < options.Length; k++) options[k].Value = packs[choice][k];
+                    ShowTab(tab);
+                }), names[i], i == selected);
+            }
+        }
+
+        void PictureRows()
+        {
+            int row = 0;
+            SliderRow(row++, "Helligkeit", GameSettings.Brightness, Signed);
+            SliderRow(row++, "Kontrast", GameSettings.Contrast, Signed);
+            ChoiceRow(row++, "Retro-Filter", GameSettings.Retro, "Aus", "Kassette", "Pixel");
+            ToggleRow(row++, "Rauschen und Bandzeilen", GameSettings.Vhs);
+            SliderRow(row++, "Filmkorn", GameSettings.FilmGrain, Percent);
+            SliderRow(row++, "Randabdunklung", GameSettings.Vignette, Percent);
+            ToggleRow(row++, "Farbsäume (Linsenfehler)", GameSettings.Aberration);
+            ToggleRow(row++, "Scanlines auf dem Monitor", GameSettings.Scanlines);
+        }
+
+        /// <summary>Eine Zeile, an der es gerade nichts zu wählen gibt.</summary>
+        void Note(int index, string label, string text)
+        {
+            var note = MenuStyle.Typed(Row(index, label), text, 19, MenuStyle.Muted, TextAlignmentOptions.MidlineRight);
+            note.rectTransform.Place(1, 0.5f, -16, 0, 560, 40);
+        }
+
+        /// <summary>Für lange Listen: mit den Pfeilen durchblättern.</summary>
+        void Selector(int index, string label, string[] names, int current, Action<int> set)
+        {
+            var row = Row(index, label);
+            current = Mathf.Clamp(current, 0, names.Length - 1);
+            var value = MenuStyle.Hand(row, names[current].ToUpper(), 21, MenuStyle.PaperLit);
+            value.rectTransform.Place(1, 0.5f, -70, 0, 292, 40);
+            value.enableAutoSizing = true;
+            value.fontSizeMin = 13;
+            value.fontSizeMax = 21;
+            value.textWrappingMode = TextWrappingModes.NoWrap;
+
+            void Step(int by)
+            {
+                current = (current + by + names.Length) % names.Length;
+                value.text = names[current].ToUpper();
+                set(current);
+            }
+            Paint(Label(row, -368, 46, () => Step(-1)), "<", true);
+            Paint(Label(row, -16, 46, () => Step(1)), ">", true);
         }
 
         const float RowHeight = 58;

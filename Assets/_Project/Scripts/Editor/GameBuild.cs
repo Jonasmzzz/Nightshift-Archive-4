@@ -20,7 +20,7 @@ namespace Nachtschicht.EditorTools
             "Meldet Windows \"Der Computer wurde durch Windows geschützt\":\r\n" +
             "\"Weitere Informationen\" und dann \"Trotzdem ausführen\".\r\n\r\n" +
             "Am besten mit Kopfhörern und im Dunkeln. Achtung: plötzlich sehr laute Schreckmomente.\r\n\r\n" +
-            "WASD gehen, Maus umsehen, E benutzen, Tab Handy, Esc aufstehen/Pause.\r\n";
+            "WASD gehen, Maus umsehen, E benutzen, Tab Handy, Esc aufstehen/Pause. Tasten in den Einstellungen änderbar.\r\n";
 
         [MenuItem("Nachtschicht/Windows-Spiel bauen")]
         public static void Build()

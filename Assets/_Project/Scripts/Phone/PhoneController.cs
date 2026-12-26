@@ -542,7 +542,7 @@ namespace Nachtschicht
             var kb = Keyboard.current;
             if (kb != null && !GameState.TextEntry && !GameState.Blocked)
             {
-                if (kb.tabKey.wasPressedThisFrame)
+                if (KeyBinds.Down(KeyBinds.Bind.Phone))
                 {
                     if (GameState.PhoneOpen) Close();
                     else Open();
@@ -573,7 +573,7 @@ namespace Nachtschicht
             int unread = UnreadCount;
             bool showBadge = !GameState.PhoneOpen && !GameState.Ended && !GameState.Blocked && unread > 0;
             badgeBack.gameObject.SetActive(showBadge);
-            if (showBadge) badge.text = $"<b>TAB</b>  Handy  <color=#6fd0ff>({unread} neu)</color>";
+            if (showBadge) badge.text = $"<b>{KeyBinds.Name(KeyBinds.Bind.Phone)}</b>  Handy  <color=#6fd0ff>({unread} neu)</color>";
             if (GameState.Ended) Close();
 
             if (GameState.PhoneOpen && current != null) current.unread = 0;

@@ -44,42 +44,64 @@ namespace Nachtschicht
         public static readonly Option Effects = new Option("effects", 1f);
         public static readonly Option Tension = new Option("tension", 0.9f);
         public static readonly Option Music = new Option("music", 0.8f);
+        public static readonly Option BackgroundPause = new Option("bgPause", 1);
 
-        // Steuerung
+        // Spiel
         public static readonly Option MouseSensitivity = new Option("mouse", 1f, 0.2f, 3f);
         public static readonly Option InvertY = new Option("invertY", 0);
         public static readonly Option HeadBob = new Option("headBob", 1);
         public static readonly Option FieldOfView = new Option("fov", 68, 55, 90);
+        public static readonly Option RunToggle = new Option("runToggle", 0);
+        public static readonly Option Crosshair = new Option("crosshair", 1);
+        public static readonly Option Hints = new Option("hints", 1);
+        public static readonly Option Objective = new Option("objective", 1);
+        public static readonly Option CalmLight = new Option("calmLight", 0);
+
+        // Anzeige
+        public static readonly Option WindowMode = new Option("windowMode", 0, 0, 2);   // randlos, Vollbild, Fenster
+        public static readonly Option Width = new Option("resW", 0, 0, 16000);          // 0 = wie der Bildschirm
+        public static readonly Option Height = new Option("resH", 0, 0, 16000);
+        public static readonly Option RefreshRate = new Option("hz", 0, 0, 1000);       // 0 = höchste
+        public static readonly Option VSync = new Option("vsync", 1);
+        public static readonly Option FrameCap = new Option("fpsCap", 0, -1, 1000);     // 0 = wie der Bildschirm, -1 = frei
+        public static readonly Option ShowFps = new Option("showFps", 0);
+        public static readonly Option Hdr = new Option("hdr", 0);
+        public static readonly Option HdrBrightness = new Option("hdrNits", 200, 100, 400);
 
         // Grafik
+        public static readonly Option Upscaling = new Option("upscaler", 1, 0, 2);        // aus, DLSS, FSR
+        public static readonly Option UpscaleLevel = new Option("upscaleLevel", 0, 0, 3); // voll, Qualität, Mittel, Schnell
+        public static readonly Option RenderScale = new Option("renderScale", 1, 0.5f, 1);
+        public static readonly Option AntiAliasing = new Option("aa", 2, 0, 2);           // aus, FXAA, SMAA
+        public static readonly Option Shadows = new Option("shadows", 2, 0, 2);           // aus, hart, weich
+        public static readonly Option AmbientOcclusion = new Option("ao", 1);
+        public static readonly Option Bloom = new Option("bloom", 1);
+        public static readonly Option Anisotropic = new Option("aniso", 1);
+        public static readonly Option MotionBlur = new Option("motionBlur", 0);
+
+        // Bild
         public static readonly Option Brightness = new Option("brightness", 0, -1, 1);
-        public static readonly Option Quality = new Option("quality", 2, 0, 2);
+        public static readonly Option Contrast = new Option("contrast", 0, -1, 1);
+        public static readonly Option Retro = new Option("retro", 1, 0, 2);               // aus, Kassette, Pixel
+        public static readonly Option Vhs = new Option("vhs", 1);
         public static readonly Option FilmGrain = new Option("grain", 0.4f);
         public static readonly Option Vignette = new Option("vignette", 0.5f);
         public static readonly Option Aberration = new Option("aberration", 1);
         public static readonly Option Scanlines = new Option("scanlines", 1);
-        public static readonly Option Vhs = new Option("vhs", 1);
-        public static readonly Option Fullscreen = new Option("fullscreen", 1);
-        public static readonly Option VSync = new Option("vsync", 1);
-        public static readonly Option Retro = new Option("retro", 1, 0, 2);               // aus, Kassette, Pixel
-        public static readonly Option MotionBlur = new Option("motionBlur", 0);
-        public static readonly Option Upscaling = new Option("upscaler", 1, 0, 2);        // aus, DLSS, FSR
-        public static readonly Option UpscaleLevel = new Option("upscaleLevel", 0, 0, 3); // voll, Qualität, Mittel, Schnell
-        public static readonly Option Hdr = new Option("hdr", 0);
-        public static readonly Option HdrBrightness = new Option("hdrNits", 200, 100, 400);
-        public static readonly Option FrameLimit = new Option("fpsLimit", 2, 0, 3);       // 60, 120, 144, frei
-        public static readonly Option ShowFps = new Option("showFps", 0);
 
         static readonly Option[] All =
         {
-            Master, Ambience, Effects, Tension, Music, MouseSensitivity, InvertY, HeadBob, FieldOfView,
-            Brightness, Quality, FilmGrain, Vignette, Aberration, Scanlines, Vhs, Fullscreen, VSync, Retro, MotionBlur, Upscaling,
-            UpscaleLevel, Hdr, HdrBrightness, FrameLimit, ShowFps
+            Master, Ambience, Effects, Tension, Music, BackgroundPause,
+            MouseSensitivity, InvertY, HeadBob, FieldOfView, RunToggle, Crosshair, Hints, Objective, CalmLight,
+            WindowMode, Width, Height, RefreshRate, VSync, FrameCap, ShowFps, Hdr, HdrBrightness,
+            Upscaling, UpscaleLevel, RenderScale, AntiAliasing, Shadows, AmbientOcclusion, Bloom, Anisotropic, MotionBlur,
+            Brightness, Contrast, Retro, Vhs, FilmGrain, Vignette, Aberration, Scanlines
         };
 
         public static void ResetAll()
         {
             foreach (var option in All) PlayerPrefs.DeleteKey(option.key);
+            KeyBinds.ResetAll();
             Changed?.Invoke();
         }
 

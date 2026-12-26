@@ -24,7 +24,7 @@ namespace Nachtschicht
         RectTransform promptBox;
         Coroutine thoughtRoutine, toastRoutine, savedRoutine;
         CanvasGroup countdownGroup, hiding, epilogue;
-        TextMeshProUGUI countdownText, epilogueText;
+        TextMeshProUGUI countdownText, epilogueText, promptKey;
         PeepholeView peephole;
 
         public string CurrentObjective { get; private set; } = "";
@@ -102,8 +102,13 @@ namespace Nachtschicht
 
             var key = UIFactory.Panel("Key", promptBox, Accent, false).Rounded(7);
             key.rectTransform.Place(0, 0.5f, 10, 0, 36, 34);
-            var letter = UIFactory.Text(key.transform, "<b>E</b>", 22, new Color(0.1f, 0.07f, 0.03f), TextAlignmentOptions.Center);
-            letter.rectTransform.Stretch();
+            promptKey = UIFactory.Text(key.transform, "<b>E</b>", 22, new Color(0.1f, 0.07f, 0.03f), TextAlignmentOptions.Center);
+            promptKey.rectTransform.Stretch(2, 2, 0, 0);
+            // "LEERTASTE" und Co. müssen auch in das Kästchen passen.
+            promptKey.enableAutoSizing = true;
+            promptKey.fontSizeMin = 7;
+            promptKey.fontSizeMax = 22;
+            promptKey.textWrappingMode = TextWrappingModes.NoWrap;
 
             prompt = UIFactory.Text(promptBox, "", 23, Color.white, TextAlignmentOptions.MidlineLeft);
             prompt.rectTransform.Stretch(60, 16, 0, 0);
@@ -199,8 +204,7 @@ namespace Nachtschicht
         {
             for (float t = 0; t < seconds; t += Time.deltaTime)
             {
-                var kb = UnityEngine.InputSystem.Keyboard.current;
-                if (t > 0.25f && kb != null && kb.eKey.wasPressedThisFrame) yield break;
+                if (t > 0.25f && KeyBinds.Down(KeyBinds.Bind.Interact)) yield break;
                 yield return null;
             }
         }
@@ -210,7 +214,9 @@ namespace Nachtschicht
         void Update()
         {
             content.alpha = GameState.Blocked || GameState.Overlay ? 0 : 1;
-            crosshair.enabled = !GameState.Seated && !GameState.PhoneOpen && !GameState.Ended && !GameState.Hidden;
+            crosshair.enabled = GameSettings.Crosshair.On && !GameState.Seated && !GameState.PhoneOpen && !GameState.Ended
+                && !GameState.Hidden;
+            promptKey.text = $"<b>{KeyBinds.Name(KeyBinds.Bind.Interact)}</b>";
 
             var story = StoryDirector.Instance;
             float left = story != null ? story.Countdown : 0;
@@ -222,13 +228,16 @@ namespace Nachtschicht
                 countdownText.text = $"<size=15><color=#c9ced8>AUSSENDIENST TRIFFT EIN IN</color></size>\n<b>{seconds / 60:00}:{seconds % 60:00}</b>";
             }
 
-            if (GameState.Ended || GameState.Locked) hint.text = "";
-            else if (GameState.Hidden) hint.text = "E  Herauskommen     TAB  Handy";
-            else if (GameState.Seated) hint.text = "ESC  Aufstehen     Q  Über die Schulter schauen     TAB  Handy";
-            else if (!GameState.PhoneOpen) hint.text = "WASD  Gehen     E  Benutzen     TAB  Handy     ESC  Pause";
-            else hint.text = "1 – 3  Antworten     TAB  Handy weglegen";
+            string use = KeyBinds.Name(KeyBinds.Bind.Interact), phoneKey = KeyBinds.Name(KeyBinds.Bind.Phone);
+            if (GameState.Ended || GameState.Locked || !GameSettings.Hints.On) hint.text = "";
+            else if (GameState.Hidden) hint.text = $"{use}  Herauskommen     {phoneKey}  Handy";
+            else if (GameState.Seated)
+                hint.text = $"ESC  Aufstehen     {KeyBinds.Name(KeyBinds.Bind.LookBack)}  Über die Schulter schauen     {phoneKey}  Handy";
+            else if (!GameState.PhoneOpen)
+                hint.text = $"{KeyBinds.Walk()}  Gehen     {use}  Benutzen     {phoneKey}  Handy     ESC  Pause";
+            else hint.text = $"1 – 3  Antworten     {phoneKey}  Handy weglegen";
 
-            bool hasObjective = !string.IsNullOrEmpty(CurrentObjective) && !GameState.Ended;
+            bool hasObjective = GameSettings.Objective.On && !string.IsNullOrEmpty(CurrentObjective) && !GameState.Ended;
             objectiveGroup.alpha = Mathf.MoveTowards(objectiveGroup.alpha, hasObjective ? 1 : 0, Time.deltaTime * 3f);
             hint.alpha = GameState.Seated ? 0.6f : 1f;
             Layout(GameState.Seated);

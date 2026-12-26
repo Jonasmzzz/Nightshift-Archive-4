@@ -21,6 +21,7 @@ namespace Nachtschicht
         float yaw, pitch, bobPhase, verticalVelocity;
         Vector3 cameraRest;
         int skipLook = 3;
+        bool running;
 
         public Vector3 CameraRestLocalPosition => cameraRest;
         public Quaternion CameraLookLocalRotation => Quaternion.Euler(pitch, 0, 0);
@@ -87,13 +88,17 @@ namespace Nachtschicht
             if (kb == null) return;
 
             Vector2 input = Vector2.zero;
-            if (kb.wKey.isPressed) input.y += 1;
-            if (kb.sKey.isPressed) input.y -= 1;
-            if (kb.dKey.isPressed) input.x += 1;
-            if (kb.aKey.isPressed) input.x -= 1;
+            if (KeyBinds.Held(KeyBinds.Bind.Forward)) input.y += 1;
+            if (KeyBinds.Held(KeyBinds.Bind.Back)) input.y -= 1;
+            if (KeyBinds.Held(KeyBinds.Bind.Right)) input.x += 1;
+            if (KeyBinds.Held(KeyBinds.Bind.Left)) input.x -= 1;
             input = Vector2.ClampMagnitude(input, 1);
 
-            float speed = kb.leftShiftKey.isPressed ? runSpeed : walkSpeed;
+            // Rennen: halten, oder einmal drücken und beim Stehenbleiben wieder gehen.
+            if (!GameSettings.RunToggle.On) running = KeyBinds.Held(KeyBinds.Bind.Run);
+            else if (KeyBinds.Down(KeyBinds.Bind.Run)) running = !running;
+            else if (input == Vector2.zero) running = false;
+            float speed = running ? runSpeed : walkSpeed;
             if (GameState.PhoneOpen) speed *= 0.5f;
 
             Vector3 move = (transform.right * input.x + transform.forward * input.y) * speed;

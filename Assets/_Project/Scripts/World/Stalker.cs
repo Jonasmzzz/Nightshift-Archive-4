@@ -254,6 +254,6 @@ namespace Nachtschicht
 
         static bool Pressed() =>
             (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
-            || (Keyboard.current != null && (Keyboard.current.eKey.wasPressedThisFrame || Keyboard.current.enterKey.wasPressedThisFrame));
+            || (Keyboard.current != null && (KeyBinds.Down(KeyBinds.Bind.Interact) || Keyboard.current.enterKey.wasPressedThisFrame));
     }
 }

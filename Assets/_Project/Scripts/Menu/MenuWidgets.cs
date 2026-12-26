@@ -112,6 +112,8 @@ namespace Nachtschicht
 
         /// <summary>In einer Liste: die gerade gewählte. Sonst: der aktive Reiter.</summary>
         public bool Marked;
+        /// <summary>Wohin die gewählte rückt: in Listen zur Seite, bei Reitern nach oben.</summary>
+        public Vector2 push = new Vector2(26, 0);
 
         bool hovered;
 
@@ -130,7 +132,7 @@ namespace Nachtschicht
         {
             bool lit = Marked || list == null && hovered;
             paper.color = lit ? MenuStyle.PaperLit : MenuStyle.Paper;
-            var goal = new Vector2(lit ? 26 : 0, 0);
+            var goal = lit ? push : Vector2.zero;
             body.anchoredPosition = Vector2.Lerp(body.anchoredPosition, goal, Time.unscaledDeltaTime * 12f);
         }
     }
@@ -216,7 +218,7 @@ namespace Nachtschicht
                 until = t + UnityEngine.Random.Range(0.07f, 0.28f);
                 at = t + UnityEngine.Random.Range(2.5f, 7f);
             }
-            bool on = t < until;
+            bool on = t < until && !GameSettings.CalmLight.On;
             red.enabled = cyan.enabled = on;
             main.rectTransform.anchoredPosition = place + (on ? new Vector2(UnityEngine.Random.Range(-5f, 5f), 0) : Vector2.zero);
             if (!on) return;
