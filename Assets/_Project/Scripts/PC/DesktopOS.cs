@@ -191,7 +191,8 @@ namespace Nachtschicht
                 if (file != null && !IsVisible(file)) w.Close();
             }
             cameraIcon.SetActive(Story.HasFlag("cameras") || Story.HasFlag("act2"));
-            netIcon.SetActive(Story.HasFlag("netz") || Story.HasFlag("act4"));
+            // Ältere Spielstände haben das Flag "netz" nicht immer: Wer schon weiter ist, braucht das Symbol trotzdem.
+            netIcon.SetActive(Story.HasFlag("netz") || Story.HasFlag("unknownBack") || Story.HasFlag("auktionStart") || Story.HasFlag("act4"));
             hackIcon.SetActive(Story.HasFlag("act2"));
             if (Story.HasFlag("act2") && Story.Running && Wallet.Owned.Add("hack_seen"))
                 HUD.Instance.Toast("<b>Neues Programm</b>\nHack-Tool. Das war vorher nicht da.");

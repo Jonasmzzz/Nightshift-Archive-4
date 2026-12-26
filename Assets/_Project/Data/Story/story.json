@@ -557,7 +557,7 @@
         {"type": "setFlag", "id": "netz"},
         {"type": "sound", "id": "notify"},
         {"type": "thought", "text": "Auf dem Desktop liegt eine Verknüpfung, die ich nicht angelegt habe."},
-        {"type": "objective", "text": "Öffne am PC „Netz“."},
+        {"type": "objective", "text": "Öffne am PC „Darknet“."},
         {"type": "wait", "value": 75},
         {"type": "music", "id": "tension", "value": 0.25},
         {"type": "setFlag", "id": "unknownBack"}
