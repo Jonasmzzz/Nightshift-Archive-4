@@ -50,6 +50,12 @@ namespace Nachtschicht
         RectTransform avatarSlot;
         Button backButton;
         GraphicRaycaster raycaster;
+        // Startbildschirm und die kleinen Apps daneben
+        RectTransform header, homeView, appView, appContent, notice;
+        RawImage wallpaper;
+        TextMeshProUGUI homeClock, homeBadge;
+        GameObject homeBadgeBack;
+        string app = "home";   // home, messages, calls, notes, weather
         float slide, shake, battery = 74;
         int activity;
         bool dirty, scrollDown;
@@ -86,9 +92,11 @@ namespace Nachtschicht
             CursorControl.Set("phone", true);
             AudioManager.Play("click", 0.6f);
 
-            // Direkt in den Chat mit der neuesten ungelesenen Nachricht.
-            var unread = threads.Values.Where(t => t.unread > 0).OrderByDescending(t => t.lastActivity).FirstOrDefault();
-            if (unread != null) current = unread;
+            // Direkt in den Chat mit der neuesten ungelesenen oder unbeantworteten Nachricht, sonst zum Start.
+            var waiting = threads.Values.Where(t => t.unread > 0).OrderByDescending(t => t.lastActivity).FirstOrDefault()
+                          ?? threads.Values.Where(t => t.pending != null).OrderByDescending(t => t.lastActivity).FirstOrDefault();
+            current = waiting;
+            app = waiting != null ? "messages" : "home";
             if (current != null) current.unread = 0;
             dirty = scrollDown = true;
             GameEvents.Raise("phoneOpened");
@@ -287,23 +295,32 @@ namespace Nachtschicht
             badge = UIFactory.Text(hintCard.transform, "", 21, Color.white, TextAlignmentOptions.Center);
             badge.rectTransform.Stretch();
 
-            // Gehäuse: Metallrahmen, schwarzer Rand, abgerundetes Display.
-            var frame = UIFactory.Panel("Phone", canvas.transform, UIFactory.Hex("#4a505c")).Rounded(64);
+            // Gehäuse: Metallrahmen mit Lichtkante, schwarzer Rand, abgerundetes Display.
+            var frame = UIFactory.Panel("Phone", canvas.transform, UIFactory.Hex("#262a33")).Rounded(66);
             phone = frame.rectTransform;
             phone.Place(1, 0, -48, -Height - 40, Width, Height);
-            UIFactory.DropShadow(phone, 48, 16, 0.7f);
-            foreach (var (y, h) in new[] { (170f, 110f), (50f, 60f) })
+            UiFont.Use(frame.gameObject);
+            UIFactory.DropShadow(phone, 56, 20, 0.75f);
+            foreach (var (side, y, h) in new[] { (1f, 170f, 110f), (0f, 200f, 62f), (0f, 122f, 62f) })
             {
-                var key = UIFactory.Panel("Key", phone, UIFactory.Hex("#3a3f49"), false).Rounded(3);
-                key.rectTransform.Place(1, 0.5f, 5, y, 6, h);
+                var key = UIFactory.Panel("Key", phone, UIFactory.Hex("#474d5a"), false).Rounded(3);
+                key.rectTransform.Place(side, 0.5f, side > 0 ? 5 : -5, y, 6, h);
             }
-            var bezel = UIFactory.Panel("Bezel", phone, UIFactory.Hex("#030405"), false).Rounded(61);
+            var shine = UIFactory.Panel("Shine", phone, UIFactory.Hex("#6c7484"), false).Rounded(65);
+            shine.rectTransform.Stretch(1.5f, 1.5f, 1.5f, 1.5f);
+            var bezel = UIFactory.Panel("Bezel", phone, UIFactory.Hex("#040506"), false).Rounded(62);
             bezel.rectTransform.Stretch(4, 4, 4, 4);
 
-            var screen = UIFactory.Panel("Screen", phone, UIFactory.Hex("#0e131c")).Rounded(48);
+            var screen = UIFactory.Panel("Screen", phone, UIFactory.Hex("#0b0f17")).Rounded(50);
             screen.rectTransform.Stretch(14, 14, 14, 14);
             screen.gameObject.AddComponent<Mask>();
             var root = screen.rectTransform;
+
+            var picture = UIFactory.Rect("Wallpaper", root).Stretch();
+            wallpaper = picture.gameObject.AddComponent<RawImage>();
+            wallpaper.texture = UiArt.Wallpaper("handy");
+            wallpaper.color = wallpaper.texture != null ? Color.white : UIFactory.Hex("#16223a");
+            wallpaper.raycastTarget = false;
 
             statusTime = UIFactory.Text(root, "", 19, Color.white, TextAlignmentOptions.MidlineLeft);
             statusTime.rectTransform.Place(0, 1, 34, -10, 100, 28);
@@ -311,31 +328,37 @@ namespace Nachtschicht
 
             var island = UIFactory.Panel("Island", root, Color.black, false).Rounded(15);
             island.rectTransform.Place(0.5f, 1, 0, -10, 112, 30);
+            var lens = UIFactory.Panel("Lens", island.transform, UIFactory.Hex("#141c2e"), false);
+            lens.sprite = UISprites.Circle;
+            lens.rectTransform.Place(1, 0.5f, -10, 0, 13, 13);
 
-            var signal = UIFactory.Icon(root, UISprites.Signal, Color.white, 18);
-            signal.rectTransform.Place(1, 1, -104, -15, 18, 18);
-            var batteryBody = UIFactory.Panel("Battery", root, new Color(1, 1, 1, 0.25f), false).Rounded(5);
+            var signal = UIFactory.Icon(root, UISprites.Signal, Color.white, 20);
+            signal.rectTransform.Place(1, 1, -128, -14, 20, 20);
+            var wifi = UIFactory.Icon(root, UISprites.Wifi, Color.white, 21);
+            wifi.rectTransform.Place(1, 1, -104, -14, 21, 21);
+            var batteryBody = UIFactory.Panel("Battery", root, new Color(1, 1, 1, 0.3f), false).Rounded(5);
             batteryBody.rectTransform.Place(1, 1, -62, -16, 36, 17);
             batteryFill = UIFactory.Panel("Fill", batteryBody.transform, Color.white, false).Rounded(4);
             batteryFill.rectTransform.Place(0, 0.5f, 2, 0, 32, 13);
             statusBattery = UIFactory.Text(root, "", 15, Color.white, TextAlignmentOptions.MidlineLeft);
             statusBattery.rectTransform.Place(1, 1, -12, -11, 46, 28);
 
-            var header = UIFactory.Panel("Header", root, UIFactory.Hex("#172032"), false);
-            header.rectTransform.Place(0.5f, 1, 0, -48, Width - 28, TopBar - 48);
-            backButton = UIFactory.Button(header.transform, "", new Color(1, 1, 1, 0.001f), Color.white, 24, () =>
-            {
-                current = null;
-                dirty = true;
-            });
+            var head = UIFactory.Panel("Header", root, UIFactory.Hex("#141b29"), false);
+            header = head.rectTransform;
+            header.Place(0.5f, 1, 0, -48, Width - 28, TopBar - 48);
+            var line = UIFactory.Panel("Line", header, new Color(1, 1, 1, 0.07f), false);
+            line.rectTransform.Place(0.5f, 0, 0, 0, Width - 28, 1.5f);
+            backButton = UIFactory.Button(header, "", new Color(1, 1, 1, 0.001f), Color.white, 24, Back);
             backButton.name = "Button Back";
             ((RectTransform)backButton.transform).Place(0, 0.5f, 8, 0, 44, 56);
             UIFactory.Icon(backButton.transform, UISprites.Back, UIFactory.Hex("#6fb1ff"), 24);
 
-            avatarSlot = UIFactory.Rect("Avatar", header.transform).Place(0, 0.5f, 56, 0, 56, 56);
-            title = PcTheme.Line(header.transform, "", 25, Color.white);
+            avatarSlot = UIFactory.Rect("Avatar", header).Place(0, 0.5f, 56, 0, 56, 56);
+            title = PcTheme.Line(header, "", 25, Color.white);
             title.fontStyle = FontStyles.Bold;
-            subtitle = PcTheme.Line(header.transform, "", 16, UIFactory.Hex("#8d9bb3"));
+            subtitle = PcTheme.Line(header, "", 16, UIFactory.Hex("#8d9bb3"));
+
+            BuildHome(root);
 
             listView = UIFactory.Rect("List", root).Stretch(0, 0, TopBar, BottomBar);
             listContent = UIFactory.ScrollList(listView, out var listRoot, 8, 12);
@@ -346,8 +369,172 @@ namespace Nachtschicht
             chatScroll = chatRoot.GetComponent<ScrollRect>();
             replyArea = UIFactory.Rect("Replies", chatView);
 
-            var home = UIFactory.Panel("Home", root, new Color(1, 1, 1, 0.55f), false).Rounded(3);
-            home.rectTransform.Place(0.5f, 0, 0, 10, 150, 6);
+            appView = UIFactory.Rect("App", root).Stretch(0, 0, TopBar, BottomBar);
+            appContent = UIFactory.ScrollList(appView, out var appRoot, 10, 14);
+            appRoot.Stretch();
+
+            // Der Strich unten führt zum Startbildschirm.
+            var area = UIFactory.Panel("Button Home", root, new Color(1, 1, 1, 0.001f));
+            area.rectTransform.Place(0.5f, 0, 0, 0, 240, 32);
+            var homeButton = area.gameObject.AddComponent<Button>();
+            homeButton.navigation = new Navigation { mode = Navigation.Mode.None };
+            homeButton.onClick.AddListener(() => Show("home"));
+            var bar = UIFactory.Panel("Home", area.transform, new Color(1, 1, 1, 0.6f), false).Rounded(3);
+            bar.rectTransform.Place(0.5f, 0, 0, 10, 150, 6);
+        }
+
+        // ---- Apps ----
+
+        /// <summary>Wechselt die App; "home" ist der Startbildschirm.</summary>
+        void Show(string name)
+        {
+            app = name;
+            current = null;
+            dirty = true;
+            AudioManager.Play("click", 0.5f);
+        }
+
+        /// <summary>Vom Chat zur Liste, von überall sonst zum Start.</summary>
+        void Back()
+        {
+            if (current != null)
+            {
+                current = null;
+                dirty = true;
+            }
+            else Show("home");
+        }
+
+        void BuildHome(RectTransform root)
+        {
+            homeView = UIFactory.Rect("Start", root).Stretch(0, 0, 48, BottomBar);
+
+            var date = UIFactory.Text(homeView, "Donnerstag, 24. Dezember", 21, new Color(1, 1, 1, 0.85f), TextAlignmentOptions.Center);
+            date.rectTransform.Place(0.5f, 1, 0, -54, 420, 30);
+            homeClock = UIFactory.Text(homeView, "00:00", 124, Color.white, TextAlignmentOptions.Center);
+            homeClock.rectTransform.Place(0.5f, 1, 0, -82, 420, 140);
+            var rain = UIFactory.Icon(homeView, UISprites.Rain, new Color(1, 1, 1, 0.85f), 30);
+            rain.rectTransform.Place(0.5f, 1, -62, -228, 30, 30);
+            var sky = UIFactory.Text(homeView, "3°  ·  Regen", 21, new Color(1, 1, 1, 0.85f), TextAlignmentOptions.MidlineLeft);
+            sky.rectTransform.Place(0.5f, 1, 38, -228, 150, 30);
+
+            notice = UIFactory.Rect("Meldung", homeView).Place(0.5f, 1, 0, -300, 406, 96);
+
+            var dock = UIFactory.Panel("Dock", homeView, new Color(0.03f, 0.05f, 0.09f, 0.62f), false).Rounded(34);
+            dock.rectTransform.Place(0.5f, 0, 0, 14, 420, 136);
+            var badge = App(dock.transform, 0, UISprites.Chat, "#35b36b", "Nachrichten", "messages");
+            App(dock.transform, 1, UISprites.Phone, "#3d8fe0", "Telefon", "calls");
+            App(dock.transform, 2, UISprites.Note, "#e3a93c", "Notizen", "notes");
+            App(dock.transform, 3, UISprites.Rain, "#6b6fd6", "Wetter", "weather");
+
+            var dot = UIFactory.Panel("Zahl", badge, PcTheme.Bad, false);
+            dot.sprite = UISprites.Circle;
+            dot.rectTransform.Place(1, 1, 8, 8, 28, 28);
+            homeBadge = UIFactory.Text(dot.transform, "", 16, Color.white, TextAlignmentOptions.Center);
+            homeBadge.rectTransform.Stretch();
+            homeBadgeBack = dot.gameObject;
+        }
+
+        Transform App(Transform dock, int slot, Sprite icon, string color, string label, string name)
+        {
+            var holder = UIFactory.Panel("Button " + label, dock, new Color(1, 1, 1, 0.001f));
+            holder.rectTransform.Place(0, 0.5f, 10 + slot * 100, 0, 100, 124);
+            var button = holder.gameObject.AddComponent<Button>();
+            button.navigation = new Navigation { mode = Navigation.Mode.None };
+            button.onClick.AddListener(() => Show(name));
+            var tile = PcTheme.Tile(holder.transform, icon, UIFactory.Hex(color), 70);
+            tile.rectTransform.Place(0.5f, 1, 0, -12, 70, 70);
+            var text = UIFactory.Text(holder.transform, label, 15, Color.white, TextAlignmentOptions.Center);
+            text.rectTransform.Place(0.5f, 0, 0, 10, 100, 22);
+            button.targetGraphic = tile;
+            return tile.transform;
+        }
+
+        /// <summary>Die neueste ungelesene Nachricht liegt als Karte auf dem Startbildschirm.</summary>
+        void ShowHome()
+        {
+            UIFactory.Clear(notice);
+            int unread = UnreadCount;
+            homeBadgeBack.SetActive(unread > 0);
+            homeBadge.text = unread.ToString();
+
+            var t = threads.Values.Where(x => x.messages.Count > 0).OrderByDescending(x => x.lastActivity).FirstOrDefault();
+            if (t == null) return;
+            var last = t.messages[t.messages.Count - 1];
+            var card = UIFactory.Button(notice, "", new Color(0.09f, 0.12f, 0.19f, 0.88f), Color.white, 18, () =>
+            {
+                app = "messages";
+                current = t;
+                t.unread = 0;
+                dirty = scrollDown = true;
+            });
+            card.name = "Button Meldung";
+            card.image.Rounded(22);
+            ((RectTransform)card.transform).Stretch();
+            var avatar = PcTheme.Avatar(card.transform, t.contact.name, 54);
+            avatar.rectTransform.Place(0, 0.5f, 16, 0, 54, 54);
+            Card(card.transform, t.contact.name, (last.own ? "Du: " : "") + last.text, last.time, 84);
+        }
+
+        static void Card(Transform parent, string name, string detail, string time, float left)
+        {
+            var head = PcTheme.Line(parent, name, 21, Color.white);
+            head.rectTransform.Place(0, 0.5f, left, 15, 220, 28);
+            head.fontStyle = FontStyles.Bold;
+            var text = PcTheme.Line(parent, detail, 17, UIFactory.Hex("#b3bfd4"));
+            text.rectTransform.Place(0, 0.5f, left, -16, 300 - (left - 84), 26);
+            var when = UIFactory.Text(parent, time, 14, UIFactory.Hex("#8d9bb3"), TextAlignmentOptions.MidlineRight);
+            when.rectTransform.Place(1, 0.5f, -16, 15, 90, 24);
+        }
+
+        /// <summary>Eine Zeile mit Symbol, Überschrift und Unterzeile.</summary>
+        void Entry(Sprite icon, string color, string name, string detail, string time)
+        {
+            var row = UIFactory.Panel("Eintrag", appContent, UIFactory.Hex("#161f30"), false).Rounded(16);
+            UIFactory.Height(row, 84);
+            var tile = PcTheme.Tile(row.transform, icon, UIFactory.Hex(color), 48);
+            tile.rectTransform.Place(0, 0.5f, 14, 0, 48, 48);
+            Card(row.transform, name, detail, time, 76);
+        }
+
+        /// <summary>Ein Zettel mit Überschrift und freiem Text.</summary>
+        void Sheet(string heading, string body)
+        {
+            var sheet = UIFactory.Panel("Zettel", appContent, UIFactory.Hex("#161f30"), false).Rounded(18);
+            var layout = sheet.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(20, 20, 16, 18);
+            layout.spacing = 8;
+            layout.childControlWidth = layout.childControlHeight = true;
+            layout.childForceExpandHeight = false;
+            var head = UIFactory.Text(sheet.transform, "<b>" + heading + "</b>", 19, UIFactory.Hex("#e3a93c"));
+            head.raycastTarget = false;
+            UIFactory.Text(sheet.transform, body, 20, PcTheme.Text);
+        }
+
+        void ShowApp()
+        {
+            UIFactory.Clear(appContent);
+            if (app == "calls")
+            {
+                Entry(UISprites.Phone, "#d1564c", "Mama", "Verpasst", "gestern");
+                Entry(UISprites.Phone, "#35b36b", "Tobi", "Eingehend  ·  14 Min.", "22:40");
+                Entry(UISprites.Phone, "#5b667c", "Hausverwaltung", "Ausgehend  ·  keine Antwort", "Mo.");
+            }
+            else if (app == "notes")
+            {
+                string task = HUD.Instance.CurrentObjective;
+                Sheet("Heute Nacht", string.IsNullOrEmpty(task) ? "Nichts offen." : task);
+                Sheet("Einkaufen", "Kaffee\nNudeln\nMüllbeutel\nBatterien");
+                Sheet("Nicht vergessen", "Miete bis 3.1.\nSchicht 00:00 bis 04:00, sonst kein Geld.");
+            }
+            else
+            {
+                Sheet("Jetzt", "<size=64>3°</size>\nDauerregen, leichter Wind");
+                Entry(UISprites.Rain, "#4a6fb0", "01:00", "Regen  ·  3°", "90 %");
+                Entry(UISprites.Rain, "#4a6fb0", "02:00", "Starkregen  ·  2°", "100 %");
+                Entry(UISprites.Rain, "#4a6fb0", "03:00", "Regen  ·  2°", "85 %");
+                Entry(UISprites.Rain, "#4a6fb0", "04:00", "Nieselregen  ·  1°", "60 %");
+            }
         }
 
         void Update()
@@ -379,6 +566,7 @@ namespace Nachtschicht
 
             battery = Mathf.Max(5, battery - Time.deltaTime / 90f);
             statusTime.text = Story.TimeString;
+            homeClock.text = Story.TimeString;
             statusBattery.text = $"{(int)battery}%";
             batteryFill.rectTransform.sizeDelta = new Vector2(32f * battery / 100f, 13);
 
@@ -406,21 +594,32 @@ namespace Nachtschicht
         void Refresh()
         {
             dirty = false;
-            bool inChat = current != null;
-            listView.gameObject.SetActive(!inChat);
+            bool home = app == "home";
+            bool inChat = app == "messages" && current != null;
+            wallpaper.gameObject.SetActive(home);
+            homeView.gameObject.SetActive(home);
+            header.gameObject.SetActive(!home);
+            listView.gameObject.SetActive(app == "messages" && !inChat);
             chatView.gameObject.SetActive(inChat);
-            backButton.gameObject.SetActive(inChat);
+            appView.gameObject.SetActive(!home && app != "messages");
+            if (home)
+            {
+                ShowHome();
+                return;
+            }
 
-            title.text = inChat ? current.contact.name : "Nachrichten";
-            title.rectTransform.Place(0, 0.5f, inChat ? 124 : 22, inChat ? 12 : 0, 290, 36);
-            title.fontSize = inChat ? 25 : 32;
+            title.text = inChat ? current.contact.name
+                : app == "messages" ? "Nachrichten" : app == "calls" ? "Telefon" : app == "notes" ? "Notizen" : "Wetter";
+            title.rectTransform.Place(0, 0.5f, inChat ? 124 : 60, inChat ? 12 : 0, 290, 36);
+            title.fontSize = inChat ? 25 : 30;
             subtitle.rectTransform.Place(0, 0.5f, 124, -18, 290, 24);
             subtitle.text = inChat ? "online" : "";
             UIFactory.Clear(avatarSlot);
             if (inChat) PcTheme.Avatar(avatarSlot, current.contact.name, 56);
 
             if (inChat) ShowChat();
-            else ShowList();
+            else if (app == "messages") ShowList();
+            else ShowApp();
         }
 
         void ShowList()
@@ -504,7 +703,7 @@ namespace Nachtschicht
             layout.childControlWidth = layout.childControlHeight = true;
             layout.childForceExpandWidth = layout.childForceExpandHeight = false;
 
-            var bubble = UIFactory.Panel("Bubble", row, UIFactory.Hex(own ? "#2a6fd1" : "#252f42"), false).Rounded(20);
+            var bubble = UIFactory.Panel("Bubble", row, UIFactory.Hex(own ? "#2f78e8" : "#222b3d"), false).Rounded(20);
             var inner = bubble.gameObject.AddComponent<VerticalLayoutGroup>();
             inner.padding = new RectOffset(18, 18, 12, 10);
             inner.childControlWidth = inner.childControlHeight = true;

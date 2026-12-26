@@ -69,6 +69,8 @@ namespace Nachtschicht
         {
             var rt = Rect("Text", parent);
             var t = rt.gameObject.AddComponent<TextMeshProUGUI>();
+            var mark = parent.GetComponentInParent<UiFont>(true);
+            if (mark != null && mark.font != null) t.font = mark.font;
             t.text = content;
             t.fontSize = size;
             t.color = color;

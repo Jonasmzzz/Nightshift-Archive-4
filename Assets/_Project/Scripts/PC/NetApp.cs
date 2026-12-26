@@ -24,7 +24,7 @@ namespace Nachtschicht
 
         public void Open()
         {
-            var window = os.OpenWindow(Key, "Darknet", 920, 600, out bool created, UISprites.Signal, "#6b1f22");
+            var window = os.OpenWindow(Key, "Darknet", 920, 600, out bool created, UISprites.Darknet, "#6b1f22");
             if (created) window.Content.gameObject.AddComponent<NetView>().Build(os, this);
         }
     }

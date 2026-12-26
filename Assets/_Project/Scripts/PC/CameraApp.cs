@@ -17,7 +17,7 @@ namespace Nachtschicht
 
         public void Open()
         {
-            var window = os.OpenWindow(Key, "Hauskameras", 760, 596, out bool created, UISprites.Video, "#a8433c");
+            var window = os.OpenWindow(Key, "Hauskameras", 760, 596, out bool created, UISprites.Camera, "#a8433c");
             if (created) window.Content.gameObject.AddComponent<CameraView>().Build(Names);
         }
     }

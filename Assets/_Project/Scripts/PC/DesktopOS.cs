@@ -72,6 +72,7 @@ namespace Nachtschicht
 
         void Start()
         {
+            UiFont.Use(gameObject);
             explorer = new ExplorerApp(this);
             mail = new MailApp(this);
             portal = new PortalApp(this);
@@ -212,25 +213,26 @@ namespace Nachtschicht
             var root = (RectTransform)transform;
 
             var wallpaper = UIFactory.Rect("Wallpaper", root).Stretch().gameObject.AddComponent<RawImage>();
-            wallpaper.texture = Wallpaper();
+            var photo = UiArt.Wallpaper("desktop");
+            wallpaper.texture = photo != null ? photo : Wallpaper();
 
             var brand = UIFactory.Text(wallpaper.transform, "<b>VEXMOOR</b>\n<size=18>Archivsystem 2.4  ·  Arbeitsplatz 4</size>",
                 34, new Color(1, 1, 1, 0.16f), TextAlignmentOptions.BottomRight);
             brand.rectTransform.Place(1, 0, -34, 74, 620, 90);
             brand.characterSpacing = 6;
 
-            AddIcon(root, UISprites.Folder, "#e0a23c", "Dateien", () => explorer.Open());
-            var mailTile = AddIcon(root, UISprites.Mail, "#3f86d8", "Mail", () => mail.Open());
-            AddIcon(root, UISprites.Upload, "#36a271", "Portal", () => portal.Open());
-            AddIcon(root, UISprites.Coin, "#b5852f", "Miner", () => miner.Open());
-            AddIcon(root, UISprites.Blocks, "#2f6f8a", "Spiele", () => arcade.Open());
+            AddIcon(root, UISprites.Folder, "#f2b447", "Dateien", () => explorer.Open());
+            var mailTile = AddIcon(root, UISprites.Mail, "#4b9bf0", "Mail", () => mail.Open());
+            AddIcon(root, UISprites.Upload, "#3fbd84", "Portal", () => portal.Open());
+            AddIcon(root, UISprites.Coin, "#d99a2b", "Miner", () => miner.Open());
+            AddIcon(root, UISprites.Blocks, "#7a63d6", "Spiele", () => arcade.Open());
             // Ab hier Programme, die erst später auftauchen.
-            cameraIcon = AddIcon(root, UISprites.Video, "#a8433c", "Kameras", () => cameras.Open()).transform.parent.gameObject;
+            cameraIcon = AddIcon(root, UISprites.Camera, "#d1564c", "Kameras", () => cameras.Open()).transform.parent.gameObject;
             cameraIcon.SetActive(false);
-            hackIcon = AddIcon(root, UISprites.Key, "#1d6b3a", "Hack-Tool", () => hack.Open()).transform.parent.gameObject;
+            hackIcon = AddIcon(root, UISprites.Key, "#1f8a4a", "Hack-Tool", () => hack.Open()).transform.parent.gameObject;
             hackIcon.SetActive(false);
             // Dieses Symbol hat niemand selbst angelegt.
-            netIcon = AddIcon(root, UISprites.Signal, "#6b1f22", "Darknet", () => net.Open()).transform.parent.gameObject;
+            netIcon = AddIcon(root, UISprites.Darknet, "#8c2429", "Darknet", () => net.Open()).transform.parent.gameObject;
             netIcon.SetActive(false);
             ArrangeIcons();
 
@@ -250,19 +252,31 @@ namespace Nachtschicht
             bar.rectTransform.pivot = new Vector2(0.5f, 0);
             bar.rectTransform.sizeDelta = new Vector2(0, 56);
 
-            var start = UIFactory.Panel("Start", bar.transform, PcTheme.Button, false).Rounded(10);
-            start.rectTransform.Place(0, 0.5f, 12, 0, 96, 40);
-            var startText = UIFactory.Text(start.transform, "<b>VEX·OS</b>", 19, PcTheme.Text, TextAlignmentOptions.Center);
-            startText.rectTransform.Stretch();
+            var edge = UIFactory.Panel("Edge", bar.transform, new Color(1, 1, 1, 0.08f), false);
+            edge.rectTransform.anchorMin = new Vector2(0, 1);
+            edge.rectTransform.anchorMax = Vector2.one;
+            edge.rectTransform.pivot = new Vector2(0.5f, 1);
+            edge.rectTransform.sizeDelta = new Vector2(0, 1.5f);
 
-            taskBar = UIFactory.Rect("Tasks", bar.transform).Stretch(122, 190, 8, 8);
+            var start = UIFactory.Panel("Start", bar.transform, PcTheme.Button, false).Rounded(10);
+            start.rectTransform.Place(0, 0.5f, 12, 0, 122, 40);
+            var logo = UIFactory.Panel("Logo", start.transform, PcTheme.Accent, false).Rounded(3);
+            logo.rectTransform.Place(0, 0.5f, 21, 0, 15, 15);
+            logo.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            logo.rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
+            var startText = UIFactory.Text(start.transform, "<b>VEX·OS</b>", 19, PcTheme.Text, TextAlignmentOptions.MidlineLeft);
+            startText.rectTransform.Stretch(40, 4, 0, 0);
+
+            taskBar = UIFactory.Rect("Tasks", bar.transform).Stretch(146, 210, 8, 8);
             var layout = taskBar.gameObject.AddComponent<HorizontalLayoutGroup>();
             layout.spacing = 8;
             layout.childControlWidth = layout.childControlHeight = true;
             layout.childForceExpandWidth = false;
 
-            var signal = UIFactory.Icon(bar.transform, UISprites.Signal, PcTheme.Muted, 22);
-            signal.rectTransform.Place(1, 0.5f, -116, 0, 22, 22);
+            var sound = UIFactory.Icon(bar.transform, UISprites.Speaker, PcTheme.Muted, 24);
+            sound.rectTransform.Place(1, 0.5f, -118, 0, 24, 24);
+            var wifi = UIFactory.Icon(bar.transform, UISprites.Wifi, PcTheme.Muted, 24);
+            wifi.rectTransform.Place(1, 0.5f, -152, 0, 24, 24);
             clock = UIFactory.Text(bar.transform, "00:00", 19, Color.white, TextAlignmentOptions.MidlineRight);
             clock.rectTransform.Place(1, 0.5f, -18, 0, 90, 48);
 
@@ -325,12 +339,23 @@ namespace Nachtschicht
                 open();
             });
 
+            // Beim Überfahren leuchtet ein Feld hinter dem Symbol auf.
+            var hover = UIFactory.Panel("Hover", holder.transform, Color.white, false).Rounded(12);
+            hover.rectTransform.Stretch(-2, -2, -8, -4);
+            button.targetGraphic = hover;
+            var colors = button.colors;
+            colors.normalColor = colors.selectedColor = new Color(1, 1, 1, 0);
+            colors.highlightedColor = new Color(1, 1, 1, 0.12f);
+            colors.pressedColor = new Color(1, 1, 1, 0.22f);
+            button.colors = colors;
+
             var tile = PcTheme.Tile(holder.transform, icon, UIFactory.Hex(color), 78);
             tile.rectTransform.Place(0.5f, 1, 0, -2, 78, 78);
             tile.raycastTarget = true;
-            button.targetGraphic = tile;
-            UIFactory.DropShadow(tile.rectTransform, 14, 5, 0.5f);
+            UIFactory.DropShadow(tile.rectTransform, 14, 6, 0.6f);
 
+            var under = UIFactory.Text(holder.transform, label, 19, new Color(0, 0, 0, 0.85f), TextAlignmentOptions.Center);
+            under.rectTransform.Place(0.5f, 0, 1.5f, 2, 150, 28);
             var text = UIFactory.Text(holder.transform, label, 19, Color.white, TextAlignmentOptions.Center);
             text.rectTransform.Place(0.5f, 0, 0, 4, 150, 28);
             return tile;
@@ -369,6 +394,9 @@ namespace Nachtschicht
             // Große Fenster dürfen nicht unter die Taskleiste rutschen.
             rt.anchoredPosition = new Vector2(50 + step * 22, Mathf.Max(-step * 12, height * 0.5f - 296));
             UIFactory.DropShadow(rt, 36, 12, 0.7f);
+            var outline = frame.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color(0.62f, 0.72f, 0.9f, 0.22f);
+            outline.effectDistance = new Vector2(1.4f, 1.4f);
 
             var window = frame.gameObject.AddComponent<DesktopWindow>();
             window.Key = key;
@@ -387,8 +415,13 @@ namespace Nachtschicht
             label.rectTransform.Stretch(50, 56, 0, 0);
             label.fontStyle = FontStyles.Bold;
 
-            var close = UIFactory.Button(titleBar.transform, "", PcTheme.Button, Color.white, 18, window.Close);
+            var close = UIFactory.Button(titleBar.transform, "", Color.white, Color.white, 18, window.Close);
             close.name = "Button Close";
+            var tint = close.colors; // rot, sobald man darüber ist
+            tint.normalColor = tint.selectedColor = PcTheme.Button;
+            tint.highlightedColor = PcTheme.Bad;
+            tint.pressedColor = PcTheme.Bad * 0.8f;
+            close.colors = tint;
             ((RectTransform)close.transform).Place(1, 0.5f, -8, 0, 34, 34);
             UIFactory.Icon(close.transform, UISprites.Close, PcTheme.Text, 16);
 

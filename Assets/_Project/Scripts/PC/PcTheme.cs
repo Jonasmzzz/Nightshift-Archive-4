@@ -23,9 +23,12 @@ namespace Nachtschicht
         /// <summary>Farbige Kachel mit weißem Symbol.</summary>
         public static Image Tile(Transform parent, Sprite icon, Color color, float size)
         {
-            var tile = UIFactory.Panel("Tile", parent, color, false).Rounded(size * 0.26f);
+            var tile = UIFactory.Panel("Tile", parent, color, false);
+            tile.sprite = UISprites.Tile;
             tile.rectTransform.Place(0.5f, 0.5f, 0, 0, size, size);
-            UIFactory.Icon(tile.transform, icon, Color.white, size * 0.62f);
+            var shade = UIFactory.Icon(tile.transform, icon, new Color(0, 0, 0, 0.3f), size * 0.68f);
+            shade.rectTransform.anchoredPosition = new Vector2(0, -size * 0.035f);
+            UIFactory.Icon(tile.transform, icon, Color.white, size * 0.68f);
             return tile;
         }
 

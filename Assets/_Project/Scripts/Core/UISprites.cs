@@ -122,10 +122,55 @@ namespace Nachtschicht
             Mathf.Min(Box(x, y, 36, 36, 22, 22, 6), Mathf.Min(Box(x, y, 88, 36, 22, 22, 6),
                 Mathf.Min(Box(x, y, 88, 88, 22, 22, 6), Box(x, y, 40, 96, 20, 20, 6)))));
 
+        // Ab hier nur aus der Icon-Schrift; fehlt die Grafik, steht ein Punkt da.
+        public static Sprite Camera => Art("camera");
+        public static Sprite Darknet => Art("darknet");
+        public static Sprite Chat => Art("chat");
+        public static Sprite Phone => Art("phone");
+        public static Sprite Note => Art("note");
+        public static Sprite Rain => Art("rain");
+        public static Sprite Wifi => Art("wifi");
+        public static Sprite Speaker => Art("speaker");
+
+        static Sprite Art(string name) => Icon(name, (x, y) => Disc(x, y, 64, 64, 30));
+
+        /// <summary>Kachel eines App-Symbols: oben heller, unten dunkler, mit feiner Lichtkante.</summary>
+        public static Sprite Tile
+        {
+            get
+            {
+                if (Cache.TryGetValue("tile", out var cached) && cached != null) return cached;
+                const int size = 128;
+                var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+                    { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+                var pixels = new Color32[size * size];
+                for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    float d = Box(x + 0.5f, y + 0.5f, 64, 64, 64, 64, 30);
+                    float light = Mathf.Lerp(0.58f, 0.92f, y / (size - 1f));
+                    if (y > 64) light = Mathf.Lerp(light, 1.12f, Mathf.Clamp01(1 + (d + 0.5f) / 3f) * ((y - 64) / 64f));
+                    byte g = (byte)(Mathf.Clamp01(light) * 255);
+                    pixels[y * size + x] = new Color32(g, g, g, (byte)(Coverage(d) * 255));
+                }
+                texture.SetPixels32(pixels);
+                texture.Apply();
+                var sprite = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
+                sprite.name = "tile";
+                return Cache["tile"] = sprite;
+            }
+        }
+
         // ---- Zeichnen ----
 
-        static Sprite Icon(string name, Func<float, float, float> distance) =>
-            Make("icon_" + name, IconSize, IconSize, 0, (x, y) => Coverage(distance(x, y)));
+        /// <summary>Lieber das Symbol aus der Icon-Schrift; die gezeichnete Form bleibt als Ersatz.</summary>
+        static Sprite Icon(string name, Func<float, float, float> distance)
+        {
+            if (Cache.TryGetValue("art_" + name, out var art) && art != null) return art;
+            art = UiArt.Icon(name);
+            if (art != null) return Cache["art_" + name] = art;
+            return Make("icon_" + name, IconSize, IconSize, 0, (x, y) => Coverage(distance(x, y)));
+        }
 
         static Sprite Make(string key, int width, int height, int border, Func<float, float, float> alpha)
         {
