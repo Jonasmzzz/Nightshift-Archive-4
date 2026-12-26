@@ -40,7 +40,7 @@ Rolle: erfahrener Unity-Entwickler (C#, URP, UI/Canvas) und Technical Narrative 
 - Testen ab beliebiger Stelle: Im Editor zeigt das Hauptmenü rechts „TEST: Start wählen“ (`Scripts/Testing/TestStart.cs`, ganz in `#if UNITY_EDITOR`, also nicht im fertigen Spiel). Es spielt die Ereignisse bis dorthin nach Ereignis-ID nach und schreibt/löscht in diesem Lauf keinen Spielstand (`SaveSystem.TestRun`). **Werden Ereignisse in `story.json` umbenannt oder kommen neue dazu, die Reihenfolge dort mitpflegen.**
 - Vor Änderungen prüfen, ob der Nutzer gerade im Play-Modus spielt (dann nicht stoppen oder neu kompilieren).
 - Ton wird zur Laufzeit erzeugt (`ProceduralAudio`); echte Clips lassen sich am `AudioManager` unter `overrides` eintragen.
-- Stimmen (`World/Voices.cs`) sind Aufnahmen unter `Resources/Stimmen`: Zeilen in `stimmen.json` ändern, dann `python Tools/stimmen.py <Arbeitsordner>` (nutzt die deutschen Windows-Stimmen; vor einer Veröffentlichung deren Lizenz prüfen). Aktion `voice`, id = Zeile.
+- Keine gesprochenen Stimmen: Am 26.12. eingebaut (Windows-Sprachausgabe) und wieder entfernt, der Nutzer mag sie nicht.
 - Türspion: `Core/PeepholeView.cs` (Vorbeugen, rundes Bild, Rauschen); das Signal `peephole` kommt erst, wenn man hindurchsieht.
 - Draußen: `World/StreetLife.cs` (Fenster, Auto, Laternen), aufgebaut in `Editor/ApartmentBuilder.StreetLife.cs`.
 - Musik und Schreckschläge kommen aus `MusicSynth`; in `story.json` per Aktion `music` (`tension`, `dread`, `panic`, `off`) und `sound` (`hit`, `screech`, `riser`, `drop`). Laute Schläge sparsam einsetzen.

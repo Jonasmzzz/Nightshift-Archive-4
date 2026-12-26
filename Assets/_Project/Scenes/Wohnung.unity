@@ -45325,7 +45325,7 @@ Camera:
   m_GameObject: {fileID: 759516565}
   m_Enabled: 0
   serializedVersion: 2
-  m_ClearFlags: 1
+  m_ClearFlags: 4
   m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
@@ -75037,7 +75037,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1219380463}
   - component: {fileID: 1219380462}
-  - component: {fileID: 1219380461}
   - component: {fileID: 1219380460}
   - component: {fileID: 1219380459}
   - component: {fileID: 1219380458}
@@ -75419,19 +75418,6 @@ MonoBehaviour:
     transform: {fileID: 1152915176}
   - name: desk
     transform: {fileID: 1948926998}
---- !u!114 &1219380461
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1219380449}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 476a739b91eda2e4f87961deba605f4e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Nachtschicht.Voices
-  player: {fileID: 1671537736}
 --- !u!114 &1219380462
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -98672,6 +98658,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1607435443}
   - component: {fileID: 1607435444}
+  - component: {fileID: 1607435445}
   m_Layer: 0
   m_Name: Laternenschein
   m_TagString: Untagged
@@ -98759,6 +98746,35 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &1607435445
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1607435442}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
 --- !u!1 &1607824729
 GameObject:
   m_ObjectHideFlags: 0
@@ -111409,6 +111425,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1741765675}
   - component: {fileID: 1741765676}
+  - component: {fileID: 1741765677}
   m_Layer: 0
   m_Name: Laternenschein
   m_TagString: Untagged
@@ -111496,6 +111513,35 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &1741765677
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1741765674}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
 --- !u!1 &1744671560
 GameObject:
   m_ObjectHideFlags: 0

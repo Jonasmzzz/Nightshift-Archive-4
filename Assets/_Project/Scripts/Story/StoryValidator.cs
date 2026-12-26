@@ -9,7 +9,7 @@ namespace Nachtschicht
         static readonly string[] ActionTypes =
         {
             "wait", "setFlag", "clearFlag", "setAct", "setTime", "countdown", "auction", "mail", "chat", "cancelChats", "sound",
-            "loop", "music", "stairlight", "thought", "objective", "toast", "flicker", "vibrate", "checkpoint", "sysalert", "fade", "lock", "ending", "jumpscare", "voice"
+            "loop", "music", "stairlight", "thought", "objective", "toast", "flicker", "vibrate", "checkpoint", "sysalert", "fade", "lock", "ending", "jumpscare"
         };
 
         // Flags, die der Code selbst setzt (nicht story.json oder chats.json).
@@ -35,8 +35,6 @@ namespace Nachtschicht
             foreach (var a in e.actions)
             {
                 if (!ActionTypes.Contains(a.type)) problems.Add($"'{e.id}': unbekannte Aktion '{a.type}'.");
-                if (a.type == "voice" && UnityEngine.Resources.Load<UnityEngine.AudioClip>("Stimmen/" + a.id) == null)
-                    problems.Add($"'{e.id}': Stimme '{a.id}' fehlt.");
                 if (a.type == "mail" && !mailIds.Contains(a.id)) problems.Add($"'{e.id}': Mail '{a.id}' fehlt.");
                 if (a.type == "chat" && !chatIds.Contains(a.id)) problems.Add($"'{e.id}': Chat '{a.id}' fehlt.");
                 if (a.type == "cancelChats" && !contactIds.Contains(a.id))

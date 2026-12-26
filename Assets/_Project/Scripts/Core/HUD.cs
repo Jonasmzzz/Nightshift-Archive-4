@@ -20,9 +20,7 @@ namespace Nachtschicht
 
         Image crosshair;
         TextMeshProUGUI prompt, thought, objective, toast, hint;
-        CanvasGroup content, promptGroup, thoughtGroup, toastGroup, objectiveGroup, fade, savedGroup, subtitleGroup;
-        TextMeshProUGUI subtitle;
-        Coroutine subtitleRoutine;
+        CanvasGroup content, promptGroup, thoughtGroup, toastGroup, objectiveGroup, fade, savedGroup;
         RectTransform promptBox;
         Coroutine thoughtRoutine, toastRoutine, savedRoutine;
         CanvasGroup countdownGroup, hiding, epilogue;
@@ -65,7 +63,6 @@ namespace Nachtschicht
             hiding = BuildHiding(canvas);
             hiding.transform.SetAsFirstSibling(); // Texte und Countdown bleiben lesbar
             peephole = PeepholeView.Create(canvas);
-            BuildSubtitle(canvas); // bleibt auch beim Blick durch den Spion lesbar
             fade = BuildFull(canvas, "Fade", Color.black);
 
             epilogue = BuildFull(canvas, "Nachsatz", new Color(0, 0, 0, 0));
@@ -133,29 +130,6 @@ namespace Nachtschicht
             toast = UIFactory.Text(card, "", 21, Color.white, TextAlignmentOptions.MidlineLeft);
             toast.rectTransform.Stretch(50, 16, 8, 8);
             toast.overflowMode = TextOverflowModes.Ellipsis;
-        }
-
-        void BuildSubtitle(Transform parent)
-        {
-            var box = UIFactory.Rect("Untertitel", parent).Place(0.5f, 0, 0, 225, 1100, 70);
-            subtitleGroup = box.gameObject.AddComponent<CanvasGroup>();
-            subtitleGroup.alpha = 0;
-            subtitleGroup.blocksRaycasts = false;
-            var shade = UIFactory.Panel("Shade", box, new Color(0, 0, 0, 0.55f), false);
-            shade.sprite = UISprites.Shadow;
-            shade.type = Image.Type.Sliced;
-            shade.rectTransform.Stretch(-30, -30, -14, -14);
-            subtitle = UIFactory.Text(box, "", 23, new Color(0.8f, 0.83f, 0.88f), TextAlignmentOptions.Center);
-            subtitle.rectTransform.Stretch(16, 16, 0, 0);
-        }
-
-        /// <summary>Was eine Stimme sagt (eigene Zeile, damit sie keine Gedanken verdrängt).</summary>
-        public void Subtitle(string text, float seconds)
-        {
-            if (GameState.Ended) return;
-            if (subtitleRoutine != null) StopCoroutine(subtitleRoutine);
-            subtitle.text = text;
-            subtitleRoutine = StartCoroutine(ShowFor(subtitleGroup, seconds));
         }
 
         void BuildThought(Transform parent)
@@ -270,7 +244,6 @@ namespace Nachtschicht
             note.anchoredPosition = seated ? new Vector2(-16, -6) : new Vector2(-32, -30);
             note.sizeDelta = new Vector2(460, seated ? 76 : 92);
             ((RectTransform)thoughtGroup.transform).anchoredPosition = new Vector2(0, seated ? -16 : 110);
-            ((RectTransform)subtitleGroup.transform).anchoredPosition = new Vector2(0, seated ? 62 : 225);
         }
 
         public void SetPrompt(string text)
@@ -341,8 +314,6 @@ namespace Nachtschicht
         public void HideForEnding()
         {
             peephole.Close(true);
-            if (subtitleRoutine != null) StopCoroutine(subtitleRoutine);
-            subtitleGroup.alpha = 0;
             if (thoughtRoutine != null) StopCoroutine(thoughtRoutine);
             if (toastRoutine != null) StopCoroutine(toastRoutine);
             thoughtGroup.alpha = toastGroup.alpha = promptGroup.alpha = countdownGroup.alpha = hiding.alpha = 0;
