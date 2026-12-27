@@ -16,6 +16,8 @@ namespace Nachtschicht.EditorTools
         const float Upper = 3.2f, Cellar = -3f;
 
         static Transform house;
+        static readonly System.Collections.Generic.List<BoxCollider> roomBeds = new System.Collections.Generic.List<BoxCollider>();
+        static BoxCollider dayBed;
         static Material wrPaper, wrWood, wrPanel, wrStone, wrCellarFloor, wrCellarWall, wrTiles, wrGround, wrPlank;
 
         static Vector3 W(float x, float y, float z) => WaldruhOrigin + new Vector3(x, y, z);
@@ -203,6 +205,9 @@ namespace Nachtschicht.EditorTools
                 + new Vector3(0.18f, -0.14f, 0.1f), Vector3.zero, "#ffeccf", 5.5f, 16f, 58, true);
             lamp.enabled = false;
             player.gameObject.AddComponent<Flashlight>().beam = lamp;
+
+            BuildHidingAndSaving(player, roomBeds.ToArray(), dayBed);
+            BuildCleaner(player, lamp);
 
             var spawn = Group("Ankunft Waldruh", house);
             spawn.SetPositionAndRotation(W(0.4f, 0.03f, -13.4f), Quaternion.identity);
@@ -648,12 +653,13 @@ namespace Nachtschicht.EditorTools
 
             // Zimmer 1 bis 3: Plätze in vertauschter Reihenfolge, je eine Ziffer an der Wand
             var rooms = new[] { (x: -7.5f, seat: "PLATZ 2", digit: "8", flag: "tuer_2"), (x: -4.5f, seat: "PLATZ 3", digit: "7", flag: "tuer_3"), (x: -1.5f, seat: "PLATZ 1", digit: "1", flag: "tuer_1") };
+            roomBeds.Clear();
             foreach (var room in rooms)
             {
                 Door("Zimmer " + room.seat, true, 4.5f, room.x, 1f, Upper, -95, wrPanel, room.flag, free: true);
                 Sign(house, room.seat, W(room.x, Upper + 2.35f, 4.38f), Vector3.back, 0.9f, new Color(0.75f, 0.72f, 0.64f));
                 Sign(house, room.digit, W(room.x + 0.4f, Upper + 1.7f, 8.88f), Vector3.back, 7f, new Color(0.62f, 0.07f, 0.05f));
-                Solid(house, Prop("GothicBed_01", house, W(room.x - 0.6f, Upper, 7.6f), 180, 2.1f));
+                roomBeds.Add(Solid(house, Prop("GothicBed_01", house, W(room.x - 0.6f, Upper, 7.6f), 180, 2.1f)));
                 Solid(house, Prop("GothicCommode_01", house, W(room.x + 1.0f, Upper, 5.6f), -90, 1.1f));
                 Glow(house, W(room.x, Upper + 2.3f, 6.8f), "#5d74a8", 0.4f, 4f);
             }
@@ -669,7 +675,7 @@ namespace Nachtschicht.EditorTools
             Prop("desk_lamp_arm_01", house, W(0.85f, Upper + 0.76f, 8.4f), 140, 0.55f);
             Glow(house, W(0.95f, Upper + 1.2f, 8.2f), "#ffb066", 0.9f, 3f);
             Solid(house, Prop("painted_wooden_chair_01", house, W(1.5f, Upper, 7.25f), 0, 1.1f));
-            Solid(house, Prop("vintage_day_bed", house, W(0.65f, Upper, 6.4f), 90, 1.9f));
+            dayBed = Solid(house, Prop("vintage_day_bed", house, W(0.65f, Upper, 6.4f), 90, 1.9f));
             Quad("Plakat", house, W(2.88f, Upper + 1.65f, 6.6f), new Vector2(0.9f, 0.6f), Print("fassade_foto"), Quaternion.Euler(0, 90, 0));
             Box("Untersetzer", house, W(2.05f, Upper + 0.764f, 8.1f), new Vector3(0.11f, 0.006f, 0.11f), cardboard, false, 0.002f);
 

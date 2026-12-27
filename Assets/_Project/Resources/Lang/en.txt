@@ -1399,3 +1399,13 @@ Taschenlampe	Flashlight
 Kellerschlüssel	Cellar key
 Sicherung	Fuse
 Kleiner Schlüssel	Small key
+Unter das Bett kriechen	Crawl under the bed
+Hinter den Ofen	Behind the stove
+Speichern	Save
+Nicht jetzt. Er ist zu nah.	Not now. He's too close.
+Eine Tür fällt ins Schloss. Ich bin nicht mehr allein.	A door slams shut. I'm not alone any more.
+Wenn er mich sieht, war es das. Verstecken, Abstand halten, nicht rennen.	If he sees me, that's it. Hide, keep my distance, don't run.
+Er hat dich gefunden.	He found you.
+Er hat dich gesehen und war schneller. Versteck dich, bevor er dich entdeckt.	He saw you and he was faster. Hide before he spots you.
+Du bist ihm in die Arme gelaufen. Achte auf seine Schritte.	You walked straight into him. Listen for his footsteps.
+Er hat gesehen, wo du dich versteckt hast.	He saw where you hid.

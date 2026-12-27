@@ -24,7 +24,7 @@ namespace Nachtschicht
             "hausStrom", "bandGehoert", "tasseVerschoben", "auktionEntschieden", "auktionAbgelehnt", "platz5",
             "platz5_neu", "platz5_mutter", "platz5_tobi", "fuenfBefreit",
             "ausgang_sendeturm", "ausgang_ueberfahrt", "ausgang_kino",
-            "tuer_4",
+            "tuer_4", "cleanerDa", "cleanerNah",
             // Nur noch von den alten Textenden abgefragt; die fliegen mit den Endkapiteln raus.
             "fuenfGewarnt",
             "hat_bolzenschneider", "hat_taschenlampe", "hat_kellerschluessel", "hat_kassette", "hat_zimmerschluessel"

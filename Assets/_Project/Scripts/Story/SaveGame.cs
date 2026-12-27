@@ -25,7 +25,9 @@ namespace Nachtschicht
 
         /// <summary>Nur während einer laufenden Schicht gibt es etwas zu speichern.</summary>
         static bool Possible =>
-            StoryDirector.Instance != null && StoryDirector.Instance.Running && !GameState.InMenu && !GameState.Ended && !GameState.Locked && !GameState.Driving;
+            StoryDirector.Instance != null && StoryDirector.Instance.Running && !GameState.InMenu && !GameState.Ended && !GameState.Locked && !GameState.Driving
+            // Mit dem Cleaner im Nacken wird nicht gespeichert; ein Kontrollpunkt wartet, bis er weg ist.
+            && !(Cleaner.Instance != null && Cleaner.Instance.Alarmed);
 
         void LateUpdate()
         {
@@ -37,7 +39,8 @@ namespace Nachtschicht
                 checkpoint = false;
                 if (Save()) HUD.Instance.ShowSaved();
             }
-            else if (timer >= Interval) Save();
+            // Solange er im Haus ist, sichern nur Kontrollpunkte und die Rekorder.
+            else if (timer >= Interval && !(Cleaner.Instance != null && Cleaner.Instance.Haunting)) Save();
         }
 
         void OnApplicationQuit() => Save();

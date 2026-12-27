@@ -2,22 +2,31 @@ using UnityEngine;
 
 namespace Nachtschicht
 {
-    /// <summary>Der Schrank: vorher nur zum Ansehen, im Finale ein Versteck (Flag "hidden").</summary>
+    /// <summary>
+    /// Ein Versteck (Flag "hidden"). Der Schrank in der Wohnung ist vor dem Finale nur zum Ansehen;
+    /// die Verstecke in Haus Waldruh ("free") gehen immer.
+    /// </summary>
     public class HideSpot : Inspectable
     {
         public FirstPersonController player;
         [Tooltip("Kamerapose im Versteck.")]
         public Transform view;
+        public bool free;
+        public string hidePrompt = "Im Schrank verstecken";
+        [Tooltip("Blick unter etwas hervor statt durch einen Türspalt.")]
+        public bool low;
 
         static HideSpot current;
 
         static bool Finale => StoryDirector.Instance != null && StoryDirector.Instance.HasFlag("act4");
 
-        public override string Prompt => Finale ? "Im Schrank verstecken" : base.Prompt;
+        bool Usable => free || Finale;
+
+        public override string Prompt => Usable ? hidePrompt : base.Prompt;
 
         public override void Interact()
         {
-            if (!Finale)
+            if (!Usable)
             {
                 base.Interact();
                 return;
@@ -25,7 +34,7 @@ namespace Nachtschicht
             current = this;
             GameState.Hidden = true;
             player.playerCamera.transform.SetPositionAndRotation(view.position, view.rotation);
-            HUD.Instance.SetHiding(true);
+            HUD.Instance.SetHiding(true, low);
             AudioManager.Play("door_open", 0.3f, 1.6f);
             StoryDirector.Instance.SetFlag("hidden");
             GameEvents.Raise("hid");

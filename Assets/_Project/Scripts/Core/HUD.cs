@@ -24,6 +24,7 @@ namespace Nachtschicht
         RectTransform promptBox;
         Coroutine thoughtRoutine, toastRoutine, savedRoutine;
         CanvasGroup countdownGroup, hiding, epilogue;
+        CanvasGroup hidingLow;
         TextMeshProUGUI countdownText, epilogueText, promptKey;
         PeepholeView peephole;
 
@@ -61,6 +62,7 @@ namespace Nachtschicht
             countdownText.rectTransform.Stretch();
 
             hiding = BuildHiding(canvas);
+            hidingLow = BuildHidingLow(canvas);
             hiding.transform.SetAsFirstSibling(); // Texte und Countdown bleiben lesbar
             peephole = PeepholeView.Create(canvas);
             fade = BuildFull(canvas, "Fade", Color.black);
@@ -161,6 +163,24 @@ namespace Nachtschicht
             return group;
         }
 
+        /// <summary>Blick unter einem Bett oder hinter etwas hervor: nur ein flacher Streifen.</summary>
+        static CanvasGroup BuildHidingLow(Transform canvas)
+        {
+            var group = BuildFull(canvas, "Versteck unten", new Color(0, 0, 0, 0));
+            void Dark(float y0, float y1, float alpha)
+            {
+                var panel = UIFactory.Panel("Kante", group.transform, new Color(0.004f, 0.003f, 0.003f, alpha), false);
+                panel.rectTransform.anchorMin = new Vector2(0, y0);
+                panel.rectTransform.anchorMax = new Vector2(1, y1);
+                panel.rectTransform.offsetMin = panel.rectTransform.offsetMax = Vector2.zero;
+            }
+            Dark(0f, 0.3f, 1f);
+            Dark(0.3f, 0.32f, 0.7f);
+            Dark(0.66f, 0.68f, 0.7f);
+            Dark(0.68f, 1f, 1f);
+            return group;
+        }
+
         /// <summary>Blick durch den Türspalt des Schranks.</summary>
         CanvasGroup BuildHiding(Transform canvas)
         {
@@ -179,7 +199,11 @@ namespace Nachtschicht
             return group;
         }
 
-        public void SetHiding(bool value) => hiding.alpha = value ? 1 : 0;
+        public void SetHiding(bool value, bool low = false)
+        {
+            hiding.alpha = value && !low ? 1 : 0;
+            hidingLow.alpha = value && low ? 1 : 0;
+        }
 
         public IEnumerator FadeIn(float seconds) => FadeTo(fade, 0, seconds);
 
@@ -327,7 +351,7 @@ namespace Nachtschicht
             peephole.Close(true);
             if (thoughtRoutine != null) StopCoroutine(thoughtRoutine);
             if (toastRoutine != null) StopCoroutine(toastRoutine);
-            thoughtGroup.alpha = toastGroup.alpha = promptGroup.alpha = countdownGroup.alpha = hiding.alpha = 0;
+            thoughtGroup.alpha = toastGroup.alpha = promptGroup.alpha = countdownGroup.alpha = hiding.alpha = hidingLow.alpha = 0;
         }
 
         public IEnumerator FadeOut(float seconds) => FadeTo(fade, 1, seconds);
