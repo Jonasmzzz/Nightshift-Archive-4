@@ -8,7 +8,8 @@
       "id": "system_backup",
       "name": "_system_backup",
       "parent": "archiv_04",
-      "password": "Winter0311",
+      "password": "Rike|Winter|Rike Winter|Winter0311",
+      "hint": "mein Vorname",
       "unlockFlag": "sperreAus"
     }
   ],

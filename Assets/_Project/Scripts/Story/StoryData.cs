@@ -82,7 +82,8 @@ namespace Nachtschicht
         public string id;
         public string name;
         public string parent;   // leer = oberste Ebene
-        public string password; // leer = offen
+        public string password; // leer = offen; mehrere Schreibweisen mit | getrennt
+        public string hint;     // Kennworthinweis im Passwortfenster
         public string unlockFlag;   // Passwort wird erst angenommen, wenn dieses Flag gesetzt ist
         public string requiredFlag; // erst sichtbar, wenn dieses Flag gesetzt ist
         public string hiddenFlag;   // verschwindet, sobald dieses Flag gesetzt ist

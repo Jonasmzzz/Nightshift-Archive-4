@@ -113,7 +113,7 @@ aus deiner bewerbung. so wie er	from your application. just like him
 das hab ich auch gesagt	i said that too
 ruhe gibt es erst um 03:58	there's no peace until 03:58
 was du wissen musst, liegt in _system_backup	what you need to know is in _system_backup
-das passwort hab ich mir selbst gegeben: mein name und der tag, an dem sie gekommen sind	the password i gave myself: my name and the day they came
+das passwort ist ganz einfach: mein vorname	the password is really simple: my first name
 er hat den ordner gesperrt. die sperre hängt an deiner sitzung. startet dein rechner neu, ist sie weg	he locked the folder. the lock is tied to your session. if your computer restarts, it's gone
 merk dir das, falls das licht ausgeht	remember that if the lights go out
 Was ist mit Ihnen passiert?	What happened to you?
@@ -320,16 +320,17 @@ Halb drei. Der Regen wird stärker.	Half past two. The rain's getting heavier.
 Eine unbekannte Nummer schreibt. [Tab]	An unknown number is writing. [Tab]
 Finde heraus, wer vor dir an Platz 4 saß.	Find out who sat in Seat 4 before you.
 Tobi schreibt. [Tab]	Tobi is writing. [Tab]
-_system_backup: Das Passwort ist etwas, das R. W. nicht vergessen kann.	_system_backup: The password is something R. W. can't forget.
+_system_backup: Das Passwort ist ihr Vorname.	_system_backup: The password is her first name.
+Hinweis: mein Vorname	Hint: my first name
 Alles aus. Nur noch der Regen.	Everything's off. Only the rain.
 Der Sicherungskasten ist draußen im Treppenhaus. Steh auf [Esc].	The fuse box is outside in the stairwell. Stand up [Esc].
 Nicht jetzt.	Not now.
 Schritte. Er geht die Treppe hinunter.	Footsteps. He's going down the stairs.
 Da steht jemand. Direkt davor. Er schaut genau in den Spion.	Someone's there. Right in front of it. He's looking straight into the peephole.
 Licht. Der Rechner fährt wieder hoch.	Light. The computer is starting up again.
-Zurück an den PC. Öffne _system_backup.	Back to the PC. Open _system_backup.
+Zurück an den PC. Öffne _system_backup. Passwort: ihr Vorname.	Back to the PC. Open _system_backup. Password: her first name.
 Unter mir auf der Treppe ist etwas zu Boden gefallen.	Something fell to the floor on the stairs below me.
-Ihr Name. Und der Tag, an dem sie gekommen sind: der 3. November. Vier Ziffern dahinter.	Her name. And the day they came: 3 November. Four digits after it, day first.
+Ihr Vorname. Tobi hat ihn geschrieben: Rike.	Her first name. Tobi wrote it: Rike.
 Die filmen uns. Jeden Platz.	They're filming us. Every seat.
 Sieh dir an, was sie gespeichert haben.	Look at what they've saved.
 Auf dem Desktop liegt eine Verknüpfung, die ich nicht angelegt habe.	There's a shortcut on the desktop that I didn't create.

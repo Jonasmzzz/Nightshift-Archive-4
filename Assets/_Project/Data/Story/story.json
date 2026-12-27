@@ -436,7 +436,7 @@
       "actions": [
         {"type": "wait", "value": 5},
         {"type": "thought", "text": "Rike Winter. R. W."},
-        {"type": "objective", "text": "_system_backup: Das Passwort ist etwas, das R. W. nicht vergessen kann."},
+        {"type": "objective", "text": "_system_backup: Das Passwort ist ihr Vorname."},
         {"type": "checkpoint"},
         {"type": "wait", "value": 16},
         {"type": "setFlag", "id": "stromweg"}
@@ -520,7 +520,7 @@
         {"type": "setFlag", "id": "sperreAus"},
         {"type": "mail", "id": "sys_neustart"},
         {"type": "loop", "id": "drone", "value": 0.25},
-        {"type": "objective", "text": "Zurück an den PC. Öffne _system_backup."},
+        {"type": "objective", "text": "Zurück an den PC. Öffne _system_backup. Passwort: ihr Vorname."},
         {"type": "checkpoint"},
         {"type": "wait", "value": 6},
         {"type": "setFlag", "id": "umschlag"},
@@ -537,7 +537,7 @@
         {"type": "wait", "value": 1.5},
         {
           "type": "thought",
-          "text": "Ihr Name. Und der Tag, an dem sie gekommen sind: der 3. November. Vier Ziffern dahinter."
+          "text": "Ihr Vorname. Tobi hat ihn geschrieben: Rike."
         }
       ]
     },

@@ -562,7 +562,7 @@ namespace Nachtschicht
                 AudioManager.Play("error", 0.5f);
                 return false;
             }
-            if (!string.Equals(password.Trim(), folder.password, StringComparison.OrdinalIgnoreCase))
+            if (!Array.Exists(folder.password.Split('|'), p => string.Equals(password.Trim(), p, StringComparison.OrdinalIgnoreCase)))
             {
                 AudioManager.Play("error", 0.5f);
                 GameEvents.Raise("passwordWrong", folder.id);

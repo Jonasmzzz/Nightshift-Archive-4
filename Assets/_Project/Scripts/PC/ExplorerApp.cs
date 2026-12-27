@@ -155,8 +155,14 @@ namespace Nachtschicht
             input.contentType = TMP_InputField.ContentType.Password;
             input.characterLimit = 24;
 
+            if (!string.IsNullOrEmpty(folder.hint))
+            {
+                var hint = UIFactory.Text(box, "Hinweis: " + folder.hint, 17, PcTheme.Text, TextAlignmentOptions.Center);
+                hint.rectTransform.Place(0.5f, 1, 0, -204, 480, 24);
+            }
+
             var error = UIFactory.Text(box, "", 16, PcTheme.Bad, TextAlignmentOptions.Center);
-            error.rectTransform.Place(0.5f, 1, 0, -206, 480, 26);
+            error.rectTransform.Place(0.5f, 1, 0, -230, 480, 26);
 
             void Submit()
             {

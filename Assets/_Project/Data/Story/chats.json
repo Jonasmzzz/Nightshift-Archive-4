@@ -331,7 +331,7 @@
           "lines": [
             {"text": "was du wissen musst, liegt in _system_backup", "delay": 3},
             {
-              "text": "das passwort hab ich mir selbst gegeben: mein name und der tag, an dem sie gekommen sind",
+              "text": "das passwort ist ganz einfach: mein vorname",
               "delay": 4
             },
             {

@@ -16,7 +16,7 @@ Rolle: erfahrener Unity-Entwickler (C#, URP, UI/Canvas) und Technical Narrative 
 ## Handlung (Kurzfassung)
 - **Akt 1:** Stapel 04, Klopfen, Kessler fragt nach; `IMG_0000.jpg` (die eigene Wohnungstür) führt in Akt 2.
 - **Akt 2:** Foto wird gelöscht, Stapel 05 ist der Nachlass von Rike Winter (Platz 4 davor), heutiger Clip der eigenen Straße, verschlüsselte Datei, Warnung vor `_system_backup`.
-- **Akt 3:** Unbekannt (Rike) schreibt, Tobi findet die Vermisstenanzeige, Stromausfall mit Besuch vor der Tür, Sicherung → Sperre weg, Passwort `Winter0311`, Kameraaufnahmen, Kamera auf dem Schrank, Schlüssel für die Datei.
+- **Akt 3:** Unbekannt (Rike) schreibt, Tobi findet die Vermisstenanzeige, Stromausfall mit Besuch vor der Tür, Sicherung → Sperre weg, Passwort `Rike` (27.12. vereinfacht, weil alle Tester an Name plus Datum gescheitert sind: Hinweis im Passwortfenster, `hint` in `files.json`; Rätsel so leicht halten), Kameraaufnahmen, Kamera auf dem Schrank, Schlüssel für die Datei.
 - **Auktion (zwischen Akt 3 und 4):** Kessler bietet an, das Finale abzusagen, wenn man Platz 5 aussucht (Netz → Auktion, 4 Minuten). Wer niemanden wählt oder warnt, kommt in Akt 4; wer wählt und nicht warnt, bekommt das Ende `weitergereicht`.
 - **Akt 4:** Countdown, bis der Cleaner kommt: Beweise extern oder intern senden, Notruf, abschließen, Kamera abkleben, im Schrank verstecken oder fliehen.
 - **Enden:** `entkommen`, `ueberlebt`, `gehalten` (Riegel + Polizei), `beendet`, `gehorcht` (Daten intern zurückgeschickt); die Zeilen hängen an den Entscheidungen.
