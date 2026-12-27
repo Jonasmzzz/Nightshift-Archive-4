@@ -32,3 +32,6 @@ Thumbs.db
 
 # Fertige Spielversionen
 /Builds/
+
+# Trailer sind für GitHub zu groß
+/Marketing/Steam/Trailer/
