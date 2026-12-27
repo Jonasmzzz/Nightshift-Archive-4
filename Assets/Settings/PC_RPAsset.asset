@@ -34,7 +34,6 @@ MonoBehaviour:
   - upscalerId: unity.auto
     upscalerName: Auto (Bilinear or Nearest-Neighbor)
   m_UpscalerOptions:
-  - {fileID: 615550224047877216}
   - {fileID: 5300774180298610763}
   m_FsrOverrideSharpness: 0
   m_FsrSharpness: 0.92
@@ -150,33 +149,6 @@ MonoBehaviour:
   m_Textures:
     blueNoise64LTex: {fileID: 2800000, guid: e3d24661c1e055f45a7560c033dbb837, type: 3}
     bayerMatrixTex: {fileID: 2800000, guid: f9ee4ed84c1d10c49aabb9b210b0fc44, type: 3}
---- !u!114 &615550224047877216
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dffd75c6cf5e26843be8893fada27a36, type: 3}
-  m_Name: DLSSOptions
-  m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::DLSSOptions
-  m_UpscalerId: nvidia.dlss4
-  m_InjectionPoint: 0
-  m_ResolutionMode: 0
-  m_EnableReactiveMaskPass: 0
-  m_ReactiveMaskUseComponentMax: 0
-  m_ReactiveMaskScale: 1
-  m_ApplyReactiveMaskThreshold: 0
-  m_ReactiveMaskThreshold: 0.2
-  m_ReactiveMaskBinaryValue: 1
-  m_DLSSQualityMode: 2
-  m_DLSSRenderPresetQuality: 0
-  m_DLSSRenderPresetBalanced: 0
-  m_DLSSRenderPresetPerformance: 0
-  m_DLSSRenderPresetUltraPerformance: 0
-  m_DLSSRenderPresetDLAA: 0
 --- !u!114 &5300774180298610763
 MonoBehaviour:
   m_ObjectHideFlags: 0

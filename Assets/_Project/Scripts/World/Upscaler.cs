@@ -5,19 +5,19 @@ using UnityEngine.Rendering.Universal;
 namespace Nachtschicht
 {
     /// <summary>
-    /// DLSS (nur NVIDIA RTX) und FSR 3 (jede Karte mit DirectX 12). Beide liegen Unity bei; die Optionen dafür
+    /// FSR 3 (jede Karte mit DirectX 12). Es liegt Unity bei; die Optionen dafür
     /// hängen als Unterobjekte am PC_RPAsset (angelegt vom Szenen-Builder).
     /// Frame-Generation bietet URP nicht an.
     /// </summary>
     public static class Upscaler
     {
-        public const int Off = 0, Dlss = 1, Fsr = 2;
+        // Die Werte stehen in den Einstellungen der Spieler; 1 war früher ein zweites Verfahren und zählt als aus.
+        public const int Off = 0, Fsr = 2;
 
-        const string DlssId = "nvidia.dlss4", FsrId = "amd.fsr3", AutoId = "unity.auto";
+        const string FsrId = "amd.fsr3", AutoId = "unity.auto";
 
-        static bool? dlss, fsr;
+        static bool? fsr;
 
-        public static bool DlssAvailable => dlss ?? (dlss = CheckDlss()).Value;
         public static bool FsrAvailable => fsr ?? (fsr = CheckFsr()).Value;
 
         /// <summary>Was wirklich läuft: die Wahl des Spielers, sofern die Grafikkarte sie kann.</summary>
@@ -26,9 +26,7 @@ namespace Nachtschicht
             get
             {
                 int wish = Mathf.RoundToInt(GameSettings.Upscaling.Value);
-                if (wish == Dlss && !DlssAvailable) return Off;
-                if (wish == Fsr && !FsrAvailable) return Off;
-                return wish;
+                return wish == Fsr && FsrAvailable ? Fsr : Off;
             }
         }
 
@@ -37,16 +35,6 @@ namespace Nachtschicht
         {
             int level = Mathf.RoundToInt(GameSettings.UpscaleLevel.Value);
             string id = AutoId;
-#if ENABLE_NVIDIA
-            if (Current == Dlss && asset.GetUpscalerOptions(DlssId) is DLSSOptions nvidia)
-            {
-                nvidia.dlssQualityMode = level == 0 ? UnityEngine.NVIDIA.DLSSQuality.DLAA
-                    : level == 1 ? UnityEngine.NVIDIA.DLSSQuality.MaximumQuality
-                    : level == 2 ? UnityEngine.NVIDIA.DLSSQuality.Balanced
-                    : UnityEngine.NVIDIA.DLSSQuality.MaximumPerformance;
-                id = DlssId;
-            }
-#endif
 #if ENABLE_AMD
             if (Current == Fsr && asset.GetUpscalerOptions(FsrId) is FSR3Options amd)
             {
@@ -60,18 +48,6 @@ namespace Nachtschicht
             }
 #endif
             pipeline.SetUpscaler(id);
-        }
-
-        static bool CheckDlss()
-        {
-#if ENABLE_NVIDIA
-            if (!UnityEngine.NVIDIA.NVUnityPlugin.IsLoaded()) return false;
-            if (!SystemInfo.graphicsDeviceVendor.ToLowerInvariant().Contains("nvidia")) return false;
-            var device = UnityEngine.NVIDIA.GraphicsDevice.device ?? UnityEngine.NVIDIA.GraphicsDevice.CreateGraphicsDevice();
-            return device != null && device.IsFeatureAvailable(UnityEngine.NVIDIA.GraphicsDeviceFeature.DLSS);
-#else
-            return false;
-#endif
         }
 
         static bool CheckFsr()

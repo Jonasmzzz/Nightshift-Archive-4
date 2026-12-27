@@ -70,7 +70,7 @@ namespace Nachtschicht
         public static readonly Option HdrBrightness = new Option("hdrNits", 200, 100, 400);
 
         // Grafik
-        public static readonly Option Upscaling = new Option("upscaler", 1, 0, 2);        // aus, DLSS, FSR
+        public static readonly Option Upscaling = new Option("upscaler", 0, 0, 2);        // 0 aus, 2 FSR
         public static readonly Option UpscaleLevel = new Option("upscaleLevel", 0, 0, 3); // voll, Qualität, Mittel, Schnell
         public static readonly Option RenderScale = new Option("renderScale", 1, 0.5f, 1);
         public static readonly Option AntiAliasing = new Option("aa", 2, 0, 2);           // aus, FXAA, SMAA

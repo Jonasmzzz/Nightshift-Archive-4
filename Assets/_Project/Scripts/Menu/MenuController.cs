@@ -341,47 +341,61 @@ namespace Nachtschicht
             group.alpha = target;
         }
 
-        // ---- Startbild ----
+        // ---- Ladebildschirm ----
 
-        /// <summary>Wer DLSS ausliefert, muss NVIDIA beim Start nennen: nach "Made with Unity" wird das
-        /// Logo auf Schwarz ein- und ausgeblendet (freigestellt, Schriftzug weiß). Jede Taste überspringt.</summary>
+        /// <summary>Beim Programmstart, nach "Made with Unity": Bild und Titel, unten läuft das Band an.
+        /// Die Szene ist da schon geladen, der Balken ist reine Stimmung. Jede Taste überspringt.</summary>
         IEnumerator Splash()
         {
             splashing = true;
-            var back = Layer("Startbild");
+            var back = Layer("Ladebildschirm");
             Show(back, true);
             UIFactory.Panel("Schwarz", back.transform, Color.black).rectTransform.Stretch();
             var content = UIFactory.Rect("Inhalt", back.transform).Stretch().gameObject.AddComponent<CanvasGroup>();
             var root = content.transform;
 
             // Die Texte hier sind absichtlich immer englisch, auch bei deutscher Spielsprache.
-            // Die Datei bringt den vorgeschriebenen Freiraum rund um das Logo schon mit.
-            var logo = Resources.Load<Texture2D>("Brand/NvidiaLogo");
-            if (logo != null)
+            var art = Resources.Load<Texture2D>("Brand/Ladebild");
+            if (art != null)
             {
-                var picture = UIFactory.Rect("Logo", root).Place(0.5f, 0.5f, 0, 60, 768, 432).gameObject.AddComponent<RawImage>();
-                picture.texture = logo;
+                var picture = UIFactory.Rect("Bild", root).Stretch().gameObject.AddComponent<RawImage>();
+                picture.texture = art;
                 picture.raycastTarget = false;
+                var fit = picture.gameObject.AddComponent<AspectRatioFitter>();
+                fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+                fit.aspectRatio = 16f / 9f;
             }
-            var line = MenuStyle.Typed(root, "This game uses NVIDIA RTX and DLSS.", 26, MenuStyle.Ink, TextAlignmentOptions.Center);
-            line.rectTransform.Place(0.5f, 0.5f, 0, -210, 1200, 40);
-            var marks = MenuStyle.Typed(root, "NVIDIA, the NVIDIA logo, NVIDIA RTX and DLSS are trademarks of NVIDIA Corporation.", 17,
-                MenuStyle.Muted, TextAlignmentOptions.Center);
-            marks.rectTransform.Place(0.5f, 0, 0, 44, 1400, 30);
+            Heading(root, 0, 900, "NIGHTSHIFT", 104, "ARCHIVE 4");
+
+            var label = MenuStyle.Typed(root, "LOADING", 24, MenuStyle.Ink, TextAlignmentOptions.BottomLeft);
+            label.rectTransform.Place(0, 0, 98, 112, 500, 32);
+            label.characterSpacing = 20;
+            var track = UIFactory.Panel("Balken", root, new Color(1, 1, 1, 0.14f), false);
+            track.rectTransform.Place(0, 0, 98, 92, 520, 6);
+            var fill = UIFactory.Panel("Stand", track.transform, MenuStyle.Red, false).rectTransform;
+            fill.anchorMin = Vector2.zero;
+            fill.anchorMax = new Vector2(0, 1);
+            fill.offsetMin = fill.offsetMax = Vector2.zero;
+            Footer(root, "Best played with headphones, in the dark.");
 
             // Solange Unitys eigenes Startbild läuft, bleibt alles schwarz.
             content.alpha = 0;
             while (!UnityEngine.Rendering.SplashScreen.isFinished) yield return null;
 
-            const float In = 0.8f, Hold = 2.2f;
+            const float In = 0.6f, Load = 3f;
             // Gedeckelt: das erste Bild nach dem Laden dauert lange und würde das Einblenden verschlucken.
-            for (float t = 0; t < In + Hold; t += Mathf.Min(Time.unscaledDeltaTime, 0.05f))
+            for (float t = 0; t < Load; t += Mathf.Min(Time.unscaledDeltaTime, 0.05f))
             {
                 content.alpha = Mathf.SmoothStep(0, 1, t / In);
+                float part = t / Load;
+                // Ruckt wie ein Band, das erst anlaufen muss.
+                fill.anchorMax = new Vector2(Mathf.Clamp01(part + 0.06f * Mathf.Sin(part * Mathf.PI * 4)), 1);
+                label.text = "LOADING" + new string('.', (int)(t * 3) % 4);
                 if (t > 0.4f && Skipped()) break;
                 yield return null;
             }
-            yield return Fade(content, 0, 0.6f);
+            fill.anchorMax = Vector2.one;
+            yield return Fade(content, 0, 0.5f);
             yield return Fade(back, 0, 0.3f);
             Destroy(back.gameObject);
             splashing = false;
@@ -790,11 +804,6 @@ namespace Nachtschicht
 
             var values = new List<int> { Upscaler.Off };
             var names = new List<string> { "Aus" };
-            if (Upscaler.DlssAvailable)
-            {
-                values.Add(Upscaler.Dlss);
-                names.Add("DLSS 4");
-            }
             if (Upscaler.FsrAvailable)
             {
                 values.Add(Upscaler.Fsr);
@@ -803,7 +812,7 @@ namespace Nachtschicht
             ChoiceRow(row++, "Hochskalierung", GameSettings.Upscaling, values.ToArray(), names.ToArray(), Upscaler.Current,
                 () => ShowTab(tab));
             if (Upscaler.Current != Upscaler.Off)
-                ChoiceRow(row++, "Stufe", GameSettings.UpscaleLevel, Upscaler.Current == Upscaler.Dlss ? "DLAA" : "Voll",
+                ChoiceRow(row++, "Stufe", GameSettings.UpscaleLevel, "Voll",
                     "Qualität", "Mittel", "Schnell");
             else
             {

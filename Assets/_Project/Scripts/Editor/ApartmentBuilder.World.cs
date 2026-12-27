@@ -284,7 +284,7 @@ namespace Nachtschicht.EditorTools
             }
         }
 
-        /// <summary>DLSS und FSR brauchen ihre Optionen am Pipeline-Asset, damit man sie im Spiel umstellen kann.</summary>
+        /// <summary>FSR braucht seine Optionen am Pipeline-Asset, damit man sie im Spiel umstellen kann.</summary>
         static void AddUpscalerOptions(UniversalRenderPipelineAsset asset)
         {
             void Ensure<T>(string id) where T : UpscalerOptions
@@ -297,9 +297,6 @@ namespace Nachtschicht.EditorTools
                 asset.upscalerOptions.Add(options);
                 EditorUtility.SetDirty(asset);
             }
-#if ENABLE_NVIDIA
-            Ensure<DLSSOptions>("nvidia.dlss4");
-#endif
 #if ENABLE_AMD
             Ensure<FSR3Options>("amd.fsr3");
 #endif

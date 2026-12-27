@@ -6,7 +6,7 @@ using UnityEngine.Rendering.Universal;
 namespace Nachtschicht
 {
     /// <summary>
-    /// Der Retro-Filter über dem fertigen Bild (nach DLSS/FSR, sonst würde der das Muster wieder glattbügeln):
+    /// Der Retro-Filter über dem fertigen Bild (nach FSR, sonst würde das das Muster wieder glattbügeln):
     /// verlaufende Farben und zitternde Zeilen wie vom Band, oder grobe Pixel mit Punktraster wie auf der PS1.
     /// </summary>
     public class RetroPass : ScriptableRenderPass

@@ -158,7 +158,7 @@ namespace Nachtschicht
             mainCamera.GetUniversalAdditionalCameraData().antialiasing = smoothing == 2
                 ? AntialiasingMode.SubpixelMorphologicalAntiAliasing
                 : smoothing == 1 ? AntialiasingMode.FastApproximateAntialiasing : AntialiasingMode.None;
-            // Mit DLSS/FSR bestimmt deren Stufe die Auflösung.
+            // Mit FSR bestimmt dessen Stufe die Auflösung.
             if (pipeline != null)
                 pipeline.renderScale = Upscaler.Current != Upscaler.Off ? 1f : GameSettings.RenderScale.Value;
             upscaled = null; // beim nächsten Bild neu setzen

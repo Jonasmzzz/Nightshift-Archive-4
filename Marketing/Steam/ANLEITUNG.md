@@ -50,7 +50,6 @@ Bei „für alle Altersgruppen geeignet“ mindestens vier ankreuzen: `06_zimmer
 1. Steamworks-Konto anlegen (Ausweis, Steuerangaben, Bankverbindung) und 100 US-Dollar für die App bezahlen. Danach gilt eine Wartezeit von 30 Tagen bis zur Veröffentlichung.
 2. Den Inhaltsfragebogen ausfüllen. Daraus entsteht die deutsche Altersfreigabe; ohne sie wird das Spiel in Deutschland nicht angezeigt.
 3. Die Seite zur Prüfung einreichen (dauert einige Werktage) und dann mindestens zwei Wochen als „Demnächst“ online lassen. Je früher, desto mehr Wunschlisten.
-4. DLSS und NVIDIA auf der Shopseite weglassen, solange NVIDIAs Freigabe fehlt.
 
 ## Vor dem Start noch klären
 - Die KI-Angabe lesen: Sie muss zu dem passen, was du selbst noch änderst.
