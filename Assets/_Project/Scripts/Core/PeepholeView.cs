@@ -5,16 +5,15 @@ using UnityEngine.UI;
 namespace Nachtschicht
 {
     /// <summary>
-    /// Der Blick durch den Türspion: erst beugt man sich zur Linse vor, dann öffnet sich das runde Bild.
+    /// Der Blick durch den Türspion: erst beugt man sich zur Linse vor, dann erscheint das runde Bild.
     /// Darin atmet man (es schwankt leicht), es rauscht und im Treppenhaus summt es.
     /// </summary>
     public class PeepholeView : MonoBehaviour
     {
-        const float LeanSeconds = 0.65f, IrisSeconds = 0.3f, BackSeconds = 0.4f;
+        const float LeanSeconds = 0.65f, FocusSeconds = 0.3f, BackSeconds = 0.4f;
         const float Diameter = 1080f, LeanFov = 34f, Stand = 0.11f;
 
-        CanvasGroup group, caption;
-        RectTransform iris;
+        CanvasGroup group, caption, glass;
         RawImage picture, grain;
         Texture2D noise, rim;
 
@@ -43,7 +42,8 @@ namespace Nachtschicht
             var hole = UIFactory.Panel("Loch", transform, Color.white, false);
             hole.sprite = UISprites.Circle;
             hole.gameObject.AddComponent<Mask>().showMaskGraphic = false;
-            iris = hole.rectTransform.Place(0.5f, 0.5f, 0, 0, Diameter, Diameter);
+            var iris = hole.rectTransform.Place(0.5f, 0.5f, 0, 0, Diameter, Diameter);
+            glass = hole.gameObject.AddComponent<CanvasGroup>();
 
             // Etwas größer als das Loch, damit beim Schwanken kein Rand auftaucht.
             picture = UIFactory.Rect("Bild", iris).Place(0.5f, 0.5f, 0, 0, Diameter * 1.04f, Diameter * 1.04f)
@@ -138,21 +138,21 @@ namespace Nachtschicht
                 view.fieldOfView = Mathf.Lerp(fromFov, LeanFov, k);
                 // Kurz vor der Linse wird es dunkel: das Auge liegt am Glas.
                 group.alpha = Mathf.InverseLerp(0.7f, 1f, t / LeanSeconds);
-                iris.localScale = Vector3.one * 0.06f;
+                glass.alpha = 0;
                 caption.alpha = 0;
                 yield return null;
             }
             group.alpha = 1;
             if (AudioManager.Instance != null) AudioManager.Instance.SetLoop("peep", 0.6f, 0.3f);
-            for (float t = 0; t < IrisSeconds; t += Time.deltaTime)
+            // Das Bild steht sofort in voller Größe da und wird nur hell. Ein aufwachsender Kreis sah aus
+            // wie ein zweiter, winziger Spion mitten auf der Tür.
+            for (float t = 0; t < FocusSeconds; t += Time.deltaTime)
             {
-                float k = Mathf.SmoothStep(0, 1, t / IrisSeconds);
-                iris.localScale = Vector3.one * Mathf.Lerp(0.06f, 1f, k);
-                caption.alpha = k;
+                float k = Mathf.SmoothStep(0, 1, t / FocusSeconds);
+                glass.alpha = caption.alpha = k;
                 yield return null;
             }
-            iris.localScale = Vector3.one;
-            caption.alpha = 1;
+            glass.alpha = caption.alpha = 1;
             routine = null;
             looked?.Invoke();
         }
