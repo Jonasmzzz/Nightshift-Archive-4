@@ -9,7 +9,7 @@ namespace Nachtschicht
         static readonly string[] ActionTypes =
         {
             "wait", "setFlag", "clearFlag", "setAct", "setTime", "countdown", "auction", "mail", "chat", "cancelChats", "sound",
-            "loop", "music", "stairlight", "thought", "objective", "toast", "flicker", "vibrate", "checkpoint", "sysalert", "fade", "lock", "ending", "jumpscare"
+            "loop", "music", "stairlight", "thought", "objective", "toast", "flicker", "vibrate", "checkpoint", "sysalert", "fade", "lock", "ending", "jumpscare", "removeItem"
         };
 
         // Flags, die der Code selbst setzt (nicht story.json oder chats.json).
@@ -18,7 +18,16 @@ namespace Nachtschicht
             "doorLocked", "hidden", "fled", "cameraCovered", "misfiled", "uploadedEvidence", "sentInternal",
             "imTreppenhaus", "manClose", "auktionVerstrichen",
             "hat_schluessel", "hat_autoschluessel", "hat_festplatte", "hausmeisterOffen", "kameraSteht", "kameraDaheim",
-            "halleNah"
+            "halleNah",
+            // Haus Waldruh: Türen, Rätsel und Benutzen-Punkte (siehe ApartmentBuilder.Waldruh)
+            "torOffen", "haustuerWald", "kellerOffen", "uhrGestellt", "spiegelOffen", "regieOffen", "imHaus", "inRegie",
+            "hausStrom", "bandGehoert", "tasseVerschoben", "auktionEntschieden", "auktionAbgelehnt", "platz5",
+            "platz5_neu", "platz5_mutter", "platz5_tobi", "fuenfBefreit",
+            "ausgang_sendeturm", "ausgang_ueberfahrt", "ausgang_kino",
+            "tuer_4",
+            // Nur noch von den alten Textenden abgefragt; die fliegen mit den Endkapiteln raus.
+            "fuenfGewarnt",
+            "hat_bolzenschneider", "hat_taschenlampe", "hat_kellerschluessel", "hat_kassette", "hat_zimmerschluessel"
         };
 
         public static List<string> Check(StoryFile story, FileSystemData fs, MailFile mails, ChatFile chats)

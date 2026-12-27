@@ -41,6 +41,16 @@ namespace Nachtschicht
         /// <summary>Wirklich gespielte Zeit in Sekunden (ohne Pause).</summary>
         public float PlaySeconds { get; private set; }
 
+        /// <summary>Flags, die ein Kapitel beenden. Wie lange jedes gedauert hat, landet in zeiten.txt.</summary>
+        static readonly (string flag, string chapter)[] Chapters =
+        {
+            ("act2Door", "Akt 1"), ("act3", "Akt 2"), ("fahrtStart", "Akt 3, Darknet"), ("warImHaus", "Aufbruch und Fahrt"),
+            ("hausStrom", "Waldruh, Ankunft und Keller"), ("regieOffen", "Waldruh, Band und Zimmer"),
+            ("ausgang", "Waldruh, Auktion und Ausgang")
+        };
+
+        float chapterStart;
+
         readonly HashSet<string> flags = new HashSet<string>();
         readonly HashSet<string> fired = new HashSet<string>();
         readonly Dictionary<string, Action<StoryAction>> handlers = new Dictionary<string, Action<StoryAction>>();
@@ -106,6 +116,7 @@ namespace Nachtschicht
             save.countdown = Countdown;
             save.auction = Auction;
             save.playSeconds = PlaySeconds;
+            save.chapterStart = chapterStart;
             save.flags.AddRange(flags);
             save.fired.AddRange(fired);
             foreach (var s in sequences)
@@ -120,6 +131,7 @@ namespace Nachtschicht
             Countdown = save.countdown;
             Auction = save.auction;
             PlaySeconds = save.playSeconds;
+            chapterStart = save.chapterStart;
             flags.Clear();
             flags.UnionWith(save.flags);
             fired.Clear();
@@ -179,8 +191,34 @@ namespace Nachtschicht
             bool changed = value ? flags.Add(flag) : flags.Remove(flag);
             if (!changed) return;
             FlagsChanged?.Invoke();
-            if (value) GameEvents.Raise("flag", flag);
+            if (!value) return;
+            MeasureChapter(flag);
+            GameEvents.Raise("flag", flag);
         }
+
+        /// <summary>Zeitmessung für die angepeilten 90 Minuten: Kapiteldauer ins Log und in zeiten.txt.</summary>
+        void MeasureChapter(string flag)
+        {
+            int at = Array.FindIndex(Chapters, c => c.flag == flag);
+            if (at < 0) return;
+            string line = $"{Chapters[at].chapter}: {Clock(PlaySeconds - chapterStart)} (gesamt {Clock(PlaySeconds)})";
+            chapterStart = PlaySeconds;
+            Debug.Log("[Zeit] " + line);
+#if UNITY_EDITOR
+            if (SaveSystem.TestRun) return;
+#endif
+            try
+            {
+                System.IO.File.AppendAllText(System.IO.Path.Combine(Application.persistentDataPath, "zeiten.txt"),
+                    $"{DateTime.Now:dd.MM. HH:mm}  {line}{Environment.NewLine}");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[Zeit] Nicht geschrieben: " + e.Message);
+            }
+        }
+
+        static string Clock(float seconds) => $"{(int)seconds / 60}:{(int)seconds % 60:00}";
 
         public bool Met(string[] conditions)
         {

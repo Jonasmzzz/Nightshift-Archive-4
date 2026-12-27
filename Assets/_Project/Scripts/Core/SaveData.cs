@@ -24,6 +24,7 @@ namespace Nachtschicht
         public float countdown;
         public float auction;           // Restzeit der Auktion
         public float playSeconds;       // so lange läuft diese Schicht schon
+        public float chapterStart;      // Spielzeit, bei der das laufende Kapitel begann
         public string objective;
         public List<string> flags = new List<string>();
         public List<string> fired = new List<string>();

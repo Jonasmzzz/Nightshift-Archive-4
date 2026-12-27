@@ -644,7 +644,7 @@
         {"type": "checkpoint"},
         {"type": "objective", "text": "Öffne nicht_vergessen.enc in Archiv_03."},
         {"type": "wait", "value": 150},
-        {"type": "setFlag", "id": "auktionStart"}
+        {"type": "setFlag", "id": "fahrtStart"}
       ]
     },
     {
@@ -654,141 +654,6 @@
       "actions": [
         {"type": "wait", "value": 3},
         {"type": "thought", "text": "Die Adresse liegt im Portal. Sie haben das Feld nie geprüft."},
-        {"type": "wait", "value": 9},
-        {"type": "setFlag", "id": "auktionStart"}
-      ]
-    },
-    {
-      "id": "auktion",
-      "on": "flag",
-      "target": "auktionStart",
-      "actions": [
-        {"type": "checkpoint"},
-        {"type": "music", "id": "tension", "value": 0.4},
-        {"type": "wait", "value": 2},
-        {"type": "cancelChats", "id": "chef"},
-        {"type": "chat", "id": "chef_auktion"},
-        {"type": "objective", "text": "Kessler schreibt. [Tab]"},
-        {"type": "wait", "value": 12},
-        {"type": "setFlag", "id": "auktionOffen"},
-        {"type": "auction", "value": 240},
-        {"type": "sound", "id": "notify"},
-        {"type": "objective", "text": "Am PC: Darknet → Auktion. Die Frist läuft."},
-        {"type": "checkpoint"}
-      ]
-    },
-    {
-      "id": "auktion_neu",
-      "on": "netPage",
-      "target": "waehle_neu",
-      "conditions": ["auktionOffen", "!auktionEntschieden"],
-      "actions": [
-        {"type": "setFlag", "id": "auktionEntschieden"},
-        {"type": "setFlag", "id": "platz5_neu"},
-        {"type": "auction", "value": 0},
-        {"type": "setFlag", "id": "platz5"}
-      ]
-    },
-    {
-      "id": "auktion_mutter",
-      "on": "netPage",
-      "target": "waehle_mutter",
-      "conditions": ["auktionOffen", "!auktionEntschieden"],
-      "actions": [
-        {"type": "setFlag", "id": "auktionEntschieden"},
-        {"type": "setFlag", "id": "platz5_mutter"},
-        {"type": "auction", "value": 0},
-        {"type": "setFlag", "id": "platz5"}
-      ]
-    },
-    {
-      "id": "auktion_tobi",
-      "on": "netPage",
-      "target": "waehle_tobi",
-      "conditions": ["auktionOffen", "!auktionEntschieden", "!tobiRunter"],
-      "actions": [
-        {"type": "setFlag", "id": "auktionEntschieden"},
-        {"type": "setFlag", "id": "platz5_tobi"},
-        {"type": "auction", "value": 0},
-        {"type": "setFlag", "id": "platz5"}
-      ]
-    },
-    {
-      "id": "platz5_gewaehlt",
-      "on": "flag",
-      "target": "platz5",
-      "actions": [
-        {"type": "sound", "id": "notify"},
-        {"type": "music", "id": "off", "value": 0},
-        {"type": "wait", "value": 1.5},
-        {"type": "thought", "text": "Ich habe es getan. Ein Klick."},
-        {"type": "cancelChats", "id": "chef"},
-        {"type": "chat", "id": "chef_zuschlag"},
-        {"type": "objective", "text": "Kessler schreibt. [Tab]"},
-        {"type": "wait", "value": 12},
-        {"type": "setFlag", "id": "fuenfLive"},
-        {"type": "music", "id": "dread", "value": 0.5},
-        {"type": "objective", "text": "Darknet → LIVE: Platz 5"},
-        {"type": "checkpoint"},
-        {"type": "wait", "value": 22},
-        {"type": "setFlag", "id": "fuenf1"},
-        {"type": "thought", "text": "Hinter Platz 5 geht eine Tür auf.", "conditions": ["!fuenfGewarnt"]},
-        {"type": "wait", "value": 22},
-        {"type": "setFlag", "id": "fuenf2"},
-        {"type": "music", "id": "panic", "value": 0.45, "conditions": ["!fuenfGewarnt"]},
-        {"type": "thought", "text": "Ich kann noch schreiben. Noch.", "conditions": ["!fuenfGewarnt"]},
-        {"type": "wait", "value": 28},
-        {"type": "setFlag", "id": "fuenfVorbei", "conditions": ["!fuenfGewarnt"]}
-      ]
-    },
-    {
-      "id": "fuenf_warnen",
-      "on": "netPage",
-      "target": "warnen",
-      "conditions": ["fuenfLive", "!fuenfVorbei", "!fuenfGewarnt"],
-      "actions": [
-        {"type": "setFlag", "id": "fuenfGewarnt"},
-        {"type": "sound", "id": "notify"},
-        {"type": "wait", "value": 3},
-        {"type": "thought", "text": "Der Stuhl ist leer. Und er sieht in die Kamera. Zu mir."},
-        {"type": "music", "id": "panic", "value": 0.5},
-        {"type": "wait", "value": 4},
-        {"type": "cancelChats", "id": "chef"},
-        {"type": "chat", "id": "chef_strafe"},
-        {"type": "objective", "text": "Kessler schreibt. [Tab]"},
-        {"type": "wait", "value": 9},
-        {"type": "setFlag", "id": "fahrtStart"}
-      ]
-    },
-    {
-      "id": "fuenf_ende",
-      "on": "flag",
-      "target": "fuenfVorbei",
-      "actions": [
-        {"type": "lock", "id": "on"},
-        {"type": "music", "id": "off", "value": 0},
-        {"type": "wait", "value": 2},
-        {"type": "thought", "text": "Der Schirm wird schwarz. „Platz 5: erledigt.“"},
-        {"type": "objective", "text": ""},
-        {"type": "wait", "value": 4},
-        {"type": "fade", "id": "out", "value": 4},
-        {"type": "wait", "value": 5},
-        {"type": "ending", "id": "weitergereicht"}
-      ]
-    },
-    {
-      "id": "auktion_niemand",
-      "on": "netPage",
-      "target": "waehle_niemand",
-      "conditions": ["auktionOffen", "!auktionEntschieden"],
-      "actions": [
-        {"type": "setFlag", "id": "auktionEntschieden"},
-        {"type": "setFlag", "id": "auktionAbgelehnt"},
-        {"type": "auction", "value": 0},
-        {"type": "wait", "value": 1.5},
-        {"type": "thought", "text": "Nein. Dann eben ich."},
-        {"type": "cancelChats", "id": "chef"},
-        {"type": "chat", "id": "chef_abgelehnt"},
         {"type": "wait", "value": 9},
         {"type": "setFlag", "id": "fahrtStart"}
       ]
@@ -800,11 +665,9 @@
       "conditions": ["!auktionEntschieden"],
       "actions": [
         {"type": "setFlag", "id": "auktionEntschieden"},
-        {"type": "wait", "value": 1},
-        {"type": "cancelChats", "id": "chef"},
-        {"type": "chat", "id": "chef_verstrichen"},
-        {"type": "wait", "value": 8},
-        {"type": "setFlag", "id": "fahrtStart"}
+        {"type": "setFlag", "id": "auktionAbgelehnt"},
+        {"type": "setFlag", "id": "platz5"},
+        {"type": "setFlag", "id": "platz5_neu"}
       ]
     },
     {
@@ -1405,7 +1268,7 @@
       "actions": [
         {"type": "setFlag", "id": "adresseGelesen"},
         {"type": "wait", "value": 3},
-        {"type": "thought", "text": "Güterhalle 3. Dort steht, was sie über uns gespeichert haben."},
+        {"type": "thought", "text": "Haus Waldruh. Dort steht, was sie über uns gespeichert haben."},
         {"type": "thought", "text": "Mein Wagenschlüssel muss hier irgendwo sein.", "conditions": ["!hat_autoschluessel"]}
       ]
     },
@@ -1443,11 +1306,11 @@
       "actions": [
         {"type": "setTime", "value": 190},
         {"type": "music", "id": "off"},
-        {"type": "objective", "text": "Fahr zur Güterhalle. Bleib auf der Straße."},
+        {"type": "objective", "text": "Fahr zum Haus Waldruh. Bleib auf der Straße."},
         {"type": "wait", "value": 2},
         {"type": "thought", "text": "Kurz nach drei. Die ganze Stadt schläft."},
         {"type": "wait", "value": 9},
-        {"type": "thought", "text": "Güterhalle 3. Die Hafenstraße raus, dann immer geradeaus."}
+        {"type": "thought", "text": "Haus Waldruh. Die Landstraße raus, immer tiefer in den Wald."}
       ]
     },
     {
@@ -1491,41 +1354,224 @@
       ]
     },
     {
-      "id": "halle_ankunft", "on": "drive", "target": "hin_da",
+      "id": "waldruh_ankunft",
+      "on": "drive",
+      "target": "hin_da",
       "actions": [
-        {"type": "setFlag", "id": "warInHalle"},
+        {"type": "setFlag", "id": "warImHaus"},
         {"type": "clearFlag", "id": "zeigKamera"},
         {"type": "clearFlag", "id": "verfolger"},
+        {"type": "removeItem", "id": "schluessel"},
+        {"type": "removeItem", "id": "kamera"},
         {"type": "setTime", "value": 196},
         {"type": "music", "id": "dread"},
+        {"type": "wait", "value": 1},
+        {"type": "objective", "text": "Am Gatter hängt eine Kette. Sieh in deinem Kofferraum nach."},
         {"type": "checkpoint"},
-        {"type": "wait", "value": 2},
-        {"type": "thought", "text": "Güterhalle 3. Das Tor war nicht abgeschlossen."},
-        {"type": "objective", "text": "Finde den Server. Ganz hinten brennt Licht."}
+        {"type": "thought", "text": "Haus Waldruh. Kein Netz."},
+        {"type": "wait", "value": 7},
+        {"type": "thought", "text": "Der Kofferraum steht offen. Ich habe ihn nicht aufgemacht."}
       ]
     },
     {
-      "id": "halle_platte", "on": "pickup", "target": "festplatte",
+      "id": "waldruh_tor",
+      "on": "flag",
+      "target": "torOffen",
       "actions": [
         {"type": "sound", "id": "drop"},
-        {"type": "music", "id": "panic"},
-        {"type": "setFlag", "id": "halleMann"},
-        {"type": "wait", "value": 2},
-        {"type": "thought", "text": "Hinten ist eine Tür gegangen. Jemand ist noch hier."},
-        {"type": "wait", "value": 2},
-        {"type": "cancelChats", "id": "unknown"},
-        {"type": "chat", "id": "rike_halle"},
-        {"type": "objective", "text": "Zurück zum Ausgang. Zum Auto."},
+        {"type": "wait", "value": 1},
+        {"type": "objective", "text": "Geh ins Haus."},
         {"type": "checkpoint"}
       ]
     },
     {
-      "id": "halle_mann_nah", "on": "flag", "target": "halleNah",
+      "id": "waldruh_drin",
+      "on": "flag",
+      "target": "imHaus",
       "actions": [
-        {"type": "clearFlag", "id": "halleMann"},
-        {"type": "jumpscare", "id": "screen"},
-        {"type": "wait", "value": 1.8},
-        {"type": "thought", "text": "Weg. Einfach weg."}
+        {"type": "music", "id": "off"},
+        {"type": "wait", "value": 1},
+        {"type": "thought", "text": "Kalter Rauch. Die Uhr in der Ecke steht auf ein Uhr."},
+        {"type": "objective", "text": "Finde einen Weg nach oben. Sieh dich im Empfang um."},
+        {"type": "checkpoint"}
+      ]
+    },
+    {
+      "id": "waldruh_uhr",
+      "on": "flag",
+      "target": "uhrGestellt",
+      "actions": [
+        {"type": "sound", "id": "door_lock"},
+        {"type": "wait", "value": 1},
+        {"type": "thought", "text": "Unten im Sockel ist etwas aufgesprungen."},
+        {"type": "objective", "text": "Nimm den Schlüssel unten aus der Uhr."},
+        {"type": "checkpoint"}
+      ]
+    },
+    {
+      "id": "waldruh_keller",
+      "on": "flag",
+      "target": "kellerOffen",
+      "actions": [
+        {"type": "music", "id": "tension"},
+        {"type": "objective", "text": "Bring den Strom zurück: drei Sicherungen. Küche, Waschraum, Keller."},
+        {"type": "checkpoint"}
+      ]
+    },
+    {
+      "id": "waldruh_strom",
+      "on": "flag",
+      "target": "hausStrom",
+      "actions": [
+        {"type": "music", "id": "off"},
+        {"type": "sound", "id": "hit"},
+        {"type": "wait", "value": 2},
+        {"type": "sound", "id": "creak"},
+        {"type": "thought", "text": "Licht. Und irgendwo oben geht eine Kamera an."},
+        {"type": "wait", "value": 4},
+        {"type": "objective", "text": "Im Speisesaal stehen ein Radio und ein Rekorder. Such die Kassette."},
+        {"type": "checkpoint"}
+      ]
+    },
+    {
+      "id": "waldruh_band",
+      "on": "flag",
+      "target": "bandGehoert",
+      "actions": [
+        {"type": "music", "id": "dread"},
+        {"type": "wait", "value": 1},
+        {"type": "thought", "text": "Ihre Stimme ist nicht drauf. Nur getippte Zeilen, die ein alter Drucker ausspuckt.", "value": 5},
+        {"type": "wait", "value": 6},
+        {"type": "thought", "text": "„Nacht 187. Er ist unten. Ich stelle das Radio auf meine Zahl.“", "value": 5},
+        {"type": "wait", "value": 6},
+        {"type": "thought", "text": "„Der Spiegel geht auf. Er folgt mir nicht hinein.“", "value": 5},
+        {"type": "wait", "value": 6},
+        {"type": "thought", "text": "Meine Zahl. Irgendwo hier hängt ein Foto von ihr.", "value": 4},
+        {"type": "objective", "text": "Stell das Radio so ein, wie sie es getan hat."},
+        {"type": "checkpoint"}
+      ]
+    },
+    {
+      "id": "waldruh_spiegel",
+      "on": "flag",
+      "target": "spiegelOffen",
+      "actions": [
+        {"type": "sound", "id": "riser"},
+        {"type": "wait", "value": 2},
+        {"type": "thought", "text": "Hinter dem Spiegel geht eine Treppe nach oben."},
+        {"type": "objective", "text": "Geh durch den Spiegel."},
+        {"type": "checkpoint"}
+      ]
+    },
+    {
+      "id": "waldruh_zimmer",
+      "on": "flag",
+      "target": "tuer_4",
+      "actions": [
+        {"type": "music", "id": "dread"},
+        {"type": "wait", "value": 1},
+        {"type": "thought", "text": "Das ist mein Zimmer. Meine Lampe. Mein Plakat. Mein Stuhl.", "value": 5},
+        {"type": "objective", "text": "Die Tür am Ende des Flurs hat ein Zahlenschloss."}
+      ]
+    },
+    {
+      "id": "waldruh_regie",
+      "on": "flag",
+      "target": "inRegie",
+      "actions": [
+        {"type": "checkpoint"},
+        {"type": "music", "id": "tension"},
+        {"type": "wait", "value": 2},
+        {"type": "thought", "text": "Die Regie. Alle Bilder laufen hier zusammen."},
+        {"type": "wait", "value": 4},
+        {"type": "setFlag", "id": "hausAuktion"},
+        {"type": "auction", "value": 240},
+        {"type": "sound", "id": "notify"},
+        {"type": "objective", "text": "Such Platz 5 aus. Oder zieh den Stecker. Die Frist läuft."},
+        {"type": "wait", "value": 1},
+        {"type": "thought", "text": "Auf dem Schirm: „Dein Gebot steht bei 4.400. Such aus, und dein Finale fällt aus.“", "value": 6}
+      ]
+    },
+    {
+      "id": "waldruh_zuschlag",
+      "on": "flag",
+      "target": "auktionEntschieden",
+      "conditions": ["hausAuktion"],
+      "actions": [
+        {"type": "auction", "value": 0},
+        {"type": "music", "id": "off"},
+        {"type": "wait", "value": 3},
+        {"type": "sound", "id": "knock"},
+        {"type": "setFlag", "id": "fuenfImHaus"},
+        {"type": "wait", "value": 1},
+        {"type": "thought", "text": "Es klopft. Hier oben. Zimmer 5."},
+        {"type": "objective", "text": "Sieh in Zimmer 5 nach. Oder verschwinde."},
+        {"type": "checkpoint"},
+        {"type": "wait", "value": 100},
+        {"type": "setFlag", "id": "abriegelung"}
+      ]
+    },
+    {
+      "id": "waldruh_frei",
+      "on": "flag",
+      "target": "fuenfBefreit",
+      "actions": [
+        {"type": "thought", "text": "„Er hat gesagt, du kommst nicht.“", "value": 4},
+        {"type": "wait", "value": 5},
+        {"type": "thought", "text": "Weg, die Treppe runter. Ohne sich umzusehen."},
+        {"type": "wait", "value": 3},
+        {"type": "setFlag", "id": "abriegelung"}
+      ]
+    },
+    {
+      "id": "waldruh_abriegelung",
+      "on": "flag",
+      "target": "abriegelung",
+      "actions": [
+        {"type": "music", "id": "panic"},
+        {"type": "sound", "id": "hit"},
+        {"type": "thought", "text": "Die Läden. Er schließt das Haus."},
+        {"type": "wait", "value": 3},
+        {"type": "sound", "id": "steps_hall"},
+        {"type": "thought", "text": "Schritte auf der Treppe."},
+        {"type": "objective", "text": "Raus hier: der Wagen hinter dem Haus, dein Auto am Tor oder das Telefon im Flur."},
+        {"type": "checkpoint"}
+      ]
+    },
+    {
+      "id": "waldruh_raus_sendeturm",
+      "on": "flag",
+      "target": "ausgang_sendeturm",
+      "actions": [
+        {"type": "setFlag", "id": "ausgang"},
+        {"type": "music", "id": "off"},
+        {"type": "lock", "id": "on"},
+        {"type": "wait", "value": 1},
+        {"type": "ending", "id": "wald_sendeturm"}
+      ]
+    },
+    {
+      "id": "waldruh_raus_ueberfahrt",
+      "on": "flag",
+      "target": "ausgang_ueberfahrt",
+      "actions": [
+        {"type": "setFlag", "id": "ausgang"},
+        {"type": "music", "id": "off"},
+        {"type": "lock", "id": "on"},
+        {"type": "wait", "value": 1},
+        {"type": "ending", "id": "wald_ueberfahrt"}
+      ]
+    },
+    {
+      "id": "waldruh_raus_kino",
+      "on": "flag",
+      "target": "ausgang_kino",
+      "actions": [
+        {"type": "setFlag", "id": "ausgang"},
+        {"type": "music", "id": "off"},
+        {"type": "lock", "id": "on"},
+        {"type": "wait", "value": 1},
+        {"type": "ending", "id": "wald_kino"}
       ]
     },
     {
@@ -1585,6 +1631,30 @@
     }
   ],
   "endings": [
+    {
+      "id": "wald_sendeturm",
+      "lines": [
+        {"text": "Rikes Wagen. Sie lässt den Motor laufen und sieht nicht in den Spiegel."},
+        {"text": "Ende 1: Der Sendeturm"},
+        {"text": "Dieses Kapitel wird gerade gebaut."}
+      ]
+    },
+    {
+      "id": "wald_ueberfahrt",
+      "lines": [
+        {"text": "Meine Schlüssel passen. Die Straße nach Hause ist leer."},
+        {"text": "Ende 2: Die Überfahrt"},
+        {"text": "Dieses Kapitel wird gerade gebaut."}
+      ]
+    },
+    {
+      "id": "wald_kino",
+      "lines": [
+        {"text": "„bleib dran, nachteule“, sagt Tobi. „ich bin schon am Tor.“"},
+        {"text": "Ende 3: Das Kino"},
+        {"text": "Dieses Kapitel wird gerade gebaut."}
+      ]
+    },
     {
       "id": "entkommen",
       "lines": [

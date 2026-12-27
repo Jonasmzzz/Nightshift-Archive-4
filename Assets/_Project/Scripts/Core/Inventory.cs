@@ -7,10 +7,10 @@ using UnityEngine.UI;
 
 namespace Nachtschicht
 {
-    /// <summary>Was man bei sich trägt: eine Leiste unten im Bild, Auswahl mit 1 bis 4 oder dem Mausrad.</summary>
+    /// <summary>Was man bei sich trägt: eine Leiste unten im Bild, Auswahl mit 1 bis 8 oder dem Mausrad.</summary>
     public class Inventory : MonoBehaviour
     {
-        public const int Slots = 4;
+        public const int Slots = 8;
 
         public class Item
         {
@@ -22,7 +22,16 @@ namespace Nachtschicht
             new Item { id = "schluessel", name = "Hausschlüssel", icon = "housekey", color = "#b5852f" },
             new Item { id = "kamera", name = "Kamera", icon = "camera", color = "#a8433c" },
             new Item { id = "autoschluessel", name = "Autoschlüssel", icon = "car", color = "#3f86d8" },
-            new Item { id = "festplatte", name = "Festplatte", icon = "disk", color = "#3f9d6a" }
+            new Item { id = "festplatte", name = "Festplatte", icon = "disk", color = "#3f9d6a" },
+            // Haus Waldruh
+            new Item { id = "bolzenschneider", name = "Bolzenschneider", icon = "lock", color = "#a8433c" },
+            new Item { id = "taschenlampe", name = "Taschenlampe", icon = "signal", color = "#d8b23f" },
+            new Item { id = "kellerschluessel", name = "Kellerschlüssel", icon = "key", color = "#8c8f96" },
+            new Item { id = "sicherung1", name = "Sicherung", icon = "disk", color = "#c06a3a" },
+            new Item { id = "sicherung2", name = "Sicherung", icon = "disk", color = "#c06a3a" },
+            new Item { id = "sicherung3", name = "Sicherung", icon = "disk", color = "#c06a3a" },
+            new Item { id = "kassette", name = "Kassette", icon = "video", color = "#7a5fc0" },
+            new Item { id = "zimmerschluessel", name = "Kleiner Schlüssel", icon = "housekey", color = "#c8a860" }
         };
 
         public static Inventory Instance { get; private set; }
@@ -43,7 +52,7 @@ namespace Nachtschicht
 
         public bool Holding(string id) => held == id;
 
-        /// <summary>Auf welcher Taste der Gegenstand liegt (1 bis 4), 0 = nicht dabei.</summary>
+        /// <summary>Auf welcher Taste der Gegenstand liegt (1 bis 8), 0 = nicht dabei.</summary>
         public int SlotOf(string id) => items.IndexOf(id) + 1;
 
         void Awake()
@@ -126,10 +135,8 @@ namespace Nachtschicht
                 var kb = Keyboard.current;
                 if (kb != null)
                 {
-                    if (kb.digit1Key.wasPressedThisFrame) Select(0);
-                    if (kb.digit2Key.wasPressedThisFrame) Select(1);
-                    if (kb.digit3Key.wasPressedThisFrame) Select(2);
-                    if (kb.digit4Key.wasPressedThisFrame) Select(3);
+                    for (int i = 0; i < Slots; i++)
+                        if (kb[Key.Digit1 + i].wasPressedThisFrame) Select(i);
                 }
                 float wheel = Mouse.current != null ? Mouse.current.scroll.ReadValue().y : 0;
                 if (wheel != 0)

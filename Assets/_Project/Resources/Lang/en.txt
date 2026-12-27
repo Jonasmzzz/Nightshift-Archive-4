@@ -1294,3 +1294,108 @@ LIZENZEN	LICENSES
 FREMDE TEILE IM SPIEL	THIRD-PARTY CONTENT
 ZURÜCK	BACK
 Mausrad zum Blättern	Scroll with the mouse wheel
+Haus Waldruh. Dort steht, was sie über uns gespeichert haben.	Waldruh House. That's where they keep what they stored about us.
+Fahr zum Haus Waldruh. Bleib auf der Straße.	Drive to Waldruh House. Stay on the road.
+Haus Waldruh. Die Landstraße raus, immer tiefer in den Wald.	Waldruh House. Out along the country road, deeper and deeper into the woods.
+Am Gatter hängt eine Kette. Sieh in deinem Kofferraum nach.	There's a chain on the gate. Check your trunk.
+Haus Waldruh. Kein Netz.	Waldruh House. No signal.
+Der Kofferraum steht offen. Ich habe ihn nicht aufgemacht.	The trunk is open. I didn't open it.
+Geh ins Haus.	Go into the house.
+Kalter Rauch. Die Uhr in der Ecke steht auf ein Uhr.	Stale smoke. The clock in the corner says one.
+Finde einen Weg nach oben. Sieh dich im Empfang um.	Find a way upstairs. Look around the lobby.
+Unten im Sockel ist etwas aufgesprungen.	Something popped open in the base.
+Nimm den Schlüssel unten aus der Uhr.	Take the key from the bottom of the clock.
+Bring den Strom zurück: drei Sicherungen. Küche, Waschraum, Keller.	Restore the power: three fuses. Kitchen, laundry, cellar.
+Licht. Und irgendwo oben geht eine Kamera an.	Light. And somewhere upstairs a camera switches on.
+Im Speisesaal stehen ein Radio und ein Rekorder. Such die Kassette.	There's a radio and a tape recorder in the dining hall. Find the tape.
+Ihre Stimme ist nicht drauf. Nur getippte Zeilen, die ein alter Drucker ausspuckt.	Her voice isn't on it. Only typed lines that an old printer spits out.
+„Nacht 187. Er ist unten. Ich stelle das Radio auf meine Zahl.“	"Night 187. He's downstairs. I'm setting the radio to my number."
+„Der Spiegel geht auf. Er folgt mir nicht hinein.“	"The mirror opens. He doesn't follow me in."
+Meine Zahl. Irgendwo hier hängt ein Foto von ihr.	My number. There's a photo of her hanging here somewhere.
+Stell das Radio so ein, wie sie es getan hat.	Tune the radio the way she did.
+Hinter dem Spiegel geht eine Treppe nach oben.	Behind the mirror, a staircase leads up.
+Geh durch den Spiegel.	Go through the mirror.
+Das ist mein Zimmer. Meine Lampe. Mein Plakat. Mein Stuhl.	This is my room. My lamp. My poster. My chair.
+Die Tür am Ende des Flurs hat ein Zahlenschloss.	The door at the end of the hall has a number lock.
+Die Regie. Alle Bilder laufen hier zusammen.	The control room. Every picture ends up here.
+Such Platz 5 aus. Oder zieh den Stecker. Die Frist läuft.	Pick seat 5. Or pull the plug. The clock is running.
+Auf dem Schirm: „Dein Gebot steht bei 4.400. Such aus, und dein Finale fällt aus.“	On the screen: "Your bid is at 4,400. Pick someone and your finale is off."
+Es klopft. Hier oben. Zimmer 5.	Knocking. Up here. Room 5.
+Sieh in Zimmer 5 nach. Oder verschwinde.	Check room 5. Or get out.
+„Er hat gesagt, du kommst nicht.“	"He said you wouldn't come."
+Weg, die Treppe runter. Ohne sich umzusehen.	Gone, down the stairs. Without looking back.
+Die Läden. Er schließt das Haus.	The shutters. He's locking down the house.
+Schritte auf der Treppe.	Footsteps on the stairs.
+Raus hier: der Wagen hinter dem Haus, dein Auto am Tor oder das Telefon im Flur.	Get out: the van behind the house, your car at the gate or the phone in the hallway.
+Rikes Wagen. Sie lässt den Motor laufen und sieht nicht in den Spiegel.	Rike's van. She keeps the engine running and doesn't look in the mirror.
+Ende 1: Der Sendeturm	Ending 1: The Transmitter
+Dieses Kapitel wird gerade gebaut.	This chapter is still being built.
+Meine Schlüssel passen. Die Straße nach Hause ist leer.	My keys fit. The road home is empty.
+Ende 2: Die Überfahrt	Ending 2: The Crossing
+„bleib dran, nachteule“, sagt Tobi. „ich bin schon am Tor.“	"hang on, night owl," says Tobi. "I'm already at the gate."
+Ende 3: Das Kino	Ending 3: The Picture House
+sie haben dein finale angesetzt. um halb vier	they've scheduled your finale. half past three
+Tor	Gate
+Eine neue Kette. Mit bloßen Händen komme ich da nicht durch.	A new chain. I won't get through that with my bare hands.
+Mein Wagen	My car
+Ich bin nicht hergefahren, um gleich wieder zu verschwinden.	I didn't drive all the way here just to leave again.
+Ohne Autoschlüssel fahre ich nirgendwohin.	Without the car key I'm not going anywhere.
+Ein Bolzenschneider. Der gehört nicht mir. Jemand hat ihn für mich hineingelegt.	Bolt cutters. They're not mine. Somebody put them there for me.
+Eine Taschenlampe. Die Batterien sind neu.	A flashlight. The batteries are new.
+PENSION	GUEST HOUSE
+WALDRUH	WALDRUH
+Hintertür	Back door
+Von außen zugenagelt.	Nailed shut from outside.
+Abgeschlossen. Daran ein Schild: „Keller“.	Locked. There's a sign on it: "Cellar".
+Gästebuch lesen	Read guest book
+Die letzten Einträge sind alle von Nachtgästen. Kein Name kommt zweimal.	The latest entries are all from night guests. No name appears twice.
+Vorne eingeklebt: „Unsere Gäste bleiben bis 03:58.“	Glued inside the cover: "Our guests stay until 03:58."
+Drehen	Turn
+Ein Schlüssel. Am Ring ein Zettel: „Keller“.	A key. There's a tag on the ring: "Cellar".
+Die Treppe nach oben ist herausgerissen. Trotzdem brennt oben irgendwo Strom. Es muss einen anderen Weg geben.	The stairs up have been ripped out. Still, something up there is drawing power. There must be another way.
+Eine Sicherung. Eine von dreien.	A fuse. One of three.
+KÜCHE	KITCHEN
+Noch eine Sicherung. Sie lag im Waschbecken.	Another fuse. It was lying in the sink.
+WÄSCHE	LAUNDRY
+Abheben	Pick up
+Kein Freizeichen. Nur ganz leise jemand, der atmet.	No dial tone. Just someone breathing, very quietly.
+Das Radio bleibt stumm. Kein Strom.	The radio stays silent. No power.
+MHz	MHz
+Kassette einlegen	Insert tape
+Ohne Strom läuft hier nichts.	Nothing runs here without power.
+Ein Rekorder ohne Kassette.	A recorder without a tape.
+Foto ansehen	Look at photo
+Eine junge Frau vor diesem Haus. Sie lacht noch.	A young woman in front of this house. She's still laughing.
+Ich drehe den Rahmen um. Auf der Rückseite, mit Kuli: „87,4“.	I turn the frame over. On the back, in ballpoint: "87.4".
+Spiegel ansehen	Look at mirror
+Ein alter Spiegel, so hoch wie ich. Die Luft davor ist kalt.	An old mirror, as tall as me. The air in front of it is cold.
+Sicherungen einsetzen	Insert fuses
+Drei Fassungen sind leer. Irgendwo im Haus müssen die Sicherungen liegen.	Three sockets are empty. The fuses must be somewhere in the house.
+STROM	POWER
+Die dritte Sicherung lag neben dem Notstromer. Jemand hat sie herausgedreht.	The third fuse was lying next to the generator. Someone unscrewed it.
+Eine Kassette. Mit Edding darauf: „Nacht 187“.	A tape. Written on it in marker: "Night 187".
+„Er kommt nie in den Spiegelgang. Ich frage mich, wer ihm das verboten hat. R.“	"He never comes into the mirror passage. I wonder who told him not to. R."
+PLATZ 1	SEAT 1
+PLATZ 2	SEAT 2
+PLATZ 3	SEAT 3
+PLATZ 5	SEAT 5
+Tasse anheben	Lift the mug
+Darunter liegt ein kleiner Schlüssel. Ich stelle die Tasse daneben ab.	There's a small key underneath. I put the mug down beside it.
+Ein kleiner Schlüssel. Auf dem Anhänger eine 5.	A small key. The tag says 5.
+Zimmer 5	Room 5
+Abgeschlossen. An der Tür hängt eine 5.	Locked. There's a 5 on the door.
+Losbinden	Untie
+Ein leerer Stuhl mit Riemen. Noch sitzt hier niemand.	An empty chair with straps. Nobody sitting here yet.
+Kein Schlüsselloch. Daneben ein Zahlenschloss.	No keyhole. There's a number lock next to it.
+Reihenfolge wie die Plätze	In the order of the seats
+Aussuchen	Pick
+Entschieden ist entschieden.	What's decided is decided.
+JANA ROTH	JANA ROTH
+Niemanden wählen	Pick nobody
+Der Schalter klemmt.	The switch is stuck.
+ALLES AUS	ALL OFF
+Bolzenschneider	Bolt cutters
+Taschenlampe	Flashlight
+Kellerschlüssel	Cellar key
+Sicherung	Fuse
+Kleiner Schlüssel	Small key

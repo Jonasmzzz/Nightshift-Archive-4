@@ -686,7 +686,7 @@
           "id": "n1",
           "lines": [
             {"text": "ich bin's. R.", "delay": 2.0},
-            {"text": "sie haben nichts abgesagt. dein finale ist um halb vier", "delay": 2.5},
+            {"text": "sie haben dein finale angesetzt. um halb vier", "delay": 2.5},
             {"text": "und er kommt nicht von weit her. er sitzt in deinem haus. unten", "delay": 3}
           ],
           "replies": [

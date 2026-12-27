@@ -22,11 +22,14 @@ namespace Nachtschicht
             "Akt 3 · Unbekannte Nummer",
             "Akt 3 · Stromausfall",
             "Akt 3 · _system_backup ist offen",
-            "Akt 3 · Die Auktion",
-            "Akt 3 · Der Hausmeister",
-            "Akt 3 · Die Fahrt",
-            "Akt 4 · Finale mit Countdown",
-            "Akt 4 · Beweise gesendet"
+            "Aufbruch · Der Hausmeister",
+            "Aufbruch · Die Fahrt",
+            "Waldruh · Am Gatter",
+            "Waldruh · Im Haus",
+            "Waldruh · Strom ist da",
+            "Waldruh · Obergeschoss",
+            "Waldruh · Die Regie",
+            "Waldruh · Abriegelung"
         };
 
         /// <summary>null = ganz normaler Schichtbeginn.</summary>
@@ -88,12 +91,8 @@ namespace Nachtschicht
             run.Event("netz_live");
             run.Event("unbekannt_zurueck");
             run.Event("schluessel_da");
-            if (index == 7) return run.Live("auktion");
-
-            run.Event("auktion");
-            run.Event("auktion_niemand");
             run.Give("kamera");
-            if (index == 8) return run.Live("fahrt_start");
+            if (index == 7) return run.Live("fahrt_start");
 
             run.Event("fahrt_start");
             run.Event("fahrt_briefkasten");
@@ -104,19 +103,51 @@ namespace Nachtschicht
             run.Give("autoschluessel");
             run.Event("fahrt_bereit_b");
             run.Flag("abfahrtBereit", true);
-            if (index == 9) return run.Live("fahrt_zum_auto");
+            if (index == 8) return run.Live("fahrt_zum_auto");
 
-            run.Flag("warInHalle", true);
-            run.Flag("zurueck", true);
-            run.Give("festplatte");
-            if (index == 10) return run.Live("akt4_start");
+            // Haus Waldruh: Standorte relativ zu ApartmentBuilder.WaldruhOrigin (800, 0, 0).
+            run.Stand(800.4f, 0.03f, -13.4f, 0);
+            if (index == 9) return run.Live("waldruh_ankunft");
 
-            run.Event("akt4_start");
-            run.Event("akt4_nachrichten");
-            run.Event("akt4_uhr");
-            run.Upload("beweise");
-            run.Flag("uploadedEvidence", true);
-            return run.Live("beweise_extern");
+            run.Event("waldruh_ankunft");
+            run.Give("bolzenschneider");
+            run.Flag("torOffen", true);
+            run.Flag("haustuerWald", true);
+            run.Flag("imHaus", true);
+            run.Give("taschenlampe");
+            run.Stand(800f, 0.03f, 2f, 0);
+            if (index == 10) return run.Live("waldruh_drin");
+
+            run.Event("waldruh_drin");
+            run.Flag("uhrGestellt", true);
+            run.Give("kellerschluessel");
+            run.Flag("kellerOffen", true);
+            run.Flag("hausStrom", true);
+            run.Stand(797f, 0.03f, 8f, -90);
+            if (index == 11) return run.Live("waldruh_strom");
+
+            run.Event("waldruh_strom");
+            run.Flag("bandGehoert", true);
+            run.Flag("spiegelOffen", true);
+            run.Stand(791.8f, 3.22f, 3.25f, 90);
+            if (index == 12) return run.Live("waldruh_spiegel");
+
+            run.Event("waldruh_spiegel");
+            run.Flag("regieOffen", true);
+            run.Flag("inRegie", true);
+            run.Give("zimmerschluessel");
+            run.Flag("tasseVerschoben", true);
+            run.Stand(804.8f, 3.22f, 3.25f, 90);
+            if (index == 13) return run.Live("waldruh_regie");
+
+            run.Event("waldruh_regie");
+            run.Flag("auktionEntschieden", true);
+            run.Flag("platz5", true);
+            run.Flag("platz5_neu", true);
+            run.Flag("fuenfImHaus", true);
+            run.Flag("abriegelung", true);
+            run.Stand(800f, 3.22f, 3.25f, -90);
+            return run.Live("waldruh_abriegelung");
         }
 
         /// <summary>Der nachgespielte Durchlauf.</summary>
@@ -187,6 +218,16 @@ namespace Nachtschicht
                 }
             }
 
+            Vector3? standing;
+            float facing;
+
+            /// <summary>Stehend an einer festen Stelle beginnen statt am Schreibtisch.</summary>
+            public void Stand(float x, float y, float z, float yaw)
+            {
+                standing = new Vector3(x, y, z);
+                facing = yaw;
+            }
+
             /// <summary>Hier beginnt das Spiel: Dieses Ereignis läuft wirklich ab.</summary>
             public SaveData Live(string id)
             {
@@ -209,9 +250,9 @@ namespace Nachtschicht
             {
                 var world = data.world;
                 var player = UnityEngine.Object.FindAnyObjectByType<FirstPersonController>();
-                world.position = player.transform.position;
-                world.yaw = player.Yaw;
-                world.seated = true;
+                world.position = standing ?? player.transform.position;
+                world.yaw = standing.HasValue ? facing : player.Yaw;
+                world.seated = !standing.HasValue;
                 foreach (var s in UnityEngine.Object.FindObjectsByType<LightSwitch>())
                     if (s.isOn) world.lightsOn.Add(s.lightName);
                 foreach (var door in UnityEngine.Object.FindObjectsByType<FrontDoor>())

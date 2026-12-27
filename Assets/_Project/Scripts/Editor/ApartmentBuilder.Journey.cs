@@ -7,14 +7,14 @@ using UnityEngine.Rendering;
 namespace Nachtschicht.EditorTools
 {
     /// <summary>
-    /// Das Kapitel vor dem Finale: der Hausmeisterraum im Erdgeschoss, die eigene Kamera, die Fahrt durch die
-    /// Nacht (Wagen von innen samt Landstraße) und die Güterhalle am Ziel. Fahrt und Halle liegen weit neben
-    /// der Wohnung und sind so nie zu sehen, wenn man nicht dort ist.
+    /// Der Aufbruch: der Hausmeisterraum im Erdgeschoss, die eigene Kamera und die Fahrt durch die Nacht
+    /// (Wagen von innen samt Landstraße). Fahrt und Haus Waldruh liegen weit neben der Wohnung und sind so
+    /// nie zu sehen, wenn man nicht dort ist.
     /// </summary>
     public static partial class ApartmentBuilder
     {
         const float CaretakerDoorSouth = -5.65f, CaretakerDoorNorth = -4.75f;
-        static readonly Vector3 DriveOrigin = new Vector3(400, 0, 0), HallOrigin = new Vector3(600, 0, 0);
+        static readonly Vector3 DriveOrigin = new Vector3(400, 0, 0);
         static MonitorWall monitorWall;
 
         static TextMeshPro Label(Transform parent, string content, Vector3 position, Quaternion rotation, float size,
@@ -123,7 +123,7 @@ namespace Nachtschicht.EditorTools
             var note = Box("Adresszettel", root, new Vector3(-5.35f, y + 0.764f, -4.55f), new Vector3(0.21f, 0.004f, 0.3f), paper, false, 0.001f);
             Aim(note, new Vector3(0.24f, 0.07f, 0.33f));
             Inspect(note.transform, "adresse", "Zettel lesen",
-                "„Güterhalle 3, Hafenstraße. Platte nicht vor Freitag abholen.“",
+                "„Haus Waldruh, Forststraße. Nachtgäste bitte nicht vor Freitag abholen.“",
                 "Darunter, eingekreist: Platz 4. 03:30.");
 
             var book = Box("Notizbuch", root, new Vector3(-5.45f, y + 0.775f, -6.0f), new Vector3(0.24f, 0.03f, 0.3f), leather, false, 0.006f);
@@ -198,8 +198,8 @@ namespace Nachtschicht.EditorTools
             monitorWall.player = player.transform;
             BuildOwnCamera();
             BuildParkedCar();
-            var hallSpawn = BuildWarehouse(player);
-            BuildDrive(player, hallSpawn);
+            var arrival = BuildWaldruh(player);
+            BuildDrive(player, arrival);
         }
 
         static void BuildOwnCamera()
@@ -239,139 +239,6 @@ namespace Nachtschicht.EditorTools
             car.AddComponent<CarDoor>();
         }
 
-        // ================= Güterhalle =================
-
-        static Transform BuildWarehouse(FirstPersonController player)
-        {
-            var root = Group("Gueterhalle");
-            var o = HallOrigin;
-            var floorMat = AssetLibrary.Surface("Halle_Boden", "painted_concrete", 3f, "#5a5d60", 0.8f, 1f);
-            var wallMat = AssetLibrary.Surface("Halle_Wand", "peeling_painted_wall", 4f, "#6c675f", 0.35f, 1.2f);
-            var rust = AssetLibrary.Surface("Halle_Regal", "rusty_painted_metal", 1f, "#55595c", 0.8f, 1f);
-            var green = Mat("Halle_LedGruen", "#38ff7a", emission: new Color(0.2f, 3f, 0.8f));
-            var red = Mat("Halle_LedRot", "#ff3a28", emission: new Color(3f, 0.3f, 0.2f));
-
-            void Wall(string name, float x0, float x1, float y0, float y1, float z0, float z1, Material m) =>
-                Block(name, root, o.x + x0, o.x + x1, y0, y1, z0, z1, m);
-
-            Wall("Boden", -8f, 8f, -0.2f, 0f, -0.3f, 26f, floorMat);
-            Wall("Decke", -8f, 8f, 5f, 5.2f, -0.3f, 26f, wallMat);
-            Wall("West", -8.3f, -8f, 0f, 5f, -0.3f, 26f, wallMat);
-            Wall("Ost", 8f, 8.3f, 0f, 5f, -0.3f, 26f, wallMat);
-            Wall("Sued", -8f, 8f, 0f, 5f, -0.3f, 0f, wallMat);
-            Wall("Nord", -8f, 8f, 0f, 5f, 26f, 26.3f, wallMat);
-
-            // Rolltor hinter einem: der Weg zurück zum Auto
-            var gate = Box("Rolltor", root, o + new Vector3(0, 1.25f, 0.04f), new Vector3(2.2f, 2.5f, 0.08f), rust, true, 0.01f);
-            for (int i = 0; i < 9; i++)
-                Box("Lamelle", root, o + new Vector3(0, 0.2f + i * 0.27f, 0.09f), new Vector3(2.2f, 0.04f, 0.03f), metal, false, 0.01f);
-            gate.AddComponent<CarDoor>().homeward = true;
-            Label(root, "AUSGANG", o + new Vector3(0, 2.75f, 0.06f), Quaternion.Euler(0, 180, 0), 2.2f, new Color(0.35f, 0.9f, 0.5f));
-
-            // Serverregale links und rechts vom Mittelgang
-            var batch = new GeometryBatch();
-            var random = new System.Random(29);
-            foreach (float x in new[] { -4.6f, -2.1f, 2.1f, 4.6f })
-            {
-                for (float z = 7f; z < 18f; z += 1.5f)
-                {
-                    foreach (float side in new[] { -0.42f, 0.42f })
-                    foreach (float end in new[] { -0.66f, 0.66f })
-                        batch.Box(rust, o + new Vector3(x + side, 1.15f, z + end), new Vector3(0.05f, 2.3f, 0.05f));
-                    for (int shelf = 0; shelf < 4; shelf++)
-                    {
-                        float h = 0.18f + shelf * 0.6f;
-                        batch.Box(rust, o + new Vector3(x, h, z), new Vector3(0.9f, 0.04f, 1.38f));
-                        for (int slot = 0; slot < 3; slot++)
-                        {
-                            if (random.Next(5) == 0) continue;
-                            var at = o + new Vector3(x, h + 0.15f, z - 0.44f + slot * 0.44f);
-                            batch.Box(black, at, new Vector3(0.74f, 0.24f, 0.36f));
-                            float facing = x < 0 ? 0.375f : -0.375f;
-                            batch.Box(random.Next(9) == 0 ? red : green, at + new Vector3(facing, 0.05f, 0.1f),
-                                new Vector3(0.008f, 0.018f, 0.018f));
-                        }
-                    }
-                }
-                var block = new GameObject("Regalkollision").AddComponent<BoxCollider>();
-                block.transform.SetParent(root, true);
-                block.transform.position = o + new Vector3(x, 1.2f, 12.25f);
-                block.size = new Vector3(0.95f, 2.4f, 11.9f);
-            }
-            batch.Build(root);
-
-            // Hinten: ihr Stuhl
-            var chair = Prop("painted_wooden_chair_01", root, o + new Vector3(-0.2f, 0, 22.4f), 180, 1.1f);
-            Solid(root, chair);
-            var seat = new GameObject("Stuhlflaeche");
-            seat.transform.SetParent(root, true);
-            seat.transform.position = o + new Vector3(-0.2f, 0.55f, 22.4f);
-            Aim(seat, new Vector3(0.7f, 1.1f, 0.7f));
-            Inspect(seat.transform, "halle_stuhl", "Stuhl ansehen",
-                "Ihr Stuhl. Die Kette ist nicht durchgesägt. Jemand hat sie aufgeschlossen.",
-                "Auf dem Boden ein Pappschild: „ich lebe noch“. Darunter, frisch: „und ich bin draußen“.");
-            Shape("Kette", root, Vector3.zero, MeshFactory.Tube(MeshFactory.Bezier(o + new Vector3(-0.45f, 0.5f, 22.4f),
-                o + new Vector3(-0.9f, 0.02f, 22.2f), o + new Vector3(-1.1f, 0.02f, 23f), o + new Vector3(-1.5f, 0.015f, 22.6f)), 0.016f), chrome);
-            Box("Pappschild", root, o + new Vector3(0.45f, 0.008f, 22.05f), new Vector3(0.5f, 0.012f, 0.32f), cardboard, false, 0.002f)
-                .transform.rotation = Quaternion.Euler(0, 17, 0);
-            Label(root, "PLATZ 4", o + new Vector3(0, 2.7f, 25.97f), Quaternion.identity, 9f, new Color(0.55f, 0.06f, 0.05f), 5f);
-            for (int i = 0; i < 5; i++)
-                Quad("Abzug", root, o + new Vector3(-1.6f + i * 0.8f, 1.6f, 25.98f), new Vector2(0.62f, 0.42f),
-                    Print(new[] { "cam_platz4", "foto_tuer", "schlafclip_8", "cam_fenster", "schlafclip_1" }[i]),
-                    Quaternion.Euler(0, 0, i * 3 - 6));
-
-            // Der Arbeitsplatz mit der Platte
-            Wall("Tisch", 1.3f, 2.9f, 0.72f, 0.76f, 21.4f, 22.2f, wood);
-            foreach (float x in new[] { 1.36f, 2.84f }) Wall("Bein", x - 0.03f, x + 0.03f, 0f, 0.72f, 21.77f, 21.83f, dark);
-            Box("Monitor", root, o + new Vector3(2.4f, 1.05f, 22.05f), new Vector3(0.62f, 0.4f, 0.04f), black, false, 0.01f);
-            Quad("Schirm", root, o + new Vector3(2.4f, 1.05f, 22.028f), new Vector2(0.58f, 0.36f), Mat("Halle_Schirm", "#0d2a1c", unlit: true));
-            Label(root, "212 NÄCHTE", o + new Vector3(2.4f, 1.1f, 22.02f), Quaternion.identity, 0.7f, new Color(0.45f, 1f, 0.65f), 0.55f);
-            var disk = Group("Festplatte", root);
-            disk.position = o + new Vector3(1.75f, 0.785f, 21.62f);
-            Box("Gehaeuse", disk, disk.position, new Vector3(0.14f, 0.038f, 0.2f), metal, false, 0.008f);
-            Box("Leuchte", disk, disk.position + new Vector3(0, 0.022f, -0.07f), new Vector3(0.02f, 0.006f, 0.008f),
-                Mat("Halle_LedBlau", "#3f8cff", emission: new Color(0.4f, 1.2f, 3f)), false, 0.002f);
-            Take(disk.gameObject, "festplatte", "Festplatte nehmen", "",
-                "Auf dem Etikett steht das Datum von heute. Und „Platz 4, Finale“.", new Vector3(0.2f, 0.1f, 0.26f));
-
-            Solid(root, Prop("covered_car", root, o + new Vector3(5.6f, 0, 3.4f), 8, 4.3f));
-            foreach (var (model, at, size) in new[]
-                     {
-                         ("barrel_stove", new Vector3(-6.6f, 0, 2.5f), 1.1f), ("plastic_jerrycan", new Vector3(-5.9f, 0, 3.4f), 0.5f),
-                         ("old_tyre", new Vector3(-6.9f, 0, 4.6f), 0.8f), ("cardboard_box_01", new Vector3(3.6f, 0, 23.6f), 0.7f),
-                         ("metal_stool_01", new Vector3(1.9f, 0, 20.8f), 0.6f), ("concrete_road_barrier", new Vector3(-5.6f, 0, 20.8f), 1.8f)
-                     })
-                Solid(root, Prop(model, root, o + at, 35, size));
-
-            foreach (var (at, color, power, range) in new[]
-                     {
-                         (new Vector3(0, 4.3f, 3f), "#ffd9a0", 9f, 9f), (new Vector3(0, 4.3f, 12f), "#b8c8ff", 5f, 8f),
-                         (new Vector3(0, 3.6f, 22.2f), "#ffcf94", 8f, 6f), (new Vector3(-6.8f, 3f, 14f), "#ff4030", 2.5f, 6f)
-                     })
-            {
-                Prop("caged_hanging_light", root, o + at + Vector3.up * 0.1f, 0, 0.45f);
-                PointLight("Hallenlicht", root, o + at, color, power, range, at.z > 20f);
-            }
-            PointLight("Leuchtdioden", root, o + new Vector3(0, 1.4f, 14f), "#40ff90", 0.8f, 6f);
-
-            // Er ist nicht der Einzige: Zwischen den Regalen steht plötzlich einer.
-            var spot = o + new Vector3(-3.35f, 0, 9.5f);
-            var man = Character(root, Figur.Aussendienst, spot, 0);
-            man.name = "Mann in der Halle";
-            Breathe(man, 13);
-            man.gameObject.AddComponent<AppearsUnseen>().flag = "halleMann";
-
-            var zone = Group("Bei ihm in der Halle", root).gameObject.AddComponent<PlayerZone>();
-            zone.player = player.transform;
-            zone.flag = "halleNah";
-            zone.requires = "halleMann";
-            zone.areas = new[] { new Bounds(spot + new Vector3(0.9f, 0.9f, 0), new Vector3(3.6f, 2f, 3f)) };
-
-            var spawn = Group("Ankunft Halle", root);
-            spawn.SetPositionAndRotation(o + new Vector3(0, 0.03f, 1.6f), Quaternion.identity);
-            return spawn;
-        }
-
         // ================= Fahrt =================
 
         static GameObject Beam(Transform parent, Vector3 from, Vector3 to, float thickness, Material material)
@@ -382,7 +249,7 @@ namespace Nachtschicht.EditorTools
             return beam;
         }
 
-        static void BuildDrive(FirstPersonController player, Transform hallSpawn)
+        static void BuildDrive(FirstPersonController player, Transform arrival)
         {
             var o = DriveOrigin;
             var control = new GameObject("Fahrt Steuerung").AddComponent<DriveSequence>();
@@ -568,7 +435,7 @@ namespace Nachtschicht.EditorTools
             control.follower = follower;
             control.ghost = ghost;
             control.intruder = intruder;
-            control.hallSpawn = hallSpawn;
+            control.arrivalSpawn = arrival;
             control.homeSpawn = home;
             control.mirror = mirror;
             control.mirrorGlass = mirrorGlass.GetComponent<Renderer>();

@@ -46,6 +46,7 @@ namespace Nachtschicht
             story.RegisterAction("thought", a => HUD.Instance.Think(a.text, a.value));
             story.RegisterAction("objective", a => HUD.Instance.SetObjective(a.text));
             story.RegisterAction("toast", a => HUD.Instance.Toast(a.text));
+            story.RegisterAction("removeItem", a => Inventory.Instance.Remove(a.id));
             story.RegisterAction("ending", a => StartCoroutine(Ending(a.id)));
             story.RegisterAction("sysalert", a => DesktopOS.Instance.ShowAlert(a.text));
             story.RegisterAction("fade", a => StartCoroutine(a.id == "out"

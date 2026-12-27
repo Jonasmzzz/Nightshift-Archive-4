@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace Nachtschicht
 {
     /// <summary>
-    /// Die Fahrt durch die Nacht, hin zur Halle und zurück. Der Wagen steht still (in einer Kulisse weit
+    /// Die Fahrt durch die Nacht zum Haus Waldruh. Der Wagen steht still (in einer Kulisse weit
     /// neben der Wohnung), die Welt zieht an ihm vorbei. Unterwegs meldet er Wegmarken an die Story
     /// (Signal "drive"), die dort die Nachrichten und Schreckmomente auslösen.
     /// </summary>
@@ -19,7 +19,7 @@ namespace Nachtschicht
         public Transform stage;         // alles, was zur Fahrt gehört
         public Transform seat, world, pieces, wheel, follower, ghost, intruder;
         public Transform[] wipers;
-        public Transform hallSpawn, homeSpawn;
+        public Transform arrivalSpawn, homeSpawn;
         public Camera mirror;
         public Renderer mirrorGlass;
         public TextMeshPro speedo, clock, radio;
@@ -86,7 +86,7 @@ namespace Nachtschicht
 
             yield return HUD.Instance.FadeOut(2.2f);
             End();
-            var spawn = back ? homeSpawn : hallSpawn;
+            var spawn = back ? homeSpawn : arrivalSpawn;
             player.SetPose(spawn.position, spawn.eulerAngles.y, 0);
             player.playerCamera.fieldOfView = GameSettings.FieldOfView.Value;
             GameState.Driving = false;

@@ -9,7 +9,7 @@ namespace Nachtschicht
 
         static StoryDirector Story => StoryDirector.Instance;
 
-        bool Ready => homeward || Story != null && Story.HasFlag("abfahrtBereit") && !Story.HasFlag("warInHalle");
+        bool Ready => homeward || Story != null && Story.HasFlag("abfahrtBereit") && !Story.HasFlag("warImHaus");
 
         public override string Prompt => homeward ? "Zum Auto" : Ready ? "Einsteigen" : "Auto ansehen";
 
@@ -23,7 +23,7 @@ namespace Nachtschicht
             }
             if (!Ready)
             {
-                HUD.Instance.Think(Story.HasFlag("warInHalle")
+                HUD.Instance.Think(Story.HasFlag("warImHaus")
                     ? "Genug gefahren. Ich muss rauf."
                     : "Mein Wagen. Wohin sollte ich mitten in der Schicht fahren?", 2.5f);
                 return;
