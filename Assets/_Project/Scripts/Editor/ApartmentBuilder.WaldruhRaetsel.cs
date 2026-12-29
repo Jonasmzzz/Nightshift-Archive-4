@@ -107,7 +107,7 @@ namespace Nachtschicht.EditorTools
             var slide = drawer.gameObject.AddComponent<SlideOnFlag>();
             slide.flag = "uhrGestellt";
             slide.offset = new Vector3(0, 0, -0.2f);
-            KeyItem("kellerschluessel", new Vector3(2.3f, 0.21f, 6.34f), "Ein Schlüssel. Am Ring ein Zettel: „Keller“.", "uhrGestellt");
+            KeyItem("kellerschluessel", new Vector3(2.3f, 0.21f, 6.34f), "Ein Schlüssel, alt und kalt. Er war lange nicht in Gebrauch.", "uhrGestellt");
         }
 
         // ---- Sicherungskasten ----
@@ -168,7 +168,7 @@ namespace Nachtschicht.EditorTools
 
             Note("zettel_sicherung", new Vector3(-8.883f, Cellar + 1.5f, 6.38f), new Vector3(0, -90, 5), "Zettel lesen",
                 "Am Kasten",
-                "Er hat die Sicherungen verteilt, damit niemand Licht macht.\n\nKüche.\nWaschraum.\nEine liegt hier unten, beim Notstromer.\n\nR.",
+                "Er hat die Sicherungen verteilt, damit niemand Licht macht.\n\nEr ist nicht gründlich. Er legt Dinge dort ab, wo er gerade war:\nbeim Kochen, beim Waschen, beim Diesel.\n\nR.",
                 wrHand);
         }
 

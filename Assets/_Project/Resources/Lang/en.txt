@@ -1474,3 +1474,22 @@ Nimm den Schlüssel aus der Lade unter der Uhr.	Take the key from the drawer und
 Such die Kassette im Keller und leg sie im Speisesaal in den Rekorder.	Find the tape in the cellar and put it in the recorder in the dining room.
 Meine Zahl. Im Speisesaal hängt ein Foto von ihr.	My number. There's a photo of her in the dining room.
 Stell das Radio auf Rikes Zahl. Sie steht hinter ihrem Foto.	Set the radio to Rike's number. It's behind her photo.
+Abgeschlossen. Dahinter ist es still.	Locked. It's quiet behind it.
+Abgeschlossen. Dahinter riecht es nach feuchtem Stein.	Locked. It smells of damp stone behind it.
+Er ist nicht gründlich. Er legt Dinge dort ab, wo er gerade war:	He isn't thorough. He leaves things wherever he has just been:
+beim Kochen, beim Waschen, beim Diesel.	cooking, washing, at the diesel.
+Ein Schlüssel, alt und kalt. Er war lange nicht in Gebrauch.	A key, old and cold. It hasn't been used in a long time.
+Irgendwie hineinkommen.	Get inside. Somehow.
+Rein.	Go in.
+Rike war hier. Wohin ist sie gegangen?	Rike was here. Where did she go?
+Etwas hat geklickt.	Something clicked.
+Kein Licht. Das wollte jemand so.	No light. Someone wanted it that way.
+Rike hat immer alles aufgenommen.	Rike always recorded everything.
+Ein Spiegel. Und eine Zahl.	A mirror. And a number.
+Weiter. Nach oben.	On. Upstairs.
+Eine Tür bleibt zu. Die anderen Zimmer wissen, warum.	One door stays shut. The other rooms know why.
+Die Zeit läuft.	Time is running.
+Da oben ist jemand. Vielleicht.	Someone is up here. Maybe.
+Raus. Es gibt mehr als einen Weg.	Get out. There's more than one way.
+Da ist etwas aufgesprungen.	Something sprang open.
+Meine Zahl, sagt sie. Welche Zahl gehört ihr?	My number, she says. Which number is hers?

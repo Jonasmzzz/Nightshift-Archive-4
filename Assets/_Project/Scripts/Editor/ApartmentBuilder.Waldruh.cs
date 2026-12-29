@@ -476,7 +476,7 @@ namespace Nachtschicht.EditorTools
             back.prompt = "Hintertür";
             // Ganz an die Wand, sonst steht sie nach dem Hochkommen im Weg.
             Door("Kellertuer", true, 8.2f, 2.3f, 1.0f, 0, 170, "kellerOffen",
-                "Abgeschlossen. Daran ein Schild: „Keller“.", "kellerschluessel", consume: true);
+                "Abgeschlossen. Dahinter riecht es nach feuchtem Stein.", "kellerschluessel", consume: true);
             Architrave(true, 0, 0, 1.2f, 0);
             Architrave(true, 14, -0.7f, 1.2f, 0);
             Architrave(false, -3, 3, 1.4f, 0);
@@ -688,7 +688,6 @@ namespace Nachtschicht.EditorTools
             Lining(3.1f, 8.9f, 0.1f, 5.9f, 0, 3, wrOchre, 1.5f, west: new[] { 3f, 1.3f }, panel: wrTiles);
             Beams(3.1f, 8.9f, 0.1f, 5.9f, 3, 1.95f);
             Slab("Schild", 2.875f, 2.895f, 2.33f, 2.57f, 2.55f, 3.45f, wrDado, false);
-            Label(house, "KÜCHE", W(2.868f, 2.45f, 3f), Quaternion.Euler(0, 90, 0), 1f, new Color(0.8f, 0.72f, 0.52f), 0.8f);
 
             // Arbeitsplatte mit Becken
             Cupboard("Arbeitsplatte", new Vector3(6.0f, 0, 5.6f), 180, 3.6f, 0.9f, 0.6f, 5);
@@ -736,7 +735,6 @@ namespace Nachtschicht.EditorTools
             Lining(3.1f, 8.9f, 6.1f, 13.9f, 0, 3, peeling, 1.9f, west: new[] { 7.55f, 1f }, panel: wrTiles);
             Beams(3.1f, 8.9f, 6.1f, 13.9f, 3, 2.6f);
             Slab("Schild", 2.875f, 2.895f, 2.33f, 2.57f, 7.1f, 8f, wrDado, false);
-            Label(house, "WÄSCHE", W(2.868f, 2.45f, 7.55f), Quaternion.Euler(0, 90, 0), 1f, new Color(0.8f, 0.72f, 0.52f), 0.8f);
 
             foreach (float z in new[] { 8.5f, 10.5f, 12.5f })
                 Solid(house, Prop("worn_metal_rack", house, W(8.55f, 0, z), -90, 1.9f));
@@ -932,17 +930,18 @@ namespace Nachtschicht.EditorTools
             // Zimmer 1 bis 3: Plätze in vertauschter Reihenfolge, je eine Ziffer an der Wand
             var rooms = new[]
             {
-                (x: -7.5f, seat: "PLATZ 2", digit: "8", flag: "tuer_2", paper: wrFlower),
-                (x: -4.5f, seat: "PLATZ 3", digit: "7", flag: "tuer_3", paper: wrGreen),
-                (x: -1.5f, seat: "PLATZ 1", digit: "1", flag: "tuer_1", paper: wrOchre)
+                (x: -7.5f, seat: "2", tally: "I I", digit: "8", flag: "tuer_2", paper: wrFlower),
+                (x: -4.5f, seat: "3", tally: "I I I", digit: "7", flag: "tuer_3", paper: wrGreen),
+                (x: -1.5f, seat: "1", tally: "I", digit: "1", flag: "tuer_1", paper: wrOchre)
             };
             roomBeds.Clear();
             foreach (var room in rooms)
             {
                 Door("Zimmer " + room.seat, true, 4.5f, room.x, 1f, Upper, -95, room.flag, free: true);
-                DoorPlate(room.seat, room.x, new Color(0.14f, 0.1f, 0.06f));
                 Lining(room.x - 1.4f, room.x + 1.4f, 4.6f, 8.9f, Upper, 6.2f, room.paper, 0.9f, south: new[] { room.x, 1f });
                 Sign(house, room.digit, W(room.x + 0.4f, Upper + 1.75f, 8.875f), Vector3.back, 7f, new Color(0.55f, 0.04f, 0.03f));
+                // Kein Schild an der Tür: welcher Platz hier gewohnt hat, verrät nur die Strichliste unter der Zahl.
+                Sign(house, room.tally, W(room.x + 0.4f, Upper + 1.22f, 8.875f), Vector3.back, 2.6f, new Color(0.74f, 0.71f, 0.64f));
                 roomBeds.Add(Solid(house, Prop("GothicBed_01", house, W(room.x - 0.6f, Upper, 7.6f), 180, 2.1f)));
                 Solid(house, Prop("GothicCommode_01", house, W(room.x + 1.0f, Upper, 5.6f), -90, 1.1f));
                 Prop("standing_picture_frame_01", house, W(room.x + 1.05f, Upper + 1.11f, 5.25f), -100, 0.26f);
@@ -962,18 +961,10 @@ namespace Nachtschicht.EditorTools
                 Glow(house, W(x, Upper + 2.5f, 3.25f), "#5d74a8", 0.35f, 5.5f);
         }
 
-        /// <summary>Messingschild über einer Zimmertür.</summary>
-        static void DoorPlate(string text, float x, Color ink)
-        {
-            Slab("Tuerschild", x - 0.27f, x + 0.27f, Upper + 2.34f, Upper + 2.52f, 4.368f, 4.39f, wrBrass, false);
-            Sign(house, text, W(x, Upper + 2.43f, 4.362f), Vector3.back, 0.85f, ink);
-        }
-
         /// <summary>Zimmer 4 sieht aus wie das eigene Zimmer zu Hause.</summary>
         static void RoomFour()
         {
             Door("Zimmer 4", true, 4.5f, 1.5f, 1f, Upper, -95, "tuer_4", free: true);
-            DoorPlate("PLATZ 4", 1.5f, new Color(0.14f, 0.1f, 0.06f));
             Face(true, 4.6f, 1, 0.1f, 2.9f, Upper, 6.2f, wall, 0, new[] { 1.5f, 1f });
             Face(true, 8.9f, -1, 0.1f, 2.9f, Upper, 6.2f, wall, 0, null);
             Face(false, 0.1f, 1, 4.6f, 8.9f, Upper, 6.2f, wall, 0, null);
@@ -1031,9 +1022,7 @@ namespace Nachtschicht.EditorTools
         static void RoomFive()
         {
             var five = Door("Zimmer 5", true, 4.5f, 4.5f, 1f, Upper, -95, "tuer_5",
-                "Abgeschlossen. An der Tür hängt eine 5.", "zimmerschluessel");
-            five.prompt = "Zimmer 5";
-            DoorPlate("PLATZ 5", 4.5f, new Color(0.5f, 0.05f, 0.03f));
+                "Abgeschlossen. Dahinter ist es still.", "zimmerschluessel");
             Note("zettel_fuenf", new Vector3(4.5f, Upper + 1.5f, 4.444f), new Vector3(0, 0, -4), "Zettel lesen", "An der Tür",
                 "Den Schlüssel zur 5 hat immer der Gast aus Zimmer 4.\n\nEr stellt seine Tasse darauf.", wrTyped,
                 five.transform.Find("Angel"));

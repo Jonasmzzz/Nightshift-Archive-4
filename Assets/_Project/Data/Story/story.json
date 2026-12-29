@@ -1366,7 +1366,7 @@
         {"type": "setTime", "value": 196},
         {"type": "music", "id": "dread"},
         {"type": "wait", "value": 1},
-        {"type": "objective", "text": "Am Gatter hängt eine Kette. Sieh in deinem Kofferraum nach."},
+        {"type": "objective", "text": "Irgendwie hineinkommen."},
         {"type": "checkpoint"},
         {"type": "thought", "text": "Haus Waldruh. Kein Netz."},
         {"type": "wait", "value": 7},
@@ -1380,7 +1380,7 @@
       "actions": [
         {"type": "sound", "id": "drop"},
         {"type": "wait", "value": 1},
-        {"type": "objective", "text": "Geh ins Haus."},
+        {"type": "objective", "text": "Rein."},
         {"type": "checkpoint"}
       ]
     },
@@ -1392,7 +1392,7 @@
         {"type": "music", "id": "off"},
         {"type": "wait", "value": 1},
         {"type": "thought", "text": "Kalter Rauch. Die Uhr in der Ecke steht auf ein Uhr."},
-        {"type": "objective", "text": "Finde einen Weg nach oben. Sieh dich im Empfang um."},
+        {"type": "objective", "text": "Rike war hier. Wohin ist sie gegangen?"},
         {"type": "checkpoint"}
       ]
     },
@@ -1403,8 +1403,8 @@
       "actions": [
         {"type": "sound", "id": "door_lock"},
         {"type": "wait", "value": 1},
-        {"type": "thought", "text": "Unten an der Uhr ist eine Lade aufgesprungen."},
-        {"type": "objective", "text": "Nimm den Schlüssel aus der Lade unter der Uhr."},
+        {"type": "thought", "text": "Da ist etwas aufgesprungen."},
+        {"type": "objective", "text": "Etwas hat geklickt."},
         {"type": "checkpoint"}
       ]
     },
@@ -1414,7 +1414,7 @@
       "target": "kellerOffen",
       "actions": [
         {"type": "music", "id": "tension"},
-        {"type": "objective", "text": "Bring den Strom zurück: drei Sicherungen. Küche, Waschraum, Keller."},
+        {"type": "objective", "text": "Kein Licht. Das wollte jemand so."},
         {"type": "checkpoint"}
       ]
     },
@@ -1429,7 +1429,7 @@
         {"type": "sound", "id": "creak"},
         {"type": "thought", "text": "Licht. Und irgendwo oben geht eine Kamera an."},
         {"type": "wait", "value": 4},
-        {"type": "objective", "text": "Such die Kassette im Keller und leg sie im Speisesaal in den Rekorder."},
+        {"type": "objective", "text": "Rike hat immer alles aufgenommen."},
         {"type": "checkpoint"}
       ]
     },
@@ -1440,8 +1440,8 @@
       "actions": [
         {"type": "music", "id": "dread"},
         {"type": "wait", "value": 1},
-        {"type": "thought", "text": "Meine Zahl. Im Speisesaal hängt ein Foto von ihr.", "value": 4},
-        {"type": "objective", "text": "Stell das Radio auf Rikes Zahl. Sie steht hinter ihrem Foto."},
+        {"type": "thought", "text": "Meine Zahl, sagt sie. Welche Zahl gehört ihr?", "value": 4},
+        {"type": "objective", "text": "Ein Spiegel. Und eine Zahl."},
         {"type": "checkpoint"}
       ]
     },
@@ -1453,7 +1453,7 @@
         {"type": "sound", "id": "riser"},
         {"type": "wait", "value": 2},
         {"type": "thought", "text": "Hinter dem Spiegel geht eine Treppe nach oben."},
-        {"type": "objective", "text": "Geh durch den Spiegel."},
+        {"type": "objective", "text": "Weiter. Nach oben."},
         {"type": "checkpoint"}
       ]
     },
@@ -1465,7 +1465,7 @@
         {"type": "music", "id": "dread"},
         {"type": "wait", "value": 1},
         {"type": "thought", "text": "Das ist mein Zimmer. Meine Lampe. Mein Plakat. Mein Stuhl.", "value": 5},
-        {"type": "objective", "text": "Die Tür am Ende des Flurs hat ein Zahlenschloss."}
+        {"type": "objective", "text": "Eine Tür bleibt zu. Die anderen Zimmer wissen, warum."}
       ]
     },
     {
@@ -1481,7 +1481,7 @@
         {"type": "setFlag", "id": "hausAuktion"},
         {"type": "auction", "value": 240},
         {"type": "sound", "id": "notify"},
-        {"type": "objective", "text": "Such Platz 5 aus. Oder zieh den Stecker. Die Frist läuft."},
+        {"type": "objective", "text": "Die Zeit läuft."},
         {"type": "wait", "value": 1},
         {"type": "thought", "text": "Auf dem Schirm: „Dein Gebot steht bei 4.400. Such aus, und dein Finale fällt aus.“", "value": 6}
       ]
@@ -1499,7 +1499,7 @@
         {"type": "setFlag", "id": "fuenfImHaus"},
         {"type": "wait", "value": 1},
         {"type": "thought", "text": "Es klopft. Hier oben. Zimmer 5."},
-        {"type": "objective", "text": "Sieh in Zimmer 5 nach. Oder verschwinde."},
+        {"type": "objective", "text": "Da oben ist jemand. Vielleicht."},
         {"type": "checkpoint"},
         {"type": "wait", "value": 100},
         {"type": "setFlag", "id": "abriegelung"}
@@ -1528,7 +1528,7 @@
         {"type": "wait", "value": 3},
         {"type": "sound", "id": "steps_hall"},
         {"type": "thought", "text": "Schritte auf der Treppe."},
-        {"type": "objective", "text": "Raus hier: der Wagen hinter dem Haus, dein Auto am Tor oder das Telefon im Flur."},
+        {"type": "objective", "text": "Raus. Es gibt mehr als einen Weg."},
         {"type": "checkpoint"}
       ]
     },

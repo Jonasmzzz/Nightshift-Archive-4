@@ -27,6 +27,7 @@ namespace Nachtschicht
         CanvasGroup hidingLow;
         TextMeshProUGUI countdownText, epilogueText, promptKey;
         PeepholeView peephole;
+        float objectiveSince;
 
         public string CurrentObjective { get; private set; } = "";
 
@@ -119,12 +120,17 @@ namespace Nachtschicht
 
         void BuildObjective(Transform parent)
         {
-            var card = Card(parent, "Objective", out objectiveGroup);
-            card.Place(0, 1, 32, -30, 520, 96);
-            var bar = UIFactory.Panel("Bar", card, Accent, false).Rounded(3);
-            bar.rectTransform.Place(0, 0.5f, 14, 0, 5, 64);
-            objective = UIFactory.Text(card, "", 22, new Color(0.92f, 0.93f, 0.95f), TextAlignmentOptions.MidlineLeft);
-            objective.rectTransform.Stretch(34, 18, 8, 8);
+            // Bewusst unauffällig: keine Karte, keine Überschrift, nur eine leise Notiz.
+            var card = UIFactory.Rect("Objective", parent).Place(0, 1, 32, -30, 520, 72);
+            objectiveGroup = card.gameObject.AddComponent<CanvasGroup>();
+            objectiveGroup.alpha = 0;
+            var shade = UIFactory.Panel("Shade", card, new Color(0, 0, 0, 0.4f), false);
+            shade.sprite = UISprites.Shadow;
+            shade.type = Image.Type.Sliced;
+            shade.rectTransform.Stretch(-22, -22, -14, -14);
+            objective = UIFactory.Text(card, "", 20, new Color(0.8f, 0.79f, 0.76f), TextAlignmentOptions.TopLeft);
+            objective.rectTransform.Stretch();
+            objective.fontStyle = FontStyles.Italic;
         }
 
         void BuildToast(Transform parent)
@@ -267,7 +273,9 @@ namespace Nachtschicht
             else hint.text = $"1 – 3  Antworten     {phoneKey}  Handy weglegen";
 
             bool hasObjective = GameSettings.Objective.On && !string.IsNullOrEmpty(CurrentObjective) && !GameState.Ended;
-            objectiveGroup.alpha = Mathf.MoveTowards(objectiveGroup.alpha, hasObjective ? 1 : 0, Time.deltaTime * 3f);
+            // Neue Notiz kurz deutlich, danach bleibt sie nur blass stehen.
+            float wanted = !hasObjective ? 0f : Time.time - objectiveSince < 8f ? 0.95f : 0.38f;
+            objectiveGroup.alpha = Mathf.MoveTowards(objectiveGroup.alpha, wanted, Time.deltaTime * 1.2f);
             hint.alpha = GameState.Seated ? 0.6f : 1f;
             Layout(GameState.Seated);
         }
@@ -277,7 +285,7 @@ namespace Nachtschicht
         {
             var card = (RectTransform)objectiveGroup.transform;
             card.anchoredPosition = seated ? new Vector2(16, -6) : new Vector2(32, -30);
-            card.sizeDelta = new Vector2(520, seated ? 76 : 96);
+            card.sizeDelta = new Vector2(520, 72);
             var note = (RectTransform)toastGroup.transform;
             note.anchoredPosition = seated ? new Vector2(-16, -6) : new Vector2(-32, -30);
             note.sizeDelta = new Vector2(460, seated ? 76 : 92);
@@ -295,8 +303,9 @@ namespace Nachtschicht
 
         public void SetObjective(string text)
         {
+            if (CurrentObjective != (text ?? "")) objectiveSince = Time.time;
             CurrentObjective = text ?? "";
-            objective.text = string.IsNullOrEmpty(text) ? "" : "<size=16><color=#eda85c><b>AUFGABE</b></color></size>\n" + text;
+            objective.text = CurrentObjective;
         }
 
         public void Think(string text, float seconds = 0)
