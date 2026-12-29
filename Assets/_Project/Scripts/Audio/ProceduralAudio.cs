@@ -40,6 +40,8 @@ namespace Nachtschicht
                 case "whisper": return Clip(id, MusicSynth.Whisper(variant), 0.55f);
                 case "breath": return Clip(id, MusicSynth.Breath(variant), 0.6f);
                 case "rain": return Loop(id, Rain(rng, 6f));
+                case "rauschen": return Loop(id, Static(rng, 3f));
+                case "traeger": return Loop(id, Carrier(4f));
                 case "peep": return Loop(id, Stairwell(rng, 5f));
                 case "car_pass": return Clip(id, CarPass(rng), 0.5f);
                 case "tape": return Clip(id, TapeStart(rng), 0.7f);
@@ -72,6 +74,34 @@ namespace Nachtschicht
         }
 
         static float Noise(System.Random r) => (float)(r.NextDouble() * 2.0 - 1.0);
+
+        /// <summary>Ein Sender daneben: Rauschen mit Knacken.</summary>
+        static float[] Static(System.Random r, float seconds)
+        {
+            var data = new float[(int)(Rate * seconds)];
+            float low = 0;
+            for (int i = 0; i < data.Length; i++)
+            {
+                float t = i / (float)Rate, noise = Noise(r);
+                low += (noise - low) * 0.12f;
+                float crackle = r.NextDouble() < 0.0004 ? Noise(r) * 0.9f : 0;
+                data[i] = (noise - low) * 0.22f * (0.8f + 0.2f * Mathf.Sin(2f * Mathf.PI * 3f * t)) + crackle;
+            }
+            return data;
+        }
+
+        /// <summary>Das Signal: ein ruhiger Ton in Morse-Schüben (nahtlos: nur ganze Schwingungen).</summary>
+        static float[] Carrier(float seconds)
+        {
+            var data = new float[(int)(Rate * seconds)];
+            for (int i = 0; i < data.Length; i++)
+            {
+                float t = i / (float)Rate, beat = t % 1f;
+                bool on = beat < 0.12f || (beat > 0.22f && beat < 0.34f) || (beat > 0.46f && beat < 0.8f);
+                data[i] = (Mathf.Sin(2f * Mathf.PI * 587f * t) * 0.3f + Mathf.Sin(2f * Mathf.PI * 294f * t) * 0.12f) * (on ? 1f : 0.15f);
+            }
+            return data;
+        }
 
         /// <summary>Ein Lüfter am Anschlag: Rauschen und ein hohes Pfeifen (nahtlos wiederholbar).</summary>
         static float[] MinerFan(System.Random r, float seconds)

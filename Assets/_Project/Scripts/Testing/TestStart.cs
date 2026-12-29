@@ -208,6 +208,7 @@ namespace Nachtschicht
                         case "setTime": minutes = Mathf.Max(minutes, a.value); break;
                         case "countdown": data.story.countdown = a.value; break;
                         case "objective": data.story.objective = a.text; break;
+                        case "removeItem": data.world.items.Remove(a.id); break;
                         case "mail": Mail(a.id); break;
                         case "chat": Chat(a.id); break;
                         case "loop": Loop(a.id, a.value); break;

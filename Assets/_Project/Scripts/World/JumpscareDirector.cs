@@ -97,7 +97,7 @@ namespace Nachtschicht
 
         static bool Lurks(string trap) => Story.HasFlag(Lurking + trap);
 
-        bool Free => !GameState.Seated && !GameState.Overlay && !GameState.PhoneOpen;
+        bool Free => !GameState.Seated && !GameState.Overlay && !GameState.PhoneOpen && !GameState.Puzzle;
 
         bool Quiet()
         {

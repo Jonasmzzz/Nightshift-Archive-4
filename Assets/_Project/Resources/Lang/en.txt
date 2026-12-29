@@ -1409,3 +1409,68 @@ Er hat dich gefunden.	He found you.
 Er hat dich gesehen und war schneller. Versteck dich, bevor er dich entdeckt.	He saw you and he was faster. Hide before he spots you.
 Du bist ihm in die Arme gelaufen. Achte auf seine Schritte.	You walked straight into him. Listen for his footsteps.
 Er hat gesehen, wo du dich versteckt hast.	He saw where you hid.
+Standuhr ansehen	Look at the clock
+Sicherungskasten öffnen	Open the fuse box
+Radio bedienen	Use the radio
+Zahlenschloss bedienen	Use the number lock
+Zeiger ziehen: außen der große, innen der kleine	Drag the hands: outer edge for the long one, inside for the short one
+Stand: {0}	Time: {0}
+Hebel anklicken	Click the lever
+Fassung anklicken zum Einsetzen	Click a socket to put in a fuse
+Sicherungen dabei: {0}	Fuses on me: {0}
+Dafür fehlt mir noch eine Sicherung.	I'm still a fuse short.
+Ohne alle drei Sicherungen tut sich nichts.	Nothing happens without all three fuses.
+Ziffern anklicken	Click the digits
+Knopf oder Skala ziehen	Drag the knob or the dial
+Mausrad für Feinheiten	Mouse wheel for fine tuning
+Foto anklicken zum Umdrehen	Click the photo to turn it over
+Ausdruck lesen	Read the printout
+Zurück	Back
+Zurücklegen	Put back
+Gästebuch	Guest book
+12.03.	12 March
+04.06.	4 June
+21.09.	21 September
+02.11.	2 November
+M. Arndt, Zimmer 2: „Sehr ruhig.“	M. Arndt, room 2: "Very quiet."
+H. Wenzel, Zimmer 3: „Nachts Schritte.“	H. Wenzel, room 3: "Footsteps at night."
+S. Kurz, Zimmer 1: „Die Uhr geht falsch.“	S. Kurz, room 1: "The clock is wrong."
+R. Winter, Zimmer 4: „Nicht schlafen.“	R. Winter, room 4: "Don't sleep."
+Vorn eingeklebt:	Glued inside the cover:
+„Unsere Gäste bleiben bis 03:58. Stellt die Uhr, bevor ihr geht.“	"Our guests stay until 03:58. Set the clock before you leave."
+An der Wand	On the wall
+Er kommt nie in den Spiegelgang.	He never comes into the mirror passage.
+Ich frage mich, wer ihm das verboten hat.	I wonder who told him not to.
+Am Kasten	By the box
+Er hat die Sicherungen verteilt, damit niemand Licht macht.	He scattered the fuses so nobody turns on a light.
+Küche.	Kitchen.
+Waschraum.	Washroom.
+Eine liegt hier unten, beim Notstromer.	One is down here, by the generator.
+An der Tür	On the door
+Den Schlüssel zur 5 hat immer der Gast aus Zimmer 4.	The key to 5 is always with the guest from room 4.
+Er stellt seine Tasse darauf.	He puts his cup on it.
+Über dem Radio	Above the radio
+Der Spiegel hört auf das Radio.	The mirror listens to the radio.
+Stell es auf meine Zahl.	Set it to my number.
+Sie steht hinter meinem Gesicht.	It's behind my face.
+Band „Nacht 187“	Tape "Night 187"
+Nacht 187.	Night 187.
+Er ist unten. Ich höre ihn auf der Treppe.	He's downstairs. I can hear him on the stairs.
+Ich stelle das Radio auf meine Zahl.	I'm setting the radio to my number.
+Der Spiegel geht auf.	The mirror opens.
+Er folgt mir nicht hinein.	He doesn't follow me in.
+Oben sind die Zimmer.	The rooms are upstairs.
+Meins ist jetzt deins.	Mine is yours now.
+— R.	— R.
+R. vor dem Haus	R. outside the house
+Auf der Rückseite, mit Kuli: „87,4“.	On the back, in biro: "87.4".
+ZIMMER	ROOMS
+SENDUNG	ON AIR
+EIN  ↓	ON
+EIN	ON
+Noch eine Sicherung. Sie lag auf der Wanne.	Another fuse. It was lying on the bathtub.
+Unten an der Uhr ist eine Lade aufgesprungen.	A drawer has popped open at the bottom of the clock.
+Nimm den Schlüssel aus der Lade unter der Uhr.	Take the key from the drawer under the clock.
+Such die Kassette im Keller und leg sie im Speisesaal in den Rekorder.	Find the tape in the cellar and put it in the recorder in the dining room.
+Meine Zahl. Im Speisesaal hängt ein Foto von ihr.	My number. There's a photo of her in the dining room.
+Stell das Radio auf Rikes Zahl. Sie steht hinter ihrem Foto.	Set the radio to Rike's number. It's behind her photo.

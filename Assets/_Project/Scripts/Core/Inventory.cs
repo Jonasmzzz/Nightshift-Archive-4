@@ -122,7 +122,7 @@ namespace Nachtschicht
 
         static bool Free => !GameState.Blocked && !GameState.Ended && !GameState.Locked && !GameState.Seated
                             && !GameState.PhoneOpen && !GameState.Overlay && !GameState.Hidden && !GameState.Driving
-                            && !GameState.Scare;
+                            && !GameState.Scare && !GameState.Puzzle;
 
         void Update()
         {

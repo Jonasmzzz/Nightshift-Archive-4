@@ -180,7 +180,7 @@ namespace Nachtschicht
             if (HDROutputSettings.main.available && HDROutputSettings.main.active)
                 HDROutputSettings.main.paperWhiteNits = GameSettings.HdrBrightness.Value;
 
-            if (!GameState.Seated && !GameState.InMenu) mainCamera.fieldOfView = GameSettings.FieldOfView.Value;
+            if (!GameState.Seated && !GameState.Puzzle && !GameState.InMenu) mainCamera.fieldOfView = GameSettings.FieldOfView.Value;
         }
     }
 }

@@ -1403,8 +1403,8 @@
       "actions": [
         {"type": "sound", "id": "door_lock"},
         {"type": "wait", "value": 1},
-        {"type": "thought", "text": "Unten im Sockel ist etwas aufgesprungen."},
-        {"type": "objective", "text": "Nimm den Schlüssel unten aus der Uhr."},
+        {"type": "thought", "text": "Unten an der Uhr ist eine Lade aufgesprungen."},
+        {"type": "objective", "text": "Nimm den Schlüssel aus der Lade unter der Uhr."},
         {"type": "checkpoint"}
       ]
     },
@@ -1429,7 +1429,7 @@
         {"type": "sound", "id": "creak"},
         {"type": "thought", "text": "Licht. Und irgendwo oben geht eine Kamera an."},
         {"type": "wait", "value": 4},
-        {"type": "objective", "text": "Im Speisesaal stehen ein Radio und ein Rekorder. Such die Kassette."},
+        {"type": "objective", "text": "Such die Kassette im Keller und leg sie im Speisesaal in den Rekorder."},
         {"type": "checkpoint"}
       ]
     },
@@ -1440,14 +1440,8 @@
       "actions": [
         {"type": "music", "id": "dread"},
         {"type": "wait", "value": 1},
-        {"type": "thought", "text": "Ihre Stimme ist nicht drauf. Nur getippte Zeilen, die ein alter Drucker ausspuckt.", "value": 5},
-        {"type": "wait", "value": 6},
-        {"type": "thought", "text": "„Nacht 187. Er ist unten. Ich stelle das Radio auf meine Zahl.“", "value": 5},
-        {"type": "wait", "value": 6},
-        {"type": "thought", "text": "„Der Spiegel geht auf. Er folgt mir nicht hinein.“", "value": 5},
-        {"type": "wait", "value": 6},
-        {"type": "thought", "text": "Meine Zahl. Irgendwo hier hängt ein Foto von ihr.", "value": 4},
-        {"type": "objective", "text": "Stell das Radio so ein, wie sie es getan hat."},
+        {"type": "thought", "text": "Meine Zahl. Im Speisesaal hängt ein Foto von ihr.", "value": 4},
+        {"type": "objective", "text": "Stell das Radio auf Rikes Zahl. Sie steht hinter ihrem Foto."},
         {"type": "checkpoint"}
       ]
     },

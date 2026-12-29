@@ -21,7 +21,7 @@ namespace Nachtschicht
             if (hud == null) return;
             bool pressed = KeyBinds.Down(KeyBinds.Bind.Interact);
 
-            if (GameState.Blocked || GameState.Scare || GameState.Driving)
+            if (GameState.Blocked || GameState.Scare || GameState.Driving || GameState.Puzzle)
             {
                 hud.SetPrompt(null);
                 return;

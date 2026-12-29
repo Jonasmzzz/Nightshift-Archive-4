@@ -66,8 +66,10 @@ namespace Nachtschicht.EditorTools
             var part = parts.FirstOrDefault(p => slot.ToLowerInvariant().Contains(p));
             if (part != null) files = files.Where(f => Path.GetFileName(f).Contains("_" + part + "_")).ToList();
 
-            string Find(params string[] suffixes) => files.FirstOrDefault(f =>
-                suffixes.Any(s => Path.GetFileNameWithoutExtension(f).EndsWith("_" + s + "_1k")));
+            // Texturen mit genau dem Namen des Materials gehen vor (mehrere Becher, Flaschen mit Etiketten).
+            string Find(params string[] suffixes) =>
+                files.FirstOrDefault(f => suffixes.Any(s => Path.GetFileNameWithoutExtension(f) == slot + "_" + s + "_1k"))
+                ?? files.FirstOrDefault(f => suffixes.Any(s => Path.GetFileNameWithoutExtension(f).EndsWith("_" + s + "_1k")));
 
             var diff = Find("diff");
             var normal = Find("nor_gl");

@@ -49,8 +49,9 @@ namespace Nachtschicht.EditorTools
         static void Recorder(Vector3 top)
         {
             var at = top - WaldruhOrigin;
-            Slab("Rekordertisch", at.x - 0.25f, at.x + 0.25f, at.y - 0.06f, at.y, at.z - 0.22f, at.z + 0.22f, wrPanel);
-            Slab("Fuss", at.x - 0.04f, at.x + 0.04f, at.y - 0.72f, at.y - 0.06f, at.z - 0.04f, at.z + 0.04f, wrPanel, false);
+            float ground = at.y > 2f ? Upper : at.y < 0 ? Cellar : 0f;
+            // Ein Schränkchen an der Wand, vorne immer zum Raum.
+            Cupboard("Rekorderschrank", new Vector3(at.x, ground, at.z), at.y > 2f ? 0 : 90, 0.52f, at.y - ground, 0.38f, 1);
             var model = Prop("portable_cassette_player", house, top, -90, 0.34f);
             var deck = new GameObject("Speicher-Rekorder");
             deck.transform.SetParent(house, true);
@@ -70,12 +71,12 @@ namespace Nachtschicht.EditorTools
             Wardrobe(player, "GothicCabinet_01", W(-2.42f, 0, 8.5f), 90);    // Flur
             Wardrobe(player, "GothicCabinet_01", W(-8.42f, Cellar, 11.5f), 90); // Keller
 
-            // Speisesaal: hinter dem Kachelofen
-            Slab("Kachelofen", -8.5f, -7.5f, 0, 1.9f, 12.4f, 13.15f, wrTiles);
-            Slab("Ofensims", -8.56f, -7.44f, 1.9f, 1.98f, 12.34f, 13.21f, wrPanel, false);
-            Box("Ofentuer", house, W(-8f, 0.45f, 12.39f), new Vector3(0.34f, 0.3f, 0.03f), black, false, 0.01f);
-            var stove = house.GetComponentsInChildren<BoxCollider>().Last(c => c.name == "Kachelofen");
-            Hide(player, stove, "Hinter den Ofen", W(-7.42f, 1.15f, 13.4f), 150);
+            // Speisesaal: hinter dem Ofen
+            var heater = Prop("scandinavian_masonry_heater", house, W(-8.15f, 0, 12.55f), 90, 2.15f);
+            var stove = Solid(house, heater);
+            var around = stove.bounds;
+            Hide(player, stove, "Hinter den Ofen",
+                new Vector3(around.max.x + 0.05f, 1.15f, Mathf.Min(around.max.z + 0.18f, W(0, 0, 13.7f).z)), 150);
 
             foreach (var bed in beds) Bed(player, bed, 180);
             Bed(player, dayBed, 90);
