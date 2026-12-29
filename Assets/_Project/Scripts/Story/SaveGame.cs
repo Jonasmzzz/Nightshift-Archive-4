@@ -40,7 +40,8 @@ namespace Nachtschicht
                 if (Save()) HUD.Instance.ShowSaved();
             }
             // Solange er im Haus ist, sichern nur Kontrollpunkte und die Rekorder.
-            else if (timer >= Interval && !(Cleaner.Instance != null && Cleaner.Instance.Haunting)) Save();
+            else if (timer >= Interval && !(Cleaner.Instance != null && Cleaner.Instance.Haunting)
+                     && !(Pursuer.Instance != null && Pursuer.Instance.Active)) Save();
         }
 
         void OnApplicationQuit() => Save();

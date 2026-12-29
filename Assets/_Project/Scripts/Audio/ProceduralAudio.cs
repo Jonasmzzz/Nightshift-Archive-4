@@ -49,6 +49,7 @@ namespace Nachtschicht
                 case "engine": return Loop(id, Engine(rng, 4f));
                 case "coin": return Clip(id, Tones(0.28f, (1318f, 0f), (1760f, 0.07f)), 0.5f);
                 case "fan": return Loop(id, Fan(rng, 4f));
+                case "wind": return Loop(id, Wind(rng, 12f));
                 case "drone": return Loop(id, Drone(rng, 8f));
                 case "vibrate": return Clip(id, Vibrate(rng));
                 case "notify": return Clip(id, Tones(0.45f, (880f, 0f), (1318f, 0.11f)));
@@ -253,6 +254,26 @@ namespace Nachtschicht
                 float t = i / (float)Rate;
                 brown = Mathf.Clamp(brown * 0.995f + Noise(r) * 0.03f, -1, 1);
                 d[i] = brown * 0.8f + Mathf.Sin(2 * Mathf.PI * 100 * t) * 0.07f + Mathf.Sin(2 * Mathf.PI * 213 * t) * 0.025f;
+            }
+            return d;
+        }
+
+        /// <summary>Sturm am Berg: Rauschen, das anschwillt und in zwei Tönen pfeift.</summary>
+        static float[] Wind(System.Random r, float seconds)
+        {
+            var d = Buffer(seconds);
+            float low = 0, band = 0, high = 0;
+            for (int i = 0; i < d.Length; i++)
+            {
+                float k = i / (float)d.Length, noise = Noise(r);
+                // Ganze Schwingungen über die Länge, damit die Schleife nicht springt.
+                float gust = 0.6f + 0.25f * Mathf.Sin(2 * Mathf.PI * k * 2) + 0.15f * Mathf.Sin(2 * Mathf.PI * k * 5 + 1.3f);
+                low += (noise - low) * 0.02f;
+                float pitch = 0.05f + 0.035f * gust;
+                high = noise - band * 0.12f - low;
+                band += high * pitch;
+                low += band * pitch * 0.2f;
+                d[i] = Mathf.Clamp((low * 1.6f + band * 0.09f) * gust, -1, 1);
             }
             return d;
         }

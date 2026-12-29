@@ -31,7 +31,14 @@ namespace Nachtschicht
             new Item { id = "sicherung2", name = "Sicherung", icon = "disk", color = "#c06a3a" },
             new Item { id = "sicherung3", name = "Sicherung", icon = "disk", color = "#c06a3a" },
             new Item { id = "kassette", name = "Kassette", icon = "video", color = "#7a5fc0" },
-            new Item { id = "zimmerschluessel", name = "Kleiner Schlüssel", icon = "housekey", color = "#c8a860" }
+            new Item { id = "zimmerschluessel", name = "Kleiner Schlüssel", icon = "housekey", color = "#c8a860" },
+            // Sendeturm
+            new Item { id = "brecheisen", name = "Brecheisen", icon = "lock", color = "#7d8288" },
+            new Item { id = "kanister1", name = "Dieselkanister", icon = "disk", color = "#9a2f28" },
+            new Item { id = "kanister2", name = "Dieselkanister", icon = "disk", color = "#9a2f28" },
+            new Item { id = "band188", name = "Band 188", icon = "video", color = "#7a5fc0" },
+            new Item { id = "band199", name = "Band 199", icon = "video", color = "#7a5fc0" },
+            new Item { id = "band212", name = "Band 212", icon = "video", color = "#7a5fc0" }
         };
 
         public static Inventory Instance { get; private set; }

@@ -20,11 +20,15 @@ namespace Nachtschicht.EditorTools
         static BoxCollider dayBed;
         static Material wrWood, wrStone, wrCellarFloor, wrCellarWall, wrTiles, wrGround, wrPlank;
 
-        static Vector3 W(float x, float y, float z) => WaldruhOrigin + new Vector3(x, y, z);
+        /// <summary>Der Schauplatz, der gerade gebaut wird: die Bausteine gelten auch für die Endkapitel.</summary>
+        static Vector3 siteOrigin = WaldruhOrigin;
+        static HouseMood siteMood;
+
+        static Vector3 W(float x, float y, float z) => siteOrigin + new Vector3(x, y, z);
 
         static GameObject Slab(string name, float x0, float x1, float y0, float y1, float z0, float z1, Material m,
             bool collider = true) =>
-            Block(name, house, WaldruhOrigin.x + x0, WaldruhOrigin.x + x1, y0, y1, z0, z1, m, collider);
+            Block(name, house, siteOrigin.x + x0, siteOrigin.x + x1, y0, y1, z0, z1, m, collider);
 
         /// <summary>
         /// Wand entlang X (alongX, bei z = at) oder entlang Z (bei x = at) mit Öffnungen als Paaren
@@ -158,6 +162,7 @@ namespace Nachtschicht.EditorTools
         /// <summary>Baut Haus und Grundstück und liefert die Stelle, an der die Fahrt endet.</summary>
         static Transform BuildWaldruh(FirstPersonController player)
         {
+            siteOrigin = WaldruhOrigin;
             house = Group("Haus Waldruh");
             glintMesh = null;
             wrWood = AssetLibrary.Surface("Waldruh_Dielen", "wood_floor_worn", 2.2f, "#8d7a68", 0.7f, 1f);
@@ -193,11 +198,16 @@ namespace Nachtschicht.EditorTools
 
             var mood = house.gameObject.AddComponent<HouseMood>();
             mood.player = player.transform;
-            mood.sky = new Color(0.085f, 0.075f, 0.085f);
-            mood.equator = new Color(0.07f, 0.055f, 0.05f);
-            mood.ground = new Color(0.035f, 0.028f, 0.022f);
-            mood.fog = UIFactory.Hex("#0b0908");
-            mood.fogDensity = 0.028f;
+            mood.view = player.playerCamera;
+            mood.zones = new[]
+            {
+                new HouseMood.Zone
+                {
+                    minX = 700, maxX = 1200, sky = new Color(0.085f, 0.075f, 0.085f), equator = new Color(0.07f, 0.055f, 0.05f),
+                    ground = new Color(0.035f, 0.028f, 0.022f), fog = UIFactory.Hex("#0b0908"), fogDensity = 0.028f
+                }
+            };
+            siteMood = mood;
 
             var spawn = Group("Ankunft Waldruh", house);
             spawn.SetPositionAndRotation(W(0.4f, 0.03f, -13.4f), Quaternion.identity);

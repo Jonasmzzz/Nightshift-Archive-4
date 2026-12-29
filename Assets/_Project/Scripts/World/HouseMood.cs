@@ -1,33 +1,68 @@
+using System;
 using UnityEngine;
 
 namespace Nachtschicht
 {
-    /// <summary>Im Haus Waldruh ein anderes Grundlicht als in der Wohnung: wärmer und dunkler.</summary>
+    /// <summary>
+    /// Jeder Schauplatz außerhalb der Wohnung hat sein eigenes Grundlicht und seinen eigenen Nebel. Die Orte
+    /// liegen weit auseinander, gewählt wird nach der x-Stelle der Spielfigur.
+    /// </summary>
     public class HouseMood : MonoBehaviour
     {
-        public Transform player;
-        public Color sky, equator, ground, fog;
-        public float fogDensity = 0.035f;
+        [Serializable]
+        public class Zone
+        {
+            public float minX, maxX;
+            public Color sky, equator, ground, fog;
+            public float fogDensity = 0.035f;
+            [Tooltip("Nur an diesem Ort an (Mondlicht, Schnee).")]
+            public GameObject extra;
+        }
 
-        Color oldSky, oldEquator, oldGround, oldFog;
+        public Transform player;
+        public Camera view;
+        public Zone[] zones;
+
+        Color oldSky, oldEquator, oldGround, oldFog, oldBack;
         float oldDensity;
-        bool inside;
+        int current = -1;
+
+        void Start()
+        {
+            foreach (var zone in zones)
+                if (zone.extra != null) zone.extra.SetActive(false);
+        }
 
         void Update()
         {
-            bool now = player.position.x > 700f && !GameState.InMenu;
-            if (now == inside) return;
-            inside = now;
-            if (now)
+            int now = -1;
+            if (!GameState.InMenu)
+                for (int i = 0; i < zones.Length; i++)
+                    if (player.position.x >= zones[i].minX && player.position.x < zones[i].maxX) now = i;
+            if (now == current) return;
+
+            if (current < 0)
             {
                 oldSky = RenderSettings.ambientSkyColor;
                 oldEquator = RenderSettings.ambientEquatorColor;
                 oldGround = RenderSettings.ambientGroundColor;
                 oldFog = RenderSettings.fogColor;
                 oldDensity = RenderSettings.fogDensity;
-                Apply(sky, equator, ground, fog, fogDensity);
+                if (view != null) oldBack = view.backgroundColor;
             }
-            else Apply(oldSky, oldEquator, oldGround, oldFog, oldDensity);
+            else if (zones[current].extra != null) zones[current].extra.SetActive(false);
+            current = now;
+
+            if (now < 0)
+            {
+                Apply(oldSky, oldEquator, oldGround, oldFog, oldDensity);
+                if (view != null) view.backgroundColor = oldBack;
+                return;
+            }
+            var z = zones[now];
+            Apply(z.sky, z.equator, z.ground, z.fog, z.fogDensity);
+            if (view != null) view.backgroundColor = z.fog;
+            if (z.extra != null) z.extra.SetActive(true);
         }
 
         static void Apply(Color sky, Color equator, Color ground, Color fog, float density)
@@ -41,7 +76,7 @@ namespace Nachtschicht
 
         void OnDestroy()
         {
-            if (inside) Apply(oldSky, oldEquator, oldGround, oldFog, oldDensity);
+            if (current >= 0) Apply(oldSky, oldEquator, oldGround, oldFog, oldDensity);
         }
     }
 }

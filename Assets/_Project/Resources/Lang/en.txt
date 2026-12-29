@@ -1493,3 +1493,139 @@ Da oben ist jemand. Vielleicht.	Someone is up here. Maybe.
 Raus. Es gibt mehr als einen Weg.	Get out. There's more than one way.
 Da ist etwas aufgesprungen.	Something sprang open.
 Meine Zahl, sagt sie. Welche Zahl gehört ihr?	My number, she says. Which number is hers?
+„schlaf. ich wecke dich oben.“	"sleep. i'll wake you at the top."
+Der Wagen steckt fest. Rike sitzt noch am Steuer und rührt sich nicht.	The van is stuck. Rike is still behind the wheel and doesn't move.
+Nach oben. Dem Seil nach.	Up. Follow the cable.
+Funk: „ich bleib beim wagen. eine muss wache halten.“	Radio: "i'll stay with the van. someone has to keep watch."
+Spuren. Jemand ist schon hinaufgegangen. Dieselbe Sohle wie meine.	Footprints. Someone has already gone up. Same sole as mine.
+Das Tor ist festgefroren.	The gate is frozen shut.
+Etwas zum Hebeln. Unten am Weg lag Zeug.	Something to pry with. There was stuff lying along the path.
+Hier oben ist alles tot. Noch.	Everything up here is dead. For now.
+Funk: „der strom ist aus. lass ihn aus, wenn du klug bist.“	Radio: "the power is off. leave it off, if you're smart."
+Licht. Und drüben im Bunker springt ein Schloss auf.	Light. And over in the bunker a lock snaps open.
+Sie hat hier etwas aufbewahrt.	She kept something here.
+Funk: „alles gut bei dir? du bist so still.“	Radio: "you okay? you've gone so quiet."
+Eine Bewerbung. Gleiches Viertel. Meine.	An application. Same neighbourhood. Mine.
+Funk: „du hast die bänder gefunden. schade. ich mochte dich.“	Radio: "you found the tapes. shame. i liked you."
+M. Kessler. Sie hat nie aufgehört zu arbeiten.	M. Kessler. She never stopped working.
+Der Sender muss aus. Der Mast.	The transmitter has to die. The mast.
+Eins. Sie bleibt nicht stehen.	One. She isn't stopping.
+Zwei. Unter mir klingen die Stufen.	Two. The steps are ringing below me.
+Der Mast ist still. Unten schlägt eine Tür.	The mast is silent. Down below, a door slams.
+Sie ist ins Studio.	She went into the studio.
+Sie schlägt nicht gegen die Tür. Sie setzt sich nur anders hin.	She doesn't bang on the door. She just shifts in her seat.
+Der Sender läuft wieder an. Auf dem Schirm zählt etwas hoch. Mein Name steht daneben.	The transmitter starts up again. Something is counting up on the screen. My name is next to it.
+Unten am Berg gehen Scheinwerfer an.	Headlights come on at the foot of the mountain.
+Das Pult.	The desk.
+„platz 4“. „vor dir“. Damit hat es bei mir angefangen.	"seat 4". "ahead of you". That's how it started for me.
+Auf dem Schirm meldet sich Karin Winter an.	Karin Winter logs in on the screen.
+Auf dem Schirm meldet sich Tobi an.	Tobi logs in on the screen.
+Auf dem Schirm meldet sich Jana Roth an.	Jana Roth logs in on the screen.
+Unten kehren die Scheinwerfer um.	Down below, the headlights turn around.
+Auf dem Pult liegt etwas.	There's something on the desk.
+Rike sieht dir durch die Scheibe zu. Sie weint nicht. Sie sieht aus, als dürfte sie endlich schlafen.	Rike watches you through the glass. She isn't crying. She looks like she's finally allowed to sleep.
+Draußen ist es still geworden. Kein Wagen kommt den Berg herauf. Noch nicht.	It has gone quiet outside. No car is coming up the mountain. Not yet.
+Tobi schreibt zum ersten Mal seit Stunden. „wo bist du“. Du legst das Handy mit dem Schirm nach unten.	Tobi writes for the first time in hours. "where are you". You put the phone face down.
+Aus dem Lautsprecher fragt Tobi, ob du das bist. Du drehst ihn leise.	Tobi asks through the speaker if that's you. You turn him down.
+Der Stift liegt neben deiner Hand. Um Mitternacht beginnt die nächste Schicht.	The pen lies next to your hand. The next shift starts at midnight.
+Erwischt	Caught
+Sie kennt jede Stufe. Nicht stehen bleiben.	She knows every step. Don't stop.
+Falsches Kabel. Unten hat sie es gehört.	Wrong cable. She heard that down there.
+Welches Kabel? Anklicken zum Durchtrennen.	Which cable? Click to cut it.
+Hebel anklicken. Die Reihenfolge zählt.	Click the levers. The order matters.
+Er läuft an, hustet und säuft wieder ab. Falsche Reihenfolge.	It catches, coughs and dies again. Wrong order.
+Letzten Ausdruck lesen	Read last printout
+Bandgerät	Tape machine
+Das ist nicht die nächste Nacht. Davor fehlt noch eine.	That isn't the next night. One before it is missing.
+Ein Bandgerät. Ohne Band.	A tape machine. No tape.
+DEIN GEBOT	YOUR BID
+Brecheisen	Crowbar
+Dieselkanister	Jerry can
+Band 188	Tape 188
+Band 199	Tape 199
+Band 212	Tape 212
+Ein Brecheisen. Hier oben hat jemand schon einmal Türen aufgestemmt.	A crowbar. Someone up here has forced doors before.
+Tor aufstemmen	Force the gate
+Festgefroren. Mit den Händen geht das nicht.	Frozen solid. Hands won't do it.
+SENDEANLAGE  ·  ZUTRITT VERBOTEN	TRANSMITTER SITE  ·  KEEP OUT
+NOTSTROM	BACKUP POWER
+LAGER	STORE
+ARCHIV	ARCHIVE
+STUDIO	STUDIO
+Diesel einfüllen	Fill in diesel
+Der Tank ist leer. Mit einem Kanister komme ich nicht weit.	The tank is empty. One can won't get me far.
+Gluckern. Das sollte reichen.	Glugging. That should do.
+Schalttafel bedienen	Use the switchboard
+Nichts rührt sich. Ohne Diesel ist das nur ein Brett mit Hebeln.	Nothing moves. Without diesel it's just a board with levers.
+SENDER	TRANSMIT
+PUMPE	PUMP
+LICHT	LIGHT
+LÜFTER	FAN
+Anfahren nach Frost	Starting after frost
+Erst trinkt er.	First it drinks.
+Dann atmet er.	Then it breathes.
+Dann sieht er.	Then it sees.
+Zuletzt redet er.	Last, it talks.
+Wer die Reihenfolge ändert, steht wieder im Dunkeln.	Change the order and you're back in the dark.
+Wartung Mast	Mast maintenance
+Zum Abschalten je Ebene ein Kabel trennen.	To shut down, cut one cable on each level.
+rot	red
+schwarz	black
+weiß	white
+Speisung	feed
+Rückleitung	return
+Signal	signal
+Die Folge steht unten am Mast.	The sequence is posted at the foot of the mast.
+Diesel. Halb voll, aber immerhin.	Diesel. Half full, better than nothing.
+Ein zweiter Kanister, unter der Plane versteckt. Jemand wollte nicht, dass es hier hell wird.	A second can, hidden under the tarp. Someone didn't want any light up here.
+Eine Stahltür mit elektrischem Schloss. Ohne Strom bleibt sie zu.	A steel door with an electric lock. Without power it stays shut.
+NÄCHTE  1 – 212	NIGHTS  1 – 212
+Dienstplan lesen	Read the roster
+Dienstplan Sitzungsleitung	Session lead roster
+Nacht 186	Night 186
+R. W. angekommen	R. W. arrived
+Nacht 187	Night 187
+R. W. entlaufen	R. W. escaped
+Nacht 188	Night 188
+R. W. zurück	R. W. returned
+Nacht 193	Night 193
+Übergabe der Leitung an M. Kessler	Lead handed over to M. Kessler
+Spind: die Nacht der Übergabe.	Locker: the night of the handover.
+„Nacht 188.“ Ihre Schrift.	"Night 188." Her handwriting.
+Unter dem Bett. „Nacht 199.“	Under the bed. "Night 199."
+„Nacht 212.“ Das letzte.	"Night 212." The last one.
+Band „Nacht 188“	Tape "Night 188"
+Band „Nacht 199“	Tape "Night 199"
+Band „Nacht 212“	Tape "Night 212"
+Ich bin nicht weg.	I'm not gone.
+Der Spiegelgang endet in der Regie. Da steht nur ein Stuhl. Er ist noch warm.	The mirror passage ends in the control room. There's only a chair. It's still warm.
+Ich setze mich. Nur kurz.	I sit down. Just for a moment.
+Sie geben mir Bilder zum Einstufen. Wenn ich gut sortiere, kommt niemand mit der Kapuze. Ich bin sehr gut.	They give me pictures to rate. If I sort well, nobody comes with the hood. I'm very good.
+Heute lag eine Bewerbung dabei. Gleiches Viertel. Schläft schlecht. Fragt nie nach.	There was a job application today. Same neighbourhood. Sleeps badly. Never asks.
+Protokoll der Sitzungsleitung.	Session lead's log.
+Platz 4 ist angeschrieben. Die Angst glaubt man mir, ich habe sie lange geübt.	Seat 4 has been contacted. My fear is believable, I've practised it for a long time.
+Wer den Turm findet, ist so weit.	Whoever finds the tower is ready.
+Unterschrift:  M. Kessler	Signed:  M. Kessler
+Spindschloss bedienen	Use the locker lock
+MAST	MAST
+1  SPEISUNG	1  FEED
+2  RÜCKLEITUNG	2  RETURN
+3  SIGNAL	3  SIGNAL
+EBENE {0}	LEVEL {0}
+EBENE 1	LEVEL 1
+EBENE 2	LEVEL 2
+EBENE 3	LEVEL 3
+Verteiler öffnen	Open the junction box
+Tür zuschlagen und verriegeln	Slam and bolt the door
+Noch gibt es hier nichts einzusperren.	Nothing to lock in here yet.
+An die Tastatur	Go to the keyboard
+Solange die Tür offen ist, fasse ich hier nichts an.	As long as that door is open, I'm not touching anything.
+Vertrag lesen	Read the contract
+Leitungsvertrag	Leadership contract
+Die Sitzungsleitung wird übertragen.	Leadership of the session is transferred.
+Die bisherige Leitung ist erst frei, wenn eine neue unterschrieben hat.	The previous lead is only released once a new one has signed.
+Bisher:  M. Kessler	Previous:  M. Kessler
+Neu:  ______________________	New:  ______________________
+Unterschrift:	Signed:
+Bisher:	Previous:
+Neu:	New:

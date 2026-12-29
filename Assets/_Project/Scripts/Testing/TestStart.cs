@@ -29,7 +29,10 @@ namespace Nachtschicht
             "Waldruh · Strom ist da",
             "Waldruh · Obergeschoss",
             "Waldruh · Die Regie",
-            "Waldruh · Abriegelung"
+            "Waldruh · Abriegelung",
+            "Sendeturm · Ankunft",
+            "Sendeturm · Strom läuft",
+            "Sendeturm · Die Jagd"
         };
 
         /// <summary>null = ganz normaler Schichtbeginn.</summary>
@@ -147,7 +150,28 @@ namespace Nachtschicht
             run.Flag("fuenfImHaus", true);
             run.Flag("abriegelung", true);
             run.Stand(800f, 3.22f, 3.25f, -90);
-            return run.Live("waldruh_abriegelung");
+            if (index == 14) return run.Live("waldruh_abriegelung");
+
+            // Sendeturm: Standorte relativ zu ApartmentBuilder.TowerOrigin (1600, 0, 0).
+            run.Event("waldruh_abriegelung");
+            run.Flag("ausgang_sendeturm", true);
+            run.Event("waldruh_raus_sendeturm");
+            run.Stand(1600f, 0.03f, 2.4f, 0);
+            if (index == 15) return run.Live("turm_ankunft");
+
+            run.Event("turm_ankunft");
+            foreach (var flag in new[] { "turmSeil", "turmSpuren", "turmAmTor", "turmTor", "tankVoll", "turmStrom",
+                         "hat_brecheisen", "hat_kanister1", "hat_kanister2" })
+                run.Flag(flag, true);
+            run.Stand(1597.5f, 0.03f, 86f, -90);
+            if (index == 16) return run.Live("turm_licht");
+
+            run.Event("turm_licht");
+            foreach (var flag in new[] { "band188Gehoert", "band199Gehoert", "band212Gehoert", "spindOffen",
+                         "hat_band188", "hat_band199", "hat_band212" })
+                run.Flag(flag, true);
+            run.Stand(1591.8f, 0.03f, 97.6f, 0);
+            return run.Live("turm_band3");
         }
 
         /// <summary>Der nachgespielte Durchlauf.</summary>

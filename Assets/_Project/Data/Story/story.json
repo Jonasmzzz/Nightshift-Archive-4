@@ -1539,8 +1539,195 @@
       "actions": [
         {"type": "setFlag", "id": "ausgang"},
         {"type": "music", "id": "off"},
+        {"type": "loop", "id": "drone", "value": 0},
         {"type": "lock", "id": "on"},
+        {"type": "fade", "id": "out", "value": 2.5},
+        {"type": "wait", "value": 3},
+        {"type": "thought", "text": "Rikes Wagen. Sie lässt den Motor laufen und sieht nicht in den Spiegel.", "value": 5},
+        {"type": "wait", "value": 5.5},
+        {"type": "thought", "text": "„schlaf. ich wecke dich oben.“", "value": 4},
+        {"type": "wait", "value": 4.5},
+        {"type": "warp", "id": "turm"},
+        {"type": "removeItem", "id": "zimmerschluessel"},
+        {"type": "removeItem", "id": "autoschluessel"},
+        {"type": "removeItem", "id": "schluessel"},
+        {"type": "removeItem", "id": "kamera"},
+        {"type": "setFlag", "id": "turm"}
+      ]
+    },
+    {
+      "id": "turm_ankunft",
+      "on": "flag",
+      "target": "turm",
+      "actions": [
+        {"type": "loop", "id": "rain", "value": 0},
+        {"type": "loop", "id": "wind", "value": 0.55},
+        {"type": "wait", "value": 0.6},
+        {"type": "checkpoint"},
+        {"type": "fade", "id": "in", "value": 3},
+        {"type": "lock", "id": "off"},
+        {"type": "wait", "value": 1.5},
+        {"type": "thought", "text": "Der Wagen steckt fest. Rike sitzt noch am Steuer und rührt sich nicht.", "value": 6},
+        {"type": "objective", "text": "Nach oben. Dem Seil nach."}
+      ]
+    },
+    {
+      "id": "turm_funk_seil",
+      "on": "flag",
+      "target": "turmSeil",
+      "actions": [
+        {"type": "sound", "id": "tape"},
+        {"type": "thought", "text": "Funk: „ich bleib beim wagen. eine muss wache halten.“", "value": 6}
+      ]
+    },
+    {
+      "id": "turm_funk_spuren",
+      "on": "flag",
+      "target": "turmSpuren",
+      "actions": [
+        {"type": "thought", "text": "Spuren. Jemand ist schon hinaufgegangen. Dieselbe Sohle wie meine.", "value": 5}
+      ]
+    },
+    {
+      "id": "turm_vor_tor",
+      "on": "flag",
+      "target": "turmAmTor",
+      "conditions": ["!turmTor"],
+      "actions": [
+        {"type": "objective", "text": "Das Tor ist festgefroren."},
+        {"type": "thought", "text": "Etwas zum Hebeln. Unten am Weg lag Zeug.", "value": 5, "conditions": ["!hat_brecheisen"]}
+      ]
+    },
+    {
+      "id": "turm_tor_offen",
+      "on": "flag",
+      "target": "turmTor",
+      "actions": [
+        {"type": "objective", "text": "Hier oben ist alles tot. Noch."},
+        {"type": "wait", "value": 2},
+        {"type": "sound", "id": "tape"},
+        {"type": "thought", "text": "Funk: „der strom ist aus. lass ihn aus, wenn du klug bist.“", "value": 6}
+      ]
+    },
+    {
+      "id": "turm_licht",
+      "on": "flag",
+      "target": "turmStrom",
+      "actions": [
+        {"type": "sound", "id": "hit"},
+        {"type": "music", "id": "tension", "value": 0.4},
+        {"type": "thought", "text": "Licht. Und drüben im Bunker springt ein Schloss auf.", "value": 5},
+        {"type": "objective", "text": "Sie hat hier etwas aufbewahrt."},
+        {"type": "checkpoint"}
+      ]
+    },
+    {
+      "id": "turm_band1",
+      "on": "flag",
+      "target": "band188Gehoert",
+      "actions": [
+        {"type": "wait", "value": 12},
+        {"type": "sound", "id": "tape"},
+        {"type": "thought", "text": "Funk: „alles gut bei dir? du bist so still.“", "value": 5}
+      ]
+    },
+    {
+      "id": "turm_band2",
+      "on": "flag",
+      "target": "band199Gehoert",
+      "actions": [
+        {"type": "wait", "value": 13},
+        {"type": "thought", "text": "Eine Bewerbung. Gleiches Viertel. Meine.", "value": 5}
+      ]
+    },
+    {
+      "id": "turm_band3",
+      "on": "flag",
+      "target": "band212Gehoert",
+      "actions": [
+        {"type": "wait", "value": 15},
+        {"type": "checkpoint"},
+        {"type": "sound", "id": "tape"},
+        {"type": "thought", "text": "Funk: „du hast die bänder gefunden. schade. ich mochte dich.“", "value": 6},
+        {"type": "music", "id": "panic", "value": 0.6},
+        {"type": "wait", "value": 5},
+        {"type": "thought", "text": "M. Kessler. Sie hat nie aufgehört zu arbeiten.", "value": 4},
+        {"type": "wait", "value": 3},
+        {"type": "sound", "id": "hit"},
+        {"type": "setFlag", "id": "jagd"},
+        {"type": "objective", "text": "Der Sender muss aus. Der Mast."}
+      ]
+    },
+    {
+      "id": "turm_mast1",
+      "on": "flag",
+      "target": "mast1",
+      "actions": [
+        {"type": "checkpoint"},
+        {"type": "thought", "text": "Eins. Sie bleibt nicht stehen.", "value": 3}
+      ]
+    },
+    {
+      "id": "turm_mast2",
+      "on": "flag",
+      "target": "mast2",
+      "actions": [
+        {"type": "checkpoint"},
+        {"type": "thought", "text": "Zwei. Unter mir klingen die Stufen.", "value": 3}
+      ]
+    },
+    {
+      "id": "turm_mast3",
+      "on": "flag",
+      "target": "mast3",
+      "actions": [
+        {"type": "music", "id": "off"},
+        {"type": "sound", "id": "drop"},
+        {"type": "checkpoint"},
+        {"type": "thought", "text": "Der Mast ist still. Unten schlägt eine Tür.", "value": 5},
+        {"type": "objective", "text": "Sie ist ins Studio."}
+      ]
+    },
+    {
+      "id": "turm_eingesperrt",
+      "on": "flag",
+      "target": "studioZu",
+      "actions": [
         {"type": "wait", "value": 1},
+        {"type": "thought", "text": "Sie schlägt nicht gegen die Tür. Sie setzt sich nur anders hin.", "value": 5},
+        {"type": "wait", "value": 6},
+        {"type": "sound", "id": "riser"},
+        {"type": "thought", "text": "Der Sender läuft wieder an. Auf dem Schirm zählt etwas hoch. Mein Name steht daneben.", "value": 6},
+        {"type": "wait", "value": 6.5},
+        {"type": "thought", "text": "Unten am Berg gehen Scheinwerfer an.", "value": 4},
+        {"type": "objective", "text": "Das Pult."},
+        {"type": "checkpoint"}
+      ]
+    },
+    {
+      "id": "turm_getippt",
+      "on": "flag",
+      "target": "turmEnde",
+      "actions": [
+        {"type": "wait", "value": 3},
+        {"type": "thought", "text": "„platz 4“. „vor dir“. Damit hat es bei mir angefangen.", "value": 5},
+        {"type": "wait", "value": 5.5},
+        {"type": "thought", "text": "Auf dem Schirm meldet sich Karin Winter an.", "value": 4, "conditions": ["platz5_mutter"]},
+        {"type": "thought", "text": "Auf dem Schirm meldet sich Tobi an.", "value": 4, "conditions": ["platz5_tobi"]},
+        {"type": "thought", "text": "Auf dem Schirm meldet sich Jana Roth an.", "value": 4, "conditions": ["!platz5_mutter", "!platz5_tobi"]},
+        {"type": "wait", "value": 5},
+        {"type": "thought", "text": "Unten kehren die Scheinwerfer um.", "value": 4},
+        {"type": "objective", "text": "Auf dem Pult liegt etwas."}
+      ]
+    },
+    {
+      "id": "turm_vertrag",
+      "on": "inspect",
+      "target": "vertrag",
+      "conditions": ["turmEnde"],
+      "actions": [
+        {"type": "wait", "value": 10},
+        {"type": "music", "id": "off"},
         {"type": "ending", "id": "wald_sendeturm"}
       ]
     },
@@ -1628,9 +1815,12 @@
     {
       "id": "wald_sendeturm",
       "lines": [
-        {"text": "Rikes Wagen. Sie lässt den Motor laufen und sieht nicht in den Spiegel."},
-        {"text": "Ende 1: Der Sendeturm"},
-        {"text": "Dieses Kapitel wird gerade gebaut."}
+        {"text": "Rike sieht dir durch die Scheibe zu. Sie weint nicht. Sie sieht aus, als dürfte sie endlich schlafen."},
+        {"text": "Draußen ist es still geworden. Kein Wagen kommt den Berg herauf. Noch nicht."},
+        {"text": "Tobi schreibt zum ersten Mal seit Stunden. „wo bist du“. Du legst das Handy mit dem Schirm nach unten.", "conditions": ["!platz5_tobi"]},
+        {"text": "Aus dem Lautsprecher fragt Tobi, ob du das bist. Du drehst ihn leise.", "conditions": ["platz5_tobi"]},
+        {"text": "Der Stift liegt neben deiner Hand. Um Mitternacht beginnt die nächste Schicht."},
+        {"text": "Ende 1: Der Sendeturm"}
       ]
     },
     {

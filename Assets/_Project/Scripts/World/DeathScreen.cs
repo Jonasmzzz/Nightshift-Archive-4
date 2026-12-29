@@ -8,11 +8,11 @@ namespace Nachtschicht
     /// <summary>Erwischt: Schreckmoment, schwarzer Bildschirm mit dem Grund, Klick lädt den letzten Stand.</summary>
     public static class DeathScreen
     {
-        public static IEnumerator Show(Transform parent, string headline, string reason)
+        public static IEnumerator Show(Transform parent, string headline, string reason, string who = "aussendienst")
         {
             GameState.Locked = true; // ab hier wird auch nicht mehr gespeichert
             PhoneController.Instance.Close();
-            yield return JumpscareDirector.Instance.Attack();
+            yield return JumpscareDirector.Instance.Attack(who);
             GameState.Locked = true;
 
             var canvas = UIFactory.OverlayCanvas("Tod", 90, parent);

@@ -33,6 +33,9 @@ namespace Nachtschicht
         /// <summary>Gelöst: danach gibt es nichts mehr zu tun.</summary>
         protected virtual bool Finished => false;
 
+        /// <summary>Beim Tippen darf die Benutzen-Taste die Ansicht nicht schließen.</summary>
+        protected virtual bool CapturesKeys => false;
+
         protected virtual string HelpText => help;
 
         protected static StoryDirector Story => StoryDirector.Instance;
@@ -149,7 +152,7 @@ namespace Nachtschicht
                 if (Time.time >= closeAt) Close();
                 return;
             }
-            if (KeyBinds.Down(KeyBinds.Bind.Interact))
+            if (!CapturesKeys && KeyBinds.Down(KeyBinds.Bind.Interact))
             {
                 Close();
                 return;

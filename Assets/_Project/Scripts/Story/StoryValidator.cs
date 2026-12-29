@@ -9,7 +9,7 @@ namespace Nachtschicht
         static readonly string[] ActionTypes =
         {
             "wait", "setFlag", "clearFlag", "setAct", "setTime", "countdown", "auction", "mail", "chat", "cancelChats", "sound",
-            "loop", "music", "stairlight", "thought", "objective", "toast", "flicker", "vibrate", "checkpoint", "sysalert", "fade", "lock", "ending", "jumpscare", "removeItem"
+            "loop", "music", "stairlight", "thought", "objective", "toast", "flicker", "vibrate", "checkpoint", "sysalert", "fade", "lock", "ending", "jumpscare", "removeItem", "warp"
         };
 
         // Flags, die der Code selbst setzt (nicht story.json oder chats.json).
@@ -27,6 +27,10 @@ namespace Nachtschicht
             "tuer_4", "cleanerDa", "cleanerNah",
             // Nur noch von den alten Textenden abgefragt; die fliegen mit den Endkapiteln raus.
             "fuenfGewarnt",
+            // Sendeturm (ApartmentBuilder.Sendeturm)
+            "turmSeil", "turmSpuren", "turmAmTor", "turmTor", "tankVoll", "turmStrom", "band188Gehoert", "band199Gehoert",
+            "band212Gehoert", "spindOffen", "mast1", "mast2", "mast3", "imStudio", "studioZu", "turmEnde",
+            "hat_brecheisen", "hat_kanister1", "hat_kanister2", "hat_band188", "hat_band199", "hat_band212",
             "hat_bolzenschneider", "hat_taschenlampe", "hat_kellerschluessel", "hat_kassette", "hat_zimmerschluessel"
         };
 

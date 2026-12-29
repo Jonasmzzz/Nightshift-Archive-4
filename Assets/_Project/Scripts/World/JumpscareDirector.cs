@@ -86,11 +86,11 @@ namespace Nachtschicht
         }
 
         /// <summary>Er ist in der Wohnung: sofort, ohne Falle und ohne Ruhepause davor.</summary>
-        public IEnumerator Attack()
+        public IEnumerator Attack(string who = "aussendienst")
         {
             while (busy) yield return null;
             busy = true;
-            yield return Run(ScreenScare(Pick("aussendienst")));
+            yield return Run(ScreenScare(Pick(who)));
         }
 
         // ---- Fallen ----
