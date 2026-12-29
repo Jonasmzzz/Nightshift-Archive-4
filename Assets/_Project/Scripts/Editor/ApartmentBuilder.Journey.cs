@@ -133,7 +133,7 @@ namespace Nachtschicht.EditorTools
                 "Demir, 02:10. Kurz, 03:05. Winter, durchgestrichen. Hinter meinem Platz: 03:30.",
                 "Letzte Zeile: „Wohnt im Haus. Sehr praktisch.“");
 
-            var mug = Rod("Tasse unten", root, new Vector3(-5.3f, y + 0.76f, -5.15f), 0.042f, 0.1f, mugRed);
+            var mug = Mug(root, new Vector3(-5.3f, y + 0.76f, -5.15f), -30);
             var grip = mug.AddComponent<BoxCollider>();
             grip.center = new Vector3(0, 0.05f, 0);
             grip.size = new Vector3(0.12f, 0.12f, 0.12f);
@@ -161,9 +161,11 @@ namespace Nachtschicht.EditorTools
             // Der Wagenschlüssel hängt neben der Tür an einem Brett.
             Block("Schluesselbrett", root, -1.775f, -1.75f, y + 1.3f, y + 1.55f, -6.7f, -6.3f, wood, false);
             var key = Group("Autoschluessel", root);
-            key.position = new Vector3(-1.795f, y + 1.38f, -6.5f);
-            Box("Kopf", key, key.position + Vector3.up * 0.035f, new Vector3(0.018f, 0.05f, 0.05f), black, false, 0.008f);
-            Box("Bart", key, key.position + Vector3.down * 0.025f, new Vector3(0.008f, 0.075f, 0.016f), chrome, false, 0.002f);
+            key.position = new Vector3(-1.777f, y + 1.38f, -6.5f); // liegt am Brett an
+            // Er hängt: der Ring oben, der Bart nach unten, die Knöpfe zum Raum.
+            var hanging = Child(key, "Haengt", Vector3.zero);
+            CarKeyModel(hanging);
+            hanging.rotation = Quaternion.LookRotation(Vector3.back, Vector3.left);
             Take(key.gameObject, "autoschluessel", "Schlüssel nehmen", "",
                 "Mein Wagenschlüssel. Der hing heute Abend noch an meiner Garderobe.", new Vector3(0.09f, 0.17f, 0.14f));
 
@@ -183,9 +185,9 @@ namespace Nachtschicht.EditorTools
             // Im Briefkasten (der ohne Namen ist deiner): der Schlüssel
             var mail = Group("Schluessel im Briefkasten", root);
             mail.position = new Vector3(0.705f, Ground + 1.29f, -0.88f);
-            var brass = Mat("Messing", "#c89a3e", 0.7f, metallic: 0.9f);
-            Box("Bart", mail, mail.position + new Vector3(-0.006f, 0.004f, 0), new Vector3(0.03f, 0.008f, 0.03f), brass, false, 0.002f);
-            Box("Anhaenger", mail, mail.position + new Vector3(0.012f, -0.03f, 0.02f), new Vector3(0.006f, 0.05f, 0.032f), mugRed, false, 0.002f);
+            var lying = Child(mail, "Haengt", new Vector3(0, 0.02f, 0));
+            HouseKeyModel(lying);
+            lying.rotation = Quaternion.LookRotation(Vector3.forward, Vector3.right);
             Take(mail.gameObject, "schluessel", "Schlüssel nehmen", "fahrtStart",
                 "Ein Schlüssel. Kein Umschlag, nur ein roter Anhänger: „HM“.", new Vector3(0.09f, 0.18f, 0.28f));
         }
@@ -208,11 +210,7 @@ namespace Nachtschicht.EditorTools
             root.position = new Vector3(0, -40f, 0);
             var own = root.gameObject.AddComponent<OwnCamera>();
             var at = root.position;
-            Box("Gehaeuse", root, at, new Vector3(0.078f, 0.056f, 0.046f), dark, false, 0.01f);
-            Box("Linse", root, at + new Vector3(0.012f, 0, 0.028f), new Vector3(0.032f, 0.032f, 0.014f), black, false, 0.012f);
-            Box("Leuchte", root, at + new Vector3(-0.022f, 0.014f, 0.025f), Vector3.one * 0.008f,
-                Mat("KameraLed", "#ff3a28", unlit: true), false, 0.003f);
-            Box("Fuss", root, at + new Vector3(0, -0.036f, 0), new Vector3(0.05f, 0.016f, 0.05f), black, false, 0.006f);
+            CameraModel(root);
             Aim(root.gameObject, new Vector3(0.12f, 0.1f, 0.1f));
 
             var lens = new GameObject("Bild").AddComponent<Camera>();
@@ -228,6 +226,21 @@ namespace Nachtschicht.EditorTools
             var infrared = PointLight("Infrarot", root, at + new Vector3(0, 0.05f, 0.08f), "#b8d8c4", 0.7f, 4.5f);
             infrared.enabled = false;
             own.infrared = infrared;
+        }
+
+        /// <summary>Ein Becher mit Henkel und kaltem Kaffee; liefert den Körper.</summary>
+        static GameObject Mug(Transform parent, Vector3 bottom, float yaw)
+        {
+            var body = Rod("Tasse", parent, bottom, 0.042f, 0.1f, mugRed);
+            var turn = Quaternion.Euler(0, yaw, 0);
+            Shape("Henkel", body.transform, Vector3.zero, MeshFactory.Tube(new[]
+            {
+                bottom + turn * new Vector3(0.04f, 0.078f, 0), bottom + turn * new Vector3(0.064f, 0.072f, 0),
+                bottom + turn * new Vector3(0.07f, 0.052f, 0), bottom + turn * new Vector3(0.062f, 0.031f, 0),
+                bottom + turn * new Vector3(0.04f, 0.024f, 0)
+            }, 0.0065f), mugRed);
+            Rod("Kaffee", body.transform, bottom + Vector3.up * 0.094f, 0.035f, 0.0068f, Mat("Item_Kaffee", "#241308", 0.85f));
+            return body;
         }
 
         /// <summary>Das rote Auto vor der Haustür (gebaut in Outside): fest und mit [E] zu öffnen.</summary>

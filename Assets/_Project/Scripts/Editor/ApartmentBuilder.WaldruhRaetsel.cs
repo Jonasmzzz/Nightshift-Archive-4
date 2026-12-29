@@ -19,7 +19,7 @@ namespace Nachtschicht.EditorTools
             Fuse("sicherung2", new Vector3(4.55f, 0.582f, 12.69f), -15, "Noch eine Sicherung. Sie lag auf der Wanne.");
             Fuse("sicherung3", new Vector3(-7.2f, Cellar + 0.022f, 9.9f), 60,
                 "Die dritte Sicherung lag neben dem Notstromer. Jemand hat sie herausgedreht.");
-            Cassette(new Vector3(0.4f, Cellar + 0.3f, 1.4f));
+            Cassette(new Vector3(0.63f, Cellar + 0.137f, 1.37f)); // liegt auf dem Deckel der Kiste
             Recorder();
             Radio(player);
             Photo(player);
@@ -184,39 +184,25 @@ namespace Nachtschicht.EditorTools
         static void Fuse(string item, Vector3 at, float yaw, string thought)
         {
             var fuse = Carry(item, at, yaw, new Vector3(0.18f, 0.12f, 0.14f), thought, "");
-            Pin(fuse, "Keramik", new Vector3(-0.05f, 0, 0), 0.021f, 0.1f, wrWhite, new Vector3(0, 0, -90));
-            Pin(fuse, "Ring", new Vector3(-0.006f, 0, 0), 0.023f, 0.014f, mugRed, new Vector3(0, 0, -90));
-            foreach (float x in new[] { -0.066f, 0.05f })
-                Pin(fuse, "Kappe", new Vector3(x, 0, 0), 0.017f, 0.016f, wrBrass, new Vector3(0, 0, -90));
+            FuseModel(fuse);
             Sparkle(fuse, fuse.position + Vector3.up * 0.07f);
         }
 
-        static void KeyItem(string item, Vector3 at, string thought, string requires)
+        static Transform KeyItem(string item, Vector3 at, string thought, string requires)
         {
             var key = Carry(item, at, -35, new Vector3(0.14f, 0.07f, 0.14f), thought, requires);
-            var ring = new Vector3[17];
-            for (int i = 0; i < ring.Length; i++)
-            {
-                float a = i / 16f * Mathf.PI * 2f;
-                ring[i] = key.TransformPoint(new Vector3(-0.038f + Mathf.Cos(a) * 0.019f, 0.005f, Mathf.Sin(a) * 0.019f));
-            }
-            Shape("Reide", key, Vector3.zero, MeshFactory.Tube(ring, 0.0045f), wrBrass);
-            Part(key, "Schaft", new Vector3(0.012f, 0.005f, 0), new Vector3(0.066f, 0.008f, 0.008f), wrBrass, 0.004f);
-            Part(key, "Bart", new Vector3(0.038f, 0.005f, -0.012f), new Vector3(0.012f, 0.006f, 0.018f), wrBrass, 0.002f);
-            Part(key, "Bart", new Vector3(0.02f, 0.005f, -0.008f), new Vector3(0.007f, 0.006f, 0.011f), wrBrass, 0.002f);
+            // Der Kellerschlüssel ist alt und aus Eisen, der andere trägt die Zimmernummer.
+            if (item == "zimmerschluessel") KeyModel(key, ItemBrass, "5");
+            else KeyModel(key, ItemBrass);
             Sparkle(key, key.position + Vector3.up * 0.05f);
+            return key;
         }
 
         static void Cassette(Vector3 at)
         {
             var tape = Carry("kassette", at, 20, new Vector3(0.14f, 0.07f, 0.11f),
                 "Eine Kassette. Mit Edding darauf: „Nacht 187“.", "");
-            Part(tape, "Huelle", new Vector3(0, 0.009f, 0), new Vector3(0.104f, 0.016f, 0.066f), black, 0.005f);
-            Part(tape, "Etikett", new Vector3(0, 0.018f, 0.008f), new Vector3(0.084f, 0.002f, 0.036f), paper, 0.001f);
-            foreach (float x in new[] { -0.022f, 0.022f })
-                Pin(tape, "Spule", new Vector3(x, 0.017f, 0.002f), 0.009f, 0.004f, wrWhite, default, 10);
-            Write(tape, "187", new Vector3(0, 0.0205f, 0.02f), 0.16f, new Color(0.1f, 0.06f, 0.05f), 0.08f, wrHand)
-                .transform.rotation = tape.rotation * Quaternion.Euler(90, 0, 0);
+            CassetteModel(tape, "187", "#a3332c");
             Sparkle(tape, tape.position + Vector3.up * 0.08f);
         }
 

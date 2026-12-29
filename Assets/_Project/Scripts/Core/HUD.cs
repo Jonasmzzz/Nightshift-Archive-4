@@ -147,7 +147,7 @@ namespace Nachtschicht
 
         void BuildThought(Transform parent)
         {
-            var box = UIFactory.Rect("Thought", parent).Place(0.5f, 0, 0, 110, 1100, 120);
+            var box = UIFactory.Rect("Thought", parent).Place(0.5f, 0, 0, 176, 1100, 120);
             thoughtGroup = box.gameObject.AddComponent<CanvasGroup>();
             thoughtGroup.alpha = 0;
             var shade = UIFactory.Panel("Shade", box, new Color(0, 0, 0, 0.55f), false);

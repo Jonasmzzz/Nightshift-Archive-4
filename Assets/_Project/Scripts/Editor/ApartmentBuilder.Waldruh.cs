@@ -374,7 +374,7 @@ namespace Nachtschicht.EditorTools
 
             var cutter = Group("Bolzenschneider", house);
             cutter.position = W(2.25f, 0.77f, -13.3f);
-            Prop("bolt_cutters_01", cutter, cutter.position, 75, 0.6f);
+            LayFlat(Prop("bolt_cutters_01", cutter, cutter.position, 0, 0.6f), cutter.position, 8);
             Sparkle(cutter, W(2.25f, 0.9f, -13.3f));
             Take(cutter.gameObject, "bolzenschneider", "Nehmen", "",
                 "Ein Bolzenschneider. Der gehört nicht mir. Jemand hat ihn für mich hineingelegt.", new Vector3(0.6f, 0.14f, 0.26f));
@@ -1016,16 +1016,18 @@ namespace Nachtschicht.EditorTools
 
             Box("Untersetzer", house, W(2.05f, Upper + 0.764f, 8.1f), new Vector3(0.11f, 0.006f, 0.11f), cardboard, false, 0.002f);
             var mugThere = When("Tasse auf dem Untersetzer", "tasseVerschoben", true);
-            var mug = Rod("Tasse", mugThere, W(2.05f, Upper + 0.767f, 8.1f), 0.042f, 0.1f, mugRed);
+            var mug = Mug(mugThere, W(2.05f, Upper + 0.767f, 8.1f), 40);
             var lift = new GameObject("Griff");
             lift.transform.SetParent(mugThere, true);
             lift.transform.position = mug.transform.position + Vector3.up * 0.06f;
             var cup = Spot(lift, new Vector3(0.14f, 0.16f, 0.14f), "tasse", "Tasse anheben", "tasseVerschoben");
             cup.thought = "Darunter liegt ein kleiner Schlüssel. Ich stelle die Tasse daneben ab.";
             var mugMoved = When("Tasse daneben", "tasseVerschoben");
-            Rod("Tasse", mugMoved, W(1.82f, Upper + 0.76f, 8.04f), 0.042f, 0.1f, mugRed);
+            Mug(mugMoved, W(1.82f, Upper + 0.76f, 8.04f), 130);
+            // Erst da, wenn die Tasse weg ist, sonst verrät ihn das Schild.
             KeyItem("zimmerschluessel", new Vector3(2.05f, Upper + 0.774f, 8.1f),
-                "Ein kleiner Schlüssel. Auf dem Anhänger eine 5.", "tasseVerschoben");
+                "Ein kleiner Schlüssel. Auf dem Anhänger eine 5.", "tasseVerschoben")
+                .SetParent(When("Schluessel unter der Tasse", "tasseVerschoben"), true);
         }
 
         /// <summary>Zimmer 5: wer ausgesucht wird, sitzt wirklich hier.</summary>

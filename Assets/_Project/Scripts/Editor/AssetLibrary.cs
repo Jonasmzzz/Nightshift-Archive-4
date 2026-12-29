@@ -86,11 +86,19 @@ namespace Nachtschicht.EditorTools
             var lower = slot.ToLowerInvariant();
             if (lower.EndsWith("glass")) MakeGlass(m);
             // Der Drahtkorb der Hängelampe ist kein Leuchtmittel, obwohl sein Name so endet.
-            else if ((lower.EndsWith("light") && !lower.Contains("hanging")) || lower.EndsWith("bulb"))
+            else if ((lower.EndsWith("light") && !lower.Contains("hanging") && !lower.Contains("flashlight")) || lower.EndsWith("bulb"))
             {
                 m.EnableKeyword("_EMISSION");
                 m.SetColor("_EmissionColor", new Color(2.6f, 1.6f, 0.7f));
                 m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeDirectEmission; // sonst schaltet URP das Leuchten ab
+            }
+            // Die Taschenlampe galt früher als Glühbirne und leuchtete weiß.
+            // Farbe und GI-Vermerk müssen mit weg, sonst schaltet URP das Leuchten beim Neuladen wieder ein.
+            if (lower.Contains("flashlight"))
+            {
+                m.DisableKeyword("_EMISSION");
+                m.SetColor("_EmissionColor", Color.black);
+                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.EmissiveIsBlack;
             }
             if (alpha != null)
             {

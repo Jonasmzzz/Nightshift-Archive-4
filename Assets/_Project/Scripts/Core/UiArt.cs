@@ -8,6 +8,9 @@ namespace Nachtschicht
     {
         public static Sprite Icon(string name) => Resources.Load<Sprite>("Icons/" + name);
 
+        /// <summary>Bild eines Gegenstands (aus seinem Modell gerendert, Editor/ApartmentBuilder.Items).</summary>
+        public static Sprite Item(string name) => Resources.Load<Sprite>("Items/" + name);
+
         public static Texture2D Wallpaper(string name) => Resources.Load<Texture2D>("Wallpapers/" + name);
 
         public static TMP_FontAsset Font => Resources.Load<TMP_FontAsset>("Fonts/FiraSans-Regular");

@@ -64,6 +64,7 @@ namespace Nachtschicht.EditorTools
             BuildPhotos();
             BuildJourney(player.controller);
             BuildTower(player.controller);
+            BuildItemIcons();
 
             PlayerSettings.runInBackground = true;
             PlayerSettings.allowHDRDisplaySupport = true; // HDR schaltet der Spieler selbst ein

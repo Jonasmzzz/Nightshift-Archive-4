@@ -196,11 +196,13 @@ namespace Nachtschicht.EditorTools
             Box("Schneewehe", van, W(1.2f, 0.12f, -0.2f), new Vector3(2.8f, 0.4f, 1.5f), snow, false, 0.2f);
 
             // Das Brecheisen liegt am zweiten Knick auf einer Kiste
-            Solid(house, Prop("wooden_crate_02", house, W(-9.1f, 0, 33.6f), 25, 0.75f));
+            var crate = Prop("wooden_crate_02", house, W(-9.1f, 0, 33.6f), 25, 0.75f);
+            float lid = BoundsOf(crate).max.y;
+            Solid(house, crate);
             var bar = Group("Brecheisen", house);
-            bar.position = W(-9.1f, 0.8f, 33.6f);
-            Prop("crowbar_01", bar, bar.position, 62, 0.75f);
-            Sparkle(bar, W(-9.1f, 0.95f, 33.6f));
+            bar.position = W(-9.1f, lid, 33.6f);
+            LayFlat(Prop("crowbar_01", bar, bar.position, 0, 0.75f), bar.position, 62);
+            Sparkle(bar, bar.position + Vector3.up * 0.12f);
             Take(bar.gameObject, "brecheisen", "Nehmen", "",
                 "Ein Brecheisen. Hier oben hat jemand schon einmal Türen aufgestemmt.", new Vector3(0.8f, 0.3f, 0.6f));
             Prop("Lantern_01", house, W(-9.55f, 0, 32.7f), 0, 0.4f);
@@ -475,8 +477,7 @@ namespace Nachtschicht.EditorTools
         static void TapeItem(string item, Vector3 local, float yaw, string thought)
         {
             var tape = Anchor("Gegenstand " + item, local, yaw);
-            Part(tape, "Huelle", Vector3.zero, new Vector3(0.17f, 0.035f, 0.11f), black, 0.008f);
-            Part(tape, "Etikett", new Vector3(0, 0.019f, 0), new Vector3(0.14f, 0.002f, 0.06f), paper, 0.001f);
+            CassetteModel(tape, item.Substring(4), item == "band188" ? "#c98a2c" : item == "band199" ? "#3d7a52" : "#35619c");
             Sparkle(tape, tape.position + Vector3.up * 0.09f);
             Take(tape.gameObject, item, "Nehmen", "", thought, new Vector3(0.24f, 0.12f, 0.18f));
         }
