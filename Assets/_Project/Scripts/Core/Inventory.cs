@@ -97,6 +97,12 @@ namespace Nachtschicht
 
         public bool Holding(string id) => held == id;
 
+        /// <summary>Sorte dessen, was gerade in der Hand liegt ("" = nichts).</summary>
+        public string HeldKind => held == "" ? "" : Kind(held);
+
+        /// <summary>Man steht frei im Raum und hat die Hände für sich.</summary>
+        public static bool HandsFree => Free;
+
         /// <summary>Auf welcher Taste der Gegenstand liegt (1 bis 8), 0 = nicht dabei.</summary>
         public int SlotOf(string id) => Has(id) ? Kinds().IndexOf(Kind(id)) + 1 : 0;
 
