@@ -49,7 +49,9 @@ namespace Nachtschicht
             ("ausgang", "Waldruh, Auktion und Ausgang"),
             ("turmStrom", "Sendeturm, Aufstieg und Strom"), ("jagd", "Sendeturm, Bunker"), ("turmEnde", "Sendeturm, Mast und Regie"),
             ("schiffTuer", "Überfahrt, Kabine"), ("schiffUnten", "Überfahrt, Deck"), ("inMaschine", "Überfahrt, Laderaum"),
-            ("inBruecke", "Überfahrt, Maschinenraum"), ("imWasser", "Überfahrt, Brücke")
+            ("inBruecke", "Überfahrt, Maschinenraum"), ("imWasser", "Überfahrt, Brücke"),
+            ("kinoGarderobe", "Kino, Bühne"), ("kinoUnten", "Kino, Garderobe"), ("kinoOben", "Kino, Unterbühne"),
+            ("kinoVorf", "Kino, Foyer und Büro"), ("tobiDa", "Kino, Vorführraum")
         };
 
         float chapterStart;

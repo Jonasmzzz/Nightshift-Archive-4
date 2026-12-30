@@ -42,7 +42,15 @@ namespace Nachtschicht
             new Item { id = "band199", name = "Band 199", icon = "band199" },
             new Item { id = "band212", name = "Band 212", icon = "band212" },
             // Überfahrt
-            new Item { id = "handrad", name = "Handrad", icon = "handrad" }
+            new Item { id = "handrad", name = "Handrad", icon = "handrad" },
+            // Kino
+            new Item { id = "kino_garderobe", name = "Garderobenschlüssel", icon = "kellerschluessel" },
+            new Item { id = "kino_unterbuehne", name = "Bühnenschlüssel", icon = "schluessel" },
+            new Item { id = "kino_buero", name = "Büroschlüssel", icon = "zimmerschluessel" },
+            new Item { id = "rolle_kueche", name = "Filmrolle „Küche“", icon = "filmrolle" },
+            new Item { id = "rolle_handys", name = "Filmrolle „Zwei Handys“", icon = "filmrolle" },
+            new Item { id = "rolle_platz4", name = "Filmrolle „Platz 4“", icon = "filmrolle" },
+            new Item { id = "rolle_bieter", name = "Filmrolle „Die Bieter“", icon = "filmrolle" }
         };
 
         public static Inventory Instance { get; private set; }

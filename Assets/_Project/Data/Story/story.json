@@ -2068,9 +2068,314 @@
       "target": "ausgang_kino",
       "actions": [
         {"type": "setFlag", "id": "ausgang"},
+        {"type": "cancelChats", "id": "tobi"},
         {"type": "music", "id": "off"},
+        {"type": "loop", "id": "drone", "value": 0},
         {"type": "lock", "id": "on"},
+        {"type": "thought", "text": "„nachteule?“", "value": 2.5},
+        {"type": "wait", "value": 3},
+        {"type": "thought", "text": "„bleib dran. ich bin schon am tor.“", "value": 3.5},
+        {"type": "wait", "value": 3.5},
+        {"type": "fade", "id": "out", "value": 2.5},
+        {"type": "wait", "value": 3},
+        {"type": "thought", "text": "„du siehst scheiße aus, nachteule. schlaf, ich fahr.“", "value": 4.5},
+        {"type": "wait", "value": 5},
+        {"type": "thought", "text": "Die Heizung läuft. Im Radio läuft nichts. Ich mache nur kurz die Augen zu.", "value": 5},
+        {"type": "wait", "value": 5.5},
+        {"type": "warp", "id": "kino"},
+        {"type": "removeItem", "id": "zimmerschluessel"},
+        {"type": "removeItem", "id": "autoschluessel"},
+        {"type": "removeItem", "id": "schluessel"},
+        {"type": "removeItem", "id": "kamera"},
+        {"type": "removeItem", "id": "bolzenschneider"},
+        {"type": "removeItem", "id": "kellerschluessel"},
+        {"type": "removeItem", "id": "taschenlampe"},
+        {"type": "removeItem", "id": "kassette"},
+        {"type": "removeItem", "id": "festplatte"},
+        {"type": "setFlag", "id": "kino"}
+      ]
+    },
+    {
+      "id": "kino_ankunft",
+      "on": "flag",
+      "target": "kino",
+      "actions": [
+        {"type": "loop", "id": "wind", "value": 0},
+        {"type": "loop", "id": "rain", "value": 0},
+        {"type": "wait", "value": 0.6},
+        {"type": "checkpoint"},
+        {"type": "fade", "id": "in", "value": 3},
+        {"type": "lock", "id": "off"},
+        {"type": "wait", "value": 0.5},
+        {"type": "thought", "text": "Bretter. Licht. Da unten sitzen Leute, alle mit demselben Gesicht.", "value": 5},
+        {"type": "music", "id": "dread"},
+        {"type": "wait", "value": 5.5},
+        {"type": "thought", "text": "Wo der Scheinwerfer hinfällt, heben sich Nummern.", "value": 4.5},
+        {"type": "objective", "text": "Runter von der Bühne."}
+      ]
+    },
+    {
+      "id": "kino_in_der_garderobe",
+      "on": "flag",
+      "target": "kinoGarderobe",
+      "actions": [
+        {"type": "music", "id": "off"},
+        {"type": "checkpoint"},
+        {"type": "wait", "value": 1.5},
+        {"type": "thought", "text": "Schminkspiegel. Kostüme. Es riecht wie in Tobis Flur.", "value": 5},
+        {"type": "objective", "text": "Raus hier."}
+      ]
+    },
+    {
+      "id": "kino_plan_gelesen",
+      "on": "inspect",
+      "target": "kino_abendplan",
+      "actions": [
+        {"type": "wait", "value": 4},
+        {"type": "thought", "text": "03:58. Dieselbe Uhrzeit wie im Haus.", "value": 4.5}
+      ]
+    },
+    {
+      "id": "kino_spind_offen",
+      "on": "flag",
+      "target": "kinoSpind",
+      "actions": [
+        {"type": "sound", "id": "sting"},
+        {"type": "wait", "value": 0.8},
+        {"type": "thought", "text": "Eine Kapuze. Handschuhe. Das trägt er, wenn er kommt.", "value": 5}
+      ]
+    },
+    {
+      "id": "kino_konsole_zugesagt",
+      "on": "inspect",
+      "target": "kino_konsole",
+      "conditions": ["tobiFriday"],
+      "actions": [
+        {"type": "wait", "value": 4},
+        {"type": "thought", "text": "Freitag. „lukas bringt seine alte konsole mit.“ Ich hatte zugesagt.", "value": 6}
+      ]
+    },
+    {
+      "id": "kino_konsole_offen",
+      "on": "inspect",
+      "target": "kino_konsole",
+      "conditions": ["!tobiFriday"],
+      "actions": [
+        {"type": "wait", "value": 4},
+        {"type": "thought", "text": "Freitag. „lukas bringt seine alte konsole mit.“ Tobi wollte unbedingt, dass ich komme.", "value": 6}
+      ]
+    },
+    {
+      "id": "kino_nach_unten",
+      "on": "flag",
+      "target": "kinoRunter",
+      "actions": [
+        {"type": "lock", "id": "on"},
+        {"type": "fade", "id": "out", "value": 1},
+        {"type": "wait", "value": 1.3},
+        {"type": "setFlag", "id": "kinoUnten"},
+        {"type": "warp", "id": "unterbuehne"},
+        {"type": "loop", "id": "drone", "value": 0.3},
+        {"type": "wait", "value": 0.6},
+        {"type": "checkpoint"},
+        {"type": "fade", "id": "in", "value": 2},
+        {"type": "lock", "id": "off"},
         {"type": "wait", "value": 1},
+        {"type": "thought", "text": "Über mir knarren Sitze. Hier unten geht jemand.", "value": 5},
+        {"type": "objective", "text": "Irgendwie nach oben."}
+      ]
+    },
+    {
+      "id": "kino_zuege_fertig",
+      "on": "flag",
+      "target": "kinoLuke",
+      "actions": [
+        {"type": "sound", "id": "drop"},
+        {"type": "checkpoint"},
+        {"type": "wait", "value": 2},
+        {"type": "thought", "text": "Die Hebebühne kommt herunter. Da liegt etwas drauf.", "value": 4.5}
+      ]
+    },
+    {
+      "id": "kino_ins_foyer",
+      "on": "flag",
+      "target": "kinoHoch",
+      "actions": [
+        {"type": "lock", "id": "on"},
+        {"type": "fade", "id": "out", "value": 1},
+        {"type": "wait", "value": 1.3},
+        {"type": "setFlag", "id": "kinoOben"},
+        {"type": "warp", "id": "foyer"},
+        {"type": "loop", "id": "drone", "value": 0},
+        {"type": "wait", "value": 0.6},
+        {"type": "checkpoint"},
+        {"type": "fade", "id": "in", "value": 2},
+        {"type": "lock", "id": "off"},
+        {"type": "wait", "value": 1},
+        {"type": "thought", "text": "Kronleuchter, roter Läufer. Als wäre das ein ganz normaler Abend.", "value": 5},
+        {"type": "wait", "value": 5.5},
+        {"type": "thought", "text": "Der Platzanweiser trägt dieselbe Maske. Und eine Lampe.", "value": 4.5},
+        {"type": "objective", "text": "Die übrigen Rollen."}
+      ]
+    },
+    {
+      "id": "kino_handy_gelesen",
+      "on": "inspect",
+      "target": "kino_handy",
+      "actions": [
+        {"type": "wait", "value": 5},
+        {"type": "sound", "id": "riser"},
+        {"type": "thought", "text": "Diese Nachrichten habe ich bekommen. Wort für Wort.", "value": 5},
+        {"type": "wait", "value": 5.5},
+        {"type": "thought", "text": "Kessler hat nie geschrieben, während Tobi getippt hat.", "value": 6}
+      ]
+    },
+    {
+      "id": "kino_dienst_gelesen",
+      "on": "inspect",
+      "target": "kino_dienst",
+      "actions": [
+        {"type": "wait", "value": 5},
+        {"type": "thought", "text": "Ich habe mit einem Dienstplan geredet.", "value": 4.5}
+      ]
+    },
+    {
+      "id": "kino_kasse_offen",
+      "on": "flag",
+      "target": "kinoKasse",
+      "actions": [
+        {"type": "sound", "id": "keys"},
+        {"type": "checkpoint"}
+      ]
+    },
+    {
+      "id": "kino_vierte_rolle",
+      "on": "flag",
+      "target": "hat_rolle_bieter",
+      "actions": [
+        {"type": "checkpoint"}
+      ]
+    },
+    {
+      "id": "kino_in_den_vorfuehrraum",
+      "on": "flag",
+      "target": "kinoRauf",
+      "actions": [
+        {"type": "lock", "id": "on"},
+        {"type": "fade", "id": "out", "value": 1},
+        {"type": "wait", "value": 1.3},
+        {"type": "setFlag", "id": "kinoVorf"},
+        {"type": "warp", "id": "vorfuehr"},
+        {"type": "loop", "id": "drone", "value": 0.15},
+        {"type": "wait", "value": 0.6},
+        {"type": "checkpoint"},
+        {"type": "fade", "id": "in", "value": 2},
+        {"type": "lock", "id": "off"},
+        {"type": "wait", "value": 1},
+        {"type": "thought", "text": "Durch das Fenster sehe ich den ganzen Saal. Sie sitzen noch da. Sie warten.", "value": 5},
+        {"type": "objective", "text": "Der Projektor."}
+      ]
+    },
+    {
+      "id": "kino_rollen_liegen",
+      "on": "flag",
+      "target": "kinoRollen",
+      "actions": [
+        {"type": "wait", "value": 1},
+        {"type": "thought", "text": "Drei Rollen. Die Reihenfolge zählt.", "value": 4}
+      ]
+    },
+    {
+      "id": "kino_film",
+      "on": "flag",
+      "target": "filmLaeuft",
+      "actions": [
+        {"type": "music", "id": "dread"},
+        {"type": "sound", "id": "tape"},
+        {"type": "checkpoint"},
+        {"type": "wait", "value": 1.5},
+        {"type": "setFlag", "id": "film1"},
+        {"type": "wait", "value": 2.5},
+        {"type": "thought", "text": "Freitagabend. Tobis Küche. Neben ihm sitzt Lukas.", "value": 5},
+        {"type": "wait", "value": 6},
+        {"type": "thought", "text": "„nehmen wir die nachteule. die fragt nie nach.“", "value": 5},
+        {"type": "wait", "value": 6.5},
+        {"type": "setFlag", "id": "film2"},
+        {"type": "sound", "id": "tape"},
+        {"type": "wait", "value": 2},
+        {"type": "thought", "text": "Zwei Handys. Auf dem einen schreibt er mir als Freund.", "value": 5},
+        {"type": "wait", "value": 5.5},
+        {"type": "thought", "text": "Auf dem anderen als mein Chef.", "value": 4},
+        {"type": "wait", "value": 5},
+        {"type": "setFlag", "id": "film3"},
+        {"type": "sound", "id": "tape"},
+        {"type": "wait", "value": 2},
+        {"type": "thought", "text": "Mein Zimmer. Meine erste Nacht. Vom Schrank aus.", "value": 5},
+        {"type": "wait", "value": 6},
+        {"type": "thought", "text": "Er hat die Firma nicht gefunden. Er hat sie gemacht.", "value": 6},
+        {"type": "wait", "value": 6.5},
+        {"type": "setFlag", "id": "filmGesehen"},
+        {"type": "objective", "text": "Noch eine Rolle."}
+      ]
+    },
+    {
+      "id": "kino_bieter_laufen",
+      "on": "flag",
+      "target": "kinoBieter",
+      "actions": [
+        {"type": "sound", "id": "tape"},
+        {"type": "checkpoint"},
+        {"type": "wait", "value": 2},
+        {"type": "thought", "text": "Ihre Gesichter. Ohne Masken. Noch sieht nur der Saal zu.", "value": 5},
+        {"type": "wait", "value": 4},
+        {"type": "setFlag", "id": "bieterGesehen"},
+        {"type": "objective", "text": "Alle sollen es sehen."}
+      ]
+    },
+    {
+      "id": "kino_auf_live",
+      "on": "flag",
+      "target": "kinoLive",
+      "actions": [
+        {"type": "sound", "id": "switch"},
+        {"type": "wait", "value": 0.8},
+        {"type": "music", "id": "panic"},
+        {"type": "sound", "id": "hit"},
+        {"type": "wait", "value": 1.6},
+        {"type": "setFlag", "id": "kinoPanik"},
+        {"type": "sound", "id": "scream"},
+        {"type": "wait", "value": 1},
+        {"type": "thought", "text": "Stühle. Schreie. Masken auf dem Boden.", "value": 4},
+        {"type": "wait", "value": 5},
+        {"type": "setFlag", "id": "saalGesehen"},
+        {"type": "wait", "value": 1.5},
+        {"type": "music", "id": "off"},
+        {"type": "setFlag", "id": "tobiDa"},
+        {"type": "sound", "id": "creak"},
+        {"type": "wait", "value": 1.5},
+        {"type": "sound", "id": "tap"},
+        {"type": "wait", "value": 1.1},
+        {"type": "sound", "id": "tap"},
+        {"type": "wait", "value": 1.1},
+        {"type": "sound", "id": "tap"},
+        {"type": "wait", "value": 1.1},
+        {"type": "sound", "id": "tap"},
+        {"type": "thought", "text": "Hinter mir klatscht jemand. Langsam.", "value": 4},
+        {"type": "wait", "value": 5},
+        {"type": "thought", "text": "„starke vorstellung, nachteule.“", "value": 4},
+        {"type": "wait", "value": 4.5},
+        {"type": "thought", "text": "„schau mal nach, wer am meisten bietet.“", "value": 4.5},
+        {"type": "wait", "value": 5},
+        {"type": "setFlag", "id": "kinoName"},
+        {"type": "sound", "id": "drop"},
+        {"type": "objective", "text": ""},
+        {"type": "wait", "value": 5},
+        {"type": "setFlag", "id": "nameGesehen"},
+        {"type": "thought", "text": "Behalten. Melden. Weiter. Jede Taste beim Sortieren war ein Gebot.", "value": 6},
+        {"type": "wait", "value": 7},
+        {"type": "lock", "id": "on"},
+        {"type": "fade", "id": "out", "value": 3.5},
+        {"type": "wait", "value": 4.5},
         {"type": "ending", "id": "wald_kino"}
       ]
     },
@@ -2157,9 +2462,13 @@
     {
       "id": "wald_kino",
       "lines": [
-        {"text": "„bleib dran, nachteule“, sagt Tobi. „ich bin schon am Tor.“"},
-        {"text": "Ende 3: Das Kino"},
-        {"text": "Dieses Kapitel wird gerade gebaut."}
+        {"text": "Der Saal ist leer. Zwischen den Sitzen liegen Masken."},
+        {"text": "Tobi hält dich nicht auf. Er sieht auf die Leinwand und wartet, was als Nächstes kommt."},
+        {"text": "Der Mann in Zimmer 5 trug Tobis Jacke. Tobi war nie dort.", "conditions": ["platz5_tobi"]},
+        {"text": "Dein Handy vibriert. M. Kessler: „gute schicht, nachteule.“"},
+        {"text": "Hinter dir zählt die Leinwand weiter. 1.284 Gebote. 1.285."},
+        {"text": "Du hast nichts angeklickt."},
+        {"text": "Ende 3: Das Kino"}
       ]
     },
     {

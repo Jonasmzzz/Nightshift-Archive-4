@@ -20,7 +20,7 @@ namespace Nachtschicht
 
         Image crosshair;
         TextMeshProUGUI prompt, thought, objective, toast, hint;
-        CanvasGroup content, promptGroup, thoughtGroup, toastGroup, objectiveGroup, fade, savedGroup;
+        CanvasGroup content, promptGroup, thoughtHost, thoughtGroup, toastGroup, objectiveGroup, fade, savedGroup;
         RectTransform promptBox;
         Coroutine thoughtRoutine, toastRoutine, savedRoutine;
         CanvasGroup countdownGroup, hiding, epilogue;
@@ -46,7 +46,6 @@ namespace Nachtschicht
             BuildPrompt(contentRect);
             BuildObjective(contentRect);
             BuildToast(contentRect);
-            BuildThought(contentRect);
 
             hint = UIFactory.Text(contentRect, "", 19, new Color(1, 1, 1, 0.42f), TextAlignmentOptions.BottomLeft);
             hint.rectTransform.Place(0, 0, 36, 24, 1000, 40);
@@ -67,6 +66,12 @@ namespace Nachtschicht
             hiding.transform.SetAsFirstSibling(); // Texte und Countdown bleiben lesbar
             peephole = PeepholeView.Create(canvas);
             fade = BuildFull(canvas, "Fade", Color.black);
+
+            // Gedanken liegen über der Blende: bei Ortswechseln wird im Schwarzen weitererzählt.
+            var thoughtRect = UIFactory.Rect("Gedanken", canvas.transform).Stretch();
+            thoughtHost = thoughtRect.gameObject.AddComponent<CanvasGroup>();
+            thoughtHost.blocksRaycasts = false;
+            BuildThought(thoughtRect);
 
             epilogue = BuildFull(canvas, "Nachsatz", new Color(0, 0, 0, 0));
             epilogueText = UIFactory.Text(epilogue.transform, "", 27, new Color(0.78f, 0.79f, 0.8f), TextAlignmentOptions.Center);
@@ -243,7 +248,7 @@ namespace Nachtschicht
 
         void Update()
         {
-            content.alpha = GameState.Blocked || GameState.Overlay ? 0 : 1;
+            content.alpha = thoughtHost.alpha = GameState.Blocked || GameState.Overlay ? 0 : 1;
             crosshair.enabled = GameSettings.Crosshair.On && !GameState.Seated && !GameState.PhoneOpen && !GameState.Ended
                 && !GameState.Hidden && !GameState.Driving && !GameState.Puzzle;
             promptKey.text = $"<b>{KeyBinds.Name(KeyBinds.Bind.Interact)}</b>";

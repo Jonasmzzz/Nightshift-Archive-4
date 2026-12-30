@@ -12,6 +12,9 @@ namespace Nachtschicht
         [Tooltip("Reihenfolge als Ventilnummern.")]
         public int[] order;
         public Valve[] valves;
+        [Tooltip("Gedanke nach einem falschen Griff.")]
+        public string wrong = "Der Druck schlägt zurück. Alle Ventile springen wieder auf.";
+        public string sound = "switch";
 
         int step;
 
@@ -21,13 +24,13 @@ namespace Nachtschicht
         {
             if (Done || valve.Closed) return;
             valve.Closed = true;
-            AudioManager.PlayAt("switch", valve.transform.position, 1f);
+            AudioManager.PlayAt(sound, valve.transform.position, 1f);
             if (System.Array.IndexOf(valves, valve) != order[step])
             {
                 step = 0;
                 foreach (var v in valves) v.Closed = false;
                 AudioManager.PlayAt("error", valve.transform.position, 1f);
-                HUD.Instance.Think("Der Druck schlägt zurück. Alle Ventile springen wieder auf.", 4f);
+                HUD.Instance.Think(wrong, 4f);
             }
             else if (++step == order.Length)
             {

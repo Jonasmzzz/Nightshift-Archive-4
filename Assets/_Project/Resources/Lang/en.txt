@@ -1329,10 +1329,8 @@ Schritte auf der Treppe.	Footsteps on the stairs.
 Raus hier: der Wagen hinter dem Haus, dein Auto am Tor oder das Telefon im Flur.	Get out: the van behind the house, your car at the gate or the phone in the hallway.
 Rikes Wagen. Sie lässt den Motor laufen und sieht nicht in den Spiegel.	Rike's van. She keeps the engine running and doesn't look in the mirror.
 Ende 1: Der Sendeturm	Ending 1: The Transmitter
-Dieses Kapitel wird gerade gebaut.	This chapter is still being built.
 Meine Schlüssel passen. Die Straße nach Hause ist leer.	My keys fit. The road home is empty.
 Ende 2: Die Überfahrt	Ending 2: The Crossing
-„bleib dran, nachteule“, sagt Tobi. „ich bin schon am Tor.“	"hang on, night owl," says Tobi. "I'm already at the gate."
 Ende 3: Das Kino	Ending 3: The Picture House
 sie haben dein finale angesetzt. um halb vier	they've scheduled your finale. half past three
 Tor	Gate
@@ -1780,3 +1778,155 @@ Das Wasser nimmt mir die Luft. Dann habe ich den Rand des Bootes.	The water knoc
 Ein Leuchtturm. Und dort eine Laterne auf dem Wasser.	A lighthouse. And there, a lantern on the water.
 „Da sind Sie ja.“	"There you are."
 Er legt mir eine Decke um. Sie ist vorgewärmt.	He puts a blanket around me. It has been warmed in advance.
+GARDEROBE	CLOAKROOM
+LUKAS	LUKAS
+UNTERBÜHNE	UNDER THE STAGE
+VORHANG	CURTAIN
+GEWICHT	WEIGHT
+STEG	BRIDGE
+LUKE	TRAP
+FOYER	FOYER
+APOLLO-LICHTSPIELE	APOLLO PICTURE HOUSE
+ERÖFFNET 1927	OPENED 1927
+KASSE	TICKETS
+VORFÜHRRAUM	PROJECTION ROOM
+ZWEI HANDYS	TWO PHONES
+LIVE	LIVE
+HÖCHSTBIETEND	HIGHEST BIDDER
+nachteule	nightowl
+angemeldet seit Schicht 1	registered since shift 1
+1.284 Gebote	1,284 bids
+Ein Schlüssel mit Pappschild: „Garderobe“.	A key with a cardboard tag: "Cloakroom".
+Abgeschlossen. Irgendwo liegt der Schlüssel.	Locked. There must be a key somewhere.
+Zettel am Spiegel lesen	Read the note on the mirror
+Am Spiegel	On the mirror
+du vergisst deinen Code sowieso wieder.	you're going to forget your code again anyway.
+Nimm einfach die Uhrzeit,	Just use the time
+wenn der Hammer fällt.	when the hammer falls.
+Ablaufplan lesen	Read the schedule
+Ablaufplan	Schedule
+APOLLO	APOLLO
+Geschlossene Vorstellung	Private screening
+Einlass	Doors
+Aufruf Los 704	Lot 704 called
+Hammer	Hammer
+Saal räumen	Clear the house
+Licht: L.	Lights: L.
+Ansage: T.	Calls: T.
+Konsole ansehen	Look at the console
+Eine alte Konsole. Auf dem Gurt steht „Lukas“.	An old games console. The strap says "Lukas".
+Eine Filmrolle. Auf dem Klebeband: „Küche“.	A film reel. On the tape: "Kitchen".
+Ein Schlüssel: „Unterbühne“.	A key: "Under the stage".
+Zur Unterbühne. Abgeschlossen.	Under the stage. Locked.
+Hinuntergehen	Go down
+Hinter den Vorhang	Get behind the curtain
+Bühnenplan lesen	Read the stage plan
+Verwandlung	Scene change
+Vor dem Aufruf, in dieser Folge:	Before the call, in this order:
+Vorhang zu	Close the curtain
+Gegengewicht lösen	Release the counterweight
+Steg einfahren	Retract the bridge
+Luke senken	Lower the trapdoor
+Sonst klemmt alles.	Otherwise everything jams.
+Irgendwo schlägt ein Gewicht durch. Alle Züge laufen zurück.	A weight slams down somewhere. All the ropes run back.
+Seilzug ziehen	Pull the rope
+Die zweite Rolle: „Zwei Handys“.	The second reel: "Two Phones".
+Ins Foyer hinauf	Up to the foyer
+Erst sehe ich nach, was da über der Bühne hängt.	First I want to see what's hanging above the stage.
+Lukas hat dich gefunden. Im Dunkeln hört er jeden schnellen Schritt.	Lukas found you. In the dark he hears every quick step.
+Kasse	Box office
+Wechselgeld und Büroschlüssel bleiben in der Schublade.	The float and the office key stay in the drawer.
+Code: die letzten drei Zahlen vom Eröffnungsjahr.	Code: the last three digits of the year we opened.
+Nicht aufschreiben!	Don't write it down!
+„Büro“, steht auf dem Anhänger.	"Office", says the tag.
+Die dritte Rolle: „Platz 4“.	The third reel: "Seat 4".
+Privat. Abgeschlossen.	Private. Locked.
+Zweites Handy ansehen	Look at the second phone
+Angemeldet als: M. Kessler	Signed in as: M. Kessler
+an Platz 4	to Seat 4
+Willkommen im Team.	Welcome to the team.
+Nichts privat speichern.	Don't save anything privately.
+Den Ordner _system_backup nicht öffnen.	Do not open the folder _system_backup.
+Entwurf:	Draft:
+Gute Schicht.	Have a good shift.
+Dienstanweisung	Standing orders
+M. Kessler ist kein Mensch.	M. Kessler is not a person.
+Es ist ein Anschluss.	It's a login.
+Wer Dienst hat, schreibt.	Whoever is on duty writes.
+Nachtschicht Platz 4:	Night shift Seat 4:
+Regel: nie schreiben, während du	Rule: never write while you're
+als Freund mit ihr tippst.	typing to her as a friend.
+Tobi und Lukas auf einem Sofa. Zwischen ihnen die alte Konsole.	Tobi and Lukas on a sofa. Between them, the old console.
+Die letzte Rolle: „Die Bieter“. Jede Vorstellung wird mitgefilmt.	The last reel: "The Bidders". Every screening gets filmed.
+Zum Vorführraum	To the projection room
+Noch nicht. Oben brauche ich alle vier Rollen.	Not yet. Up there I'll need all four reels.
+Der Platzanweiser hat dich gesehen. Säulen und Vorhänge nutzen, nicht rennen.	The usher saw you. Use the pillars and curtains, don't run.
+Rollen bereitlegen	Set out the reels
+Der Projektor ist leer. Mir fehlen noch Rollen.	The projector is empty. I'm still missing reels.
+Diese Rolle einlegen	Thread this reel
+Das passt nicht aneinander. Der Projektor spult zurück.	These don't fit together. The projector rewinds.
+Vorführbuch lesen	Read the projection log
+Vorführbuch	Projection log
+Geschlossene Vorstellung, 24.	Private screening, the 24th.
+Zuerst der Abend,	First the evening
+an dem er dich ausgesucht hat.	he picked you.
+Danach, wie er dich	Then how he
+angeschrieben hat.	wrote to you.
+Zuletzt deine erste Nacht.	Last, your first night.
+„Die Bieter“ einlegen	Thread "The Bidders"
+Auf Live schalten	Switch to live
+Noch nicht. Erst sollen sie sich selbst auf der Leinwand sehen.	Not yet. First they should see themselves up on the screen.
+Garderobenschlüssel	Cloakroom key
+Bühnenschlüssel	Stage key
+Büroschlüssel	Office key
+Filmrolle „Küche“	Reel "Kitchen"
+Filmrolle „Zwei Handys“	Reel "Two Phones"
+Filmrolle „Platz 4“	Reel "Seat 4"
+Filmrolle „Die Bieter“	Reel "The Bidders"
+Gesehen	Seen
+Du hast dich im Licht bewegt. Bleib stehen, bis es weiterwandert, oder geh in Deckung.	You moved in the light. Stand still until it passes, or get behind cover.
+„nachteule?“	"night owl?"
+„bleib dran. ich bin schon am tor.“	"hang on. I'm already at the gate."
+„du siehst scheiße aus, nachteule. schlaf, ich fahr.“	"you look like shit, night owl. sleep, I'll drive."
+Die Heizung läuft. Im Radio läuft nichts. Ich mache nur kurz die Augen zu.	The heater is running. Nothing on the radio. I'll just close my eyes for a second.
+Bretter. Licht. Da unten sitzen Leute, alle mit demselben Gesicht.	Floorboards. Light. People sitting down there, all with the same face.
+Wo der Scheinwerfer hinfällt, heben sich Nummern.	Wherever the spotlight lands, numbers go up.
+Runter von der Bühne.	Get off the stage.
+Schminkspiegel. Kostüme. Es riecht wie in Tobis Flur.	Make-up mirrors. Costumes. It smells like Tobi's hallway.
+03:58. Dieselbe Uhrzeit wie im Haus.	03:58. The same time as in the house.
+Eine Kapuze. Handschuhe. Das trägt er, wenn er kommt.	A hood. Gloves. This is what he wears when he comes.
+Freitag. „lukas bringt seine alte konsole mit.“ Ich hatte zugesagt.	Friday. "lukas is bringing his old console." I'd said yes.
+Freitag. „lukas bringt seine alte konsole mit.“ Tobi wollte unbedingt, dass ich komme.	Friday. "lukas is bringing his old console." Tobi really wanted me to come.
+Über mir knarren Sitze. Hier unten geht jemand.	Seats creak above me. Someone is walking down here.
+Irgendwie nach oben.	Get up there somehow.
+Die Hebebühne kommt herunter. Da liegt etwas drauf.	The lift is coming down. There's something on it.
+Kronleuchter, roter Läufer. Als wäre das ein ganz normaler Abend.	Chandeliers, a red carpet. As if this were a perfectly ordinary evening.
+Der Platzanweiser trägt dieselbe Maske. Und eine Lampe.	The usher wears the same mask. And carries a torch.
+Die übrigen Rollen.	The other reels.
+Diese Nachrichten habe ich bekommen. Wort für Wort.	I got these messages. Word for word.
+Kessler hat nie geschrieben, während Tobi getippt hat.	Kessler never wrote while Tobi was typing.
+Ich habe mit einem Dienstplan geredet.	I've been talking to a duty roster.
+Durch das Fenster sehe ich den ganzen Saal. Sie sitzen noch da. Sie warten.	Through the window I can see the whole house. They're still sitting there. Waiting.
+Der Projektor.	The projector.
+Drei Rollen. Die Reihenfolge zählt.	Three reels. The order matters.
+Freitagabend. Tobis Küche. Neben ihm sitzt Lukas.	Friday night. Tobi's kitchen. Lukas is sitting next to him.
+„nehmen wir die nachteule. die fragt nie nach.“	"let's take the night owl. she never asks questions."
+Zwei Handys. Auf dem einen schreibt er mir als Freund.	Two phones. On one he writes to me as my friend.
+Auf dem anderen als mein Chef.	On the other as my boss.
+Mein Zimmer. Meine erste Nacht. Vom Schrank aus.	My room. My first night. Seen from the wardrobe.
+Er hat die Firma nicht gefunden. Er hat sie gemacht.	He didn't find the company. He made it.
+Noch eine Rolle.	One more reel.
+Ihre Gesichter. Ohne Masken. Noch sieht nur der Saal zu.	Their faces. No masks. So far only the house is watching.
+Alle sollen es sehen.	Everyone should see this.
+Stühle. Schreie. Masken auf dem Boden.	Chairs. Screams. Masks on the floor.
+Hinter mir klatscht jemand. Langsam.	Someone behind me is clapping. Slowly.
+„starke vorstellung, nachteule.“	"great performance, night owl."
+„schau mal nach, wer am meisten bietet.“	"go on, check who's bidding the most."
+Behalten. Melden. Weiter. Jede Taste beim Sortieren war ein Gebot.	Keep. Report. Next. Every key I pressed while sorting was a bid.
+Der Saal ist leer. Zwischen den Sitzen liegen Masken.	The house is empty. Masks lie between the seats.
+Tobi hält dich nicht auf. Er sieht auf die Leinwand und wartet, was als Nächstes kommt.	Tobi doesn't stop you. He watches the screen and waits to see what happens next.
+Der Mann in Zimmer 5 trug Tobis Jacke. Tobi war nie dort.	The man in room 5 was wearing Tobi's jacket. Tobi was never there.
+Dein Handy vibriert. M. Kessler: „gute schicht, nachteule.“	Your phone buzzes. M. Kessler: "have a good shift, night owl."
+Hinter dir zählt die Leinwand weiter. 1.284 Gebote. 1.285.	Behind you the screen is still counting. 1,284 bids. 1,285.
+Du hast nichts angeklickt.	You never clicked a thing.
+PRIVAT	PRIVATE

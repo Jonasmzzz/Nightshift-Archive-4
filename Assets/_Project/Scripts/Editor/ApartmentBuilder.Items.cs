@@ -241,6 +241,7 @@ namespace Nachtschicht.EditorTools
             Icon("band199", 72, -8, t => CassetteModel(t, "199", "#3d7a52"));
             Icon("band212", 72, -8, t => CassetteModel(t, "212", "#35619c"));
             Icon("handrad", 60, 25, HandwheelModel);
+            Icon("filmrolle", 62, 20, ReelModel);
             Icon("bolzenschneider", 80, 45, t => Flat(t, "bolt_cutters_01", 0.6f));
             Icon("brecheisen", 80, 45, t => Flat(t, "crowbar_01", 0.75f));
             Icon("taschenlampe", 30, 55, t => Prop("vintage_flashlight", t, t.position, 0, 0.28f));

@@ -256,7 +256,7 @@ namespace Nachtschicht.EditorTools
             Part(a, "Platte", new Vector3(0, 0, 0.012f), new Vector3(0.09f, 0.2f, 0.02f), wrBrass, 0.02f);
             Part(a, "Arm", new Vector3(0, -0.02f, 0.07f), new Vector3(0.016f, 0.016f, 0.12f), wrBrass);
             Pin(a, "Fuss", new Vector3(0, -0.02f, 0.13f), 0.012f, 0.07f, wrBrass);
-            var shade = a.TransformPoint(new Vector3(0, 0.04f, 0.13f)) - WaldruhOrigin;
+            var shade = a.TransformPoint(new Vector3(0, 0.04f, 0.13f)) - siteOrigin;
             ShadeAndLight(shade, 0.085f, 0.11f, intensity, 4.2f, false, 0.05f);
         }
 

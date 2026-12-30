@@ -34,7 +34,11 @@ namespace Nachtschicht
             // Überfahrt (ApartmentBuilder.Schiff)
             "schiffFenster", "schiffTuer", "schiffDeck", "schiffLuke", "schiffA", "schiffB", "schiffC", "schiffMaschine",
             "maschineAus", "schiffBruecke", "funkRaus", "schiffSprung", "hat_handrad",
-            "hat_bolzenschneider", "hat_taschenlampe", "hat_kellerschluessel", "hat_kassette", "hat_zimmerschluessel"
+            "hat_bolzenschneider", "hat_taschenlampe", "hat_kellerschluessel", "hat_kassette", "hat_zimmerschluessel",
+            // Kino (ApartmentBuilder.Kino)
+            "kinoGarderobe", "kinoSpind", "kinoRunter", "kinoLuke", "kinoHoch", "kinoKasse", "kinoRauf", "kinoRollen",
+            "filmLaeuft", "kinoBieter", "kinoLive", "hat_rolle_bieter", "kinoGarderobentuer", "kinoBuehnentuer",
+            "kinoBuerotuer"
         };
 
         public static List<string> Check(StoryFile story, FileSystemData fs, MailFile mails, ChatFile chats)

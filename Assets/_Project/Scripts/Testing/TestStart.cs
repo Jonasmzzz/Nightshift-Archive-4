@@ -37,7 +37,13 @@ namespace Nachtschicht
             "Überfahrt · An Deck",
             "Überfahrt · Laderaum",
             "Überfahrt · Maschinenraum",
-            "Überfahrt · Brücke"
+            "Überfahrt · Brücke",
+            "Kino · Abholung",
+            "Kino · Bühne",
+            "Kino · Garderobe",
+            "Kino · Unterbühne",
+            "Kino · Foyer",
+            "Kino · Vorführraum"
         };
 
         /// <summary>null = ganz normaler Schichtbeginn.</summary>
@@ -157,6 +163,12 @@ namespace Nachtschicht
             run.Stand(800f, 3.22f, 3.25f, -90);
             if (index == 14) return run.Live("waldruh_abriegelung");
 
+            if (index >= 23)
+            {
+                run.Event("waldruh_abriegelung");
+                return Kino(run, index - 23);
+            }
+
             if (index >= 18)
             {
                 run.Event("waldruh_abriegelung");
@@ -214,6 +226,46 @@ namespace Nachtschicht
             run.Event("schiff_zur_maschine");
             Flags("maschineAus", "schiffBruecke");
             return run.Live("schiff_zur_bruecke");
+        }
+
+        /// <summary>Das Kino; Standorte relativ zu ApartmentBuilder.KinoOrigin (4800, 0, 0).</summary>
+        static SaveData Kino(Run run, int step)
+        {
+            void Flags(params string[] flags)
+            {
+                foreach (var flag in flags) run.Flag(flag, true);
+            }
+
+            Flags("ausgang_kino");
+            if (step == 0) return run.Live("waldruh_raus_kino");
+
+            run.Event("waldruh_raus_kino");
+            run.Stand(4800f, 0.03f, 16f, 180);
+            if (step == 1) return run.Live("kino_ankunft");
+
+            run.Event("kino_ankunft");
+            Flags("kinoGarderobentuer", "kinoGarderobe");
+            run.Stand(4812f, 0.03f, 15f, 90);
+            if (step == 2) return run.Live("kino_in_der_garderobe");
+
+            run.Event("kino_in_der_garderobe");
+            run.Give("rolle_kueche");
+            Flags("kinoSpind", "kinoBuehnentuer", "kinoRunter");
+            run.Stand(4816f, 0.03f, 10.2f, 180);
+            if (step == 3) return run.Live("kino_nach_unten");
+
+            run.Event("kino_nach_unten");
+            run.Give("rolle_handys");
+            Flags("kinoLuke", "kinoHoch");
+            run.Stand(4803.6f, -39.97f, 20.6f, 0);
+            if (step == 4) return run.Live("kino_ins_foyer");
+
+            run.Event("kino_ins_foyer");
+            run.Give("rolle_platz4");
+            run.Give("rolle_bieter");
+            Flags("kinoKasse", "kinoBuerotuer", "kinoRauf");
+            run.Stand(4807.6f, 20.03f, 1.6f, 180);
+            return run.Live("kino_in_den_vorfuehrraum");
         }
 
         /// <summary>Der nachgespielte Durchlauf.</summary>

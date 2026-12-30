@@ -65,6 +65,7 @@ namespace Nachtschicht.EditorTools
             BuildJourney(player.controller);
             BuildTower(player.controller);
             BuildShip(player.controller);
+            BuildKino(player.controller);
             BuildItemIcons();
 
             PlayerSettings.runInBackground = true;

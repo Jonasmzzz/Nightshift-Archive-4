@@ -46,6 +46,11 @@ namespace Nachtschicht
         public float walkSpeed = 1.0f, chaseSpeed = 2.3f, sight = 9f, angle = 36f;
         [Tooltip("So lange steht sie am Anfang nur da, damit man sich umsehen kann.")]
         public float headStart = 5f;
+        [Tooltip("So weit hört sie schnelle Schritte.")]
+        public float hearing = 7f;
+        [Tooltip("Zeilen auf dem Todesbildschirm.")]
+        public string headline = "Erwischt";
+        public string reason = "Die Wache hat dich gesehen. Raus aus dem Lampenlicht, Deckung nutzen, nicht rennen.";
 
         enum Mood { Patrol, Search, Chase, Return }
 
@@ -234,7 +239,7 @@ namespace Nachtschicht
             moved.y = 0;
             if (dt <= 0 || moved.magnitude > 1.5f || GameState.Hidden || Time.time < noiseAt) return;
             if (moved.magnitude / dt < 2.2f) return;
-            if ((player.transform.position - figure.position).magnitude > 7f) return;
+            if ((player.transform.position - figure.position).magnitude > hearing) return;
             noiseAt = Time.time + 1f;
             Investigate(player.transform.position);
         }
@@ -382,8 +387,7 @@ namespace Nachtschicht
             if (GameState.Hidden && !(mood == Mood.Chase && Time.time - seenAt < 1.5f)) return;
             caught = true;
             Quieten();
-            StartCoroutine(DeathScreen.Show(transform, "Erwischt",
-                "Die Wache hat dich gesehen. Raus aus dem Lampenlicht, Deckung nutzen, nicht rennen."));
+            StartCoroutine(DeathScreen.Show(transform, headline, reason));
         }
 
         void Animate(float moving, float dt)
