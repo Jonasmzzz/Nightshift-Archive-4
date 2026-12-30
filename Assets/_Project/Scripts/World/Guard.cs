@@ -5,7 +5,7 @@ namespace Nachtschicht
 {
     /// <summary>
     /// Eine Wache auf dem Schiff (Ende 2): geht ihre Runde, leuchtet mit der Lampe und kommt, wenn sie dich
-    /// sieht oder rennen hört. Deckung und Verstecke helfen. Zurück findet sie über die eigenen Schritte.
+    /// sieht oder hört. Deckung, Verstecke, Schleichen und eine dunkle Lampe helfen. Zurück findet sie über die eigenen Schritte.
     /// Aktiv zwischen zwei Flags; ihr Stand wird nicht gespeichert.
     /// </summary>
     public class Guard : MonoBehaviour
@@ -50,7 +50,7 @@ namespace Nachtschicht
         public float hearing = 7f;
         [Tooltip("Zeilen auf dem Todesbildschirm.")]
         public string headline = "Erwischt";
-        public string reason = "Die Wache hat dich gesehen. Raus aus dem Lampenlicht, Deckung nutzen, nicht rennen.";
+        public string reason = "Die Wache hat dich gesehen. Raus aus ihrem Licht, ducken, Lampe aus, nicht rennen.";
 
         enum Mood { Patrol, Search, Chase, Return }
 
@@ -112,7 +112,7 @@ namespace Nachtschicht
 
             if (sees)
             {
-                alert += dt / Mathf.Lerp(0.35f, 1.4f, range);
+                alert += dt / Mathf.Lerp(0.35f, 1.4f, range) * player.Alertness;
                 lastSeen = player.transform.position;
                 if (alert >= 1f && mood != Mood.Chase) StartChase();
             }
@@ -223,23 +223,26 @@ namespace Nachtschicht
             var eye = player.playerCamera.transform.position;
             var d = eye - head;
             float length = d.magnitude;
-            if (length > sight) return false;
+            float far = sight * player.Visibility(mood == Mood.Chase);
+            if (length > far) return false;
             var flat = new Vector3(d.x, 0, d.z);
-            if (length > 1.3f && Vector3.Angle(figure.forward, flat) > angle) return false;
+            if (length > player.NearSense && Vector3.Angle(figure.forward, flat) > angle) return false;
             if (!Clear(head, eye)) return false;
-            range = length / sight;
+            range = length / far;
             seenAt = Time.time;
             return true;
         }
 
-        /// <summary>Rennen hört man, Gehen geht im Sturm unter.</summary>
+        /// <summary>Rennen hört man weit, Gehen nur aus der Nähe, Schleichen gar nicht.</summary>
         void Listen(float dt)
         {
             var moved = player.transform.position - lastPlayer;
             moved.y = 0;
             if (dt <= 0 || moved.magnitude > 1.5f || GameState.Hidden || Time.time < noiseAt) return;
-            if (moved.magnitude / dt < 2.2f) return;
-            if ((player.transform.position - figure.position).magnitude > hearing) return;
+            float speed = moved.magnitude / dt;
+            if (speed < 0.5f || player.Sneaking) return;
+            float reach = speed > 2.2f ? hearing : hearing * 0.35f;
+            if ((player.transform.position - figure.position).magnitude > reach) return;
             noiseAt = Time.time + 1f;
             Investigate(player.transform.position);
         }

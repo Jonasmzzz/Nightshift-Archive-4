@@ -194,7 +194,7 @@ namespace Nachtschicht.EditorTools
 
             BuildPuzzles(player);
             BuildHidingAndSaving(player, roomBeds.ToArray(), dayBed);
-            BuildCleaner(player, lamp);
+            BuildCleaner(player);
 
             var mood = house.gameObject.AddComponent<HouseMood>();
             mood.player = player.transform;

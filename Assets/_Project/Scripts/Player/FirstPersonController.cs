@@ -11,6 +11,9 @@ namespace Nachtschicht
         [Header("Bewegung")]
         public float walkSpeed = 1.8f;
         public float runSpeed = 2.8f;
+        public float sneakSpeed = 0.9f;
+        [Tooltip("So weit sinkt der Blick beim Schleichen.")]
+        public float sneakDrop = 0.6f;
         public float lookSensitivity = 0.09f;
 
         [Header("Headbobbing")]
@@ -18,10 +21,33 @@ namespace Nachtschicht
         public float stepsPerSecond = 1.8f;
 
         CharacterController controller;
-        float yaw, pitch, bobPhase, verticalVelocity;
+        Flashlight lamp;
+        float yaw, pitch, bobPhase, verticalVelocity, drop;
         Vector3 cameraRest;
         int skipLook = 3;
-        bool running;
+        bool running, sneaking;
+
+        /// <summary>Geduckt: leise und schwerer zu sehen.</summary>
+        public bool Sneaking => sneaking;
+
+        /// <summary>Er rennt gerade wirklich.</summary>
+        public bool Running { get; private set; }
+
+        /// <summary>
+        /// Wie weit ein Verfolger dich sieht, als Faktor auf seine Sichtweite. Ohne Licht immer weniger,
+        /// geduckt nur, solange er dich noch nicht jagt.
+        /// </summary>
+        public float Visibility(bool hunted)
+        {
+            if (lamp == null) lamp = GetComponent<Flashlight>();
+            return (lamp != null && lamp.Lit ? 1f : 0.7f) * (sneaking && !hunted ? 0.65f : 1f);
+        }
+
+        /// <summary>Wie schnell er dich erkennt.</summary>
+        public float Alertness => sneaking ? 0.6f : Running ? 1.5f : 1f;
+
+        /// <summary>So nah bemerkt er dich auch im Rücken.</summary>
+        public float NearSense => sneaking ? 0.8f : 1.3f;
 
         public Vector3 CameraRestLocalPosition => cameraRest;
         public Quaternion CameraLookLocalRotation => Quaternion.Euler(pitch, 0, 0);
@@ -33,6 +59,8 @@ namespace Nachtschicht
         {
             // Der CharacterController würde das Versetzen sonst zurücknehmen.
             controller.enabled = false;
+            sneaking = Running = false;
+            drop = 0;
             yaw = newYaw;
             pitch = newPitch;
             transform.SetPositionAndRotation(position, Quaternion.Euler(0, yaw, 0));
@@ -56,11 +84,19 @@ namespace Nachtschicht
             if (GameState.Seated || GameState.Overlay || GameState.Ended || GameState.Blocked || GameState.Locked || GameState.Scare || GameState.Driving || GameState.Puzzle)
             {
                 skipLook = 3;
+                Running = false;
+                // Am PC und im Wagen sitzt man; danach steht man wieder.
+                if (GameState.Seated || GameState.Driving)
+                {
+                    sneaking = false;
+                    drop = 0;
+                }
                 return;
             }
             if (GameState.Hidden)
             {
                 skipLook = 3;
+                Running = false;
                 return;
             }
             Look();
@@ -98,7 +134,11 @@ namespace Nachtschicht
             if (!GameSettings.RunToggle.On) running = KeyBinds.Held(KeyBinds.Bind.Run);
             else if (KeyBinds.Down(KeyBinds.Bind.Run)) running = !running;
             else if (input == Vector2.zero) running = false;
-            float speed = running ? runSpeed : walkSpeed;
+            // Schleichen: einmal drücken, nochmal zum Aufstehen. Wer losrennt, steht auf.
+            if (KeyBinds.Down(KeyBinds.Bind.Sneak)) sneaking = !sneaking;
+            if (KeyBinds.Down(KeyBinds.Bind.Run)) sneaking = false;
+            Running = running && !sneaking && input != Vector2.zero;
+            float speed = sneaking ? sneakSpeed : running ? runSpeed : walkSpeed;
             if (GameState.PhoneOpen) speed *= 0.5f;
 
             Vector3 move = (transform.right * input.x + transform.forward * input.y) * speed;
@@ -113,10 +153,12 @@ namespace Nachtschicht
         void Bob(float speed)
         {
             var cam = playerCamera.transform;
+            drop = Mathf.MoveTowards(drop, sneaking ? sneakDrop : 0f, Time.deltaTime * 2.4f);
+            var rest = cameraRest + Vector3.down * drop;
             if (speed < 0.2f)
             {
                 bobPhase = 0;
-                cam.localPosition = Vector3.Lerp(cam.localPosition, cameraRest, Time.deltaTime * 8f);
+                cam.localPosition = Vector3.Lerp(cam.localPosition, rest, Time.deltaTime * 8f);
                 return;
             }
 
@@ -131,18 +173,20 @@ namespace Nachtschicht
                 bool stone = at.x > 700f ? at.z < 0 || at.z > 14f || at.y < -1f // Haus Waldruh: drinnen Dielen
                     : at.z < -4.1f || at.z > 2.4f || at.y < -1f || at.x > 100f || at.x < -1.75f;
                 string ground = Ground(at, stone);
-                AudioManager.Play(ground, ground == "schnee" ? 0.36f : ground == "stein" ? 0.32f : 0.28f, pitch);
+                // Schleichen hört man kaum, Rennen deutlich.
+                float loud = sneaking ? 0.3f : Running ? 1.4f : 1f;
+                AudioManager.Play(ground, (ground == "schnee" ? 0.36f : ground == "stein" ? 0.32f : 0.28f) * loud, pitch);
                 // Nicht bei jedem Schritt knarrt eine Diele: in der Wohnung oft, im Haus Waldruh nur
                 // ab und zu, an den anderen Orten (Schnee, Deck, Kino) gar nicht.
-                float squeak = stone || at.x > 1200f ? 0f : at.x > 700f ? 0.06f : 0.55f;
+                float squeak = sneaking || stone || at.x > 1200f ? 0f : at.x > 700f ? 0.06f : 0.55f;
                 if (Random.value < squeak)
                     AudioManager.Play("knarz", Random.Range(0.2f, 0.36f), pitch);
             }
 
-            float amount = GameSettings.HeadBob.On ? bobAmplitude : 0;
+            float amount = GameSettings.HeadBob.On ? bobAmplitude * (sneaking ? 0.5f : 1f) : 0;
             float y = Mathf.Sin(bobPhase * Mathf.PI * 2f) * amount;
             float x = Mathf.Sin(bobPhase * Mathf.PI) * amount * 0.5f;
-            cam.localPosition = cameraRest + new Vector3(x, y, 0);
+            cam.localPosition = rest + new Vector3(x, y, 0);
         }
 
         /// <summary>Welche Aufnahme zum Boden passt: Holz ("step"), Stein und Stahl ("stein") oder Schnee.</summary>

@@ -129,6 +129,7 @@ namespace Nachtschicht
         // Inventar und eigene Kamera
         public List<string> items = new List<string>();
         public string held;
+        public bool lampOff;
         public bool cameraPlaced;
         public Vector3 cameraPosition;
         public Quaternion cameraRotation;

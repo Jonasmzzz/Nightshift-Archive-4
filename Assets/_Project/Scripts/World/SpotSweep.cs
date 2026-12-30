@@ -89,7 +89,7 @@ namespace Nachtschicht
             moved.y = 0;
             lastPlayer = player.transform.position;
             bool moving = dt > 0 && moved.magnitude < 1.5f && moved.magnitude / dt > 0.45f;
-            alert = Mathf.Clamp01(alert + (Lit() && moving ? dt * 2.6f : -dt * 0.8f));
+            alert = Mathf.Clamp01(alert + (Lit() && moving ? dt * 2.6f * player.Alertness : -dt * 0.8f));
             lamp.color = Color.Lerp(new Color(1f, 0.95f, 0.82f), new Color(1f, 0.3f, 0.2f), alert);
             if (alert < 1f) return;
 

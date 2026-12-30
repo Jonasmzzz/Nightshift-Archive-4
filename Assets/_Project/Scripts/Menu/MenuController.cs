@@ -724,7 +724,7 @@ namespace Nachtschicht
             for (; row < KeyBinds.Labels.Length; row++)
             {
                 int bind = row;
-                var line = Row(row, KeyBinds.Labels[row]);
+                var line = Row(row, KeyBinds.Labels[row], KeyRowHeight);
                 var button = Label(line, -16, 270, () =>
                 {
                     listening = bind;
@@ -734,7 +734,7 @@ namespace Nachtschicht
             }
             var note = MenuStyle.Typed(rows, "Anklicken, dann die neue Taste drücken. ESC bricht ab.", 19, MenuStyle.Muted,
                 TextAlignmentOptions.TopLeft);
-            note.rectTransform.Place(0, 1, 16, -row * RowHeight - 14, 860, 30);
+            note.rectTransform.Place(0, 1, 16, -row * KeyRowHeight - 14, 860, 30);
         }
 
         void ScreenRows()
@@ -900,12 +900,12 @@ namespace Nachtschicht
             Paint(Label(row, -16, 46, () => Step(1)), ">", true);
         }
 
-        const float RowHeight = 58;
+        const float RowHeight = 58, KeyRowHeight = 48;   // die Tastenliste ist länger und rückt enger
 
         /// <summary>Eine Zeile wie auf einer getippten Liste, mit dünnem Strich darunter.</summary>
-        RectTransform Row(int index, string label)
+        RectTransform Row(int index, string label, float height = RowHeight)
         {
-            var row = UIFactory.Rect("Row", rows).Place(0, 1, 0, -index * RowHeight, 880, RowHeight);
+            var row = UIFactory.Rect("Row", rows).Place(0, 1, 0, -index * height, 880, height);
             var line = UIFactory.Panel("Strich", row, new Color(0.89f, 0.83f, 0.66f, 0.14f), false);
             line.rectTransform.Place(0.5f, 0, 0, 0, 860, 1);
             var text = MenuStyle.Typed(row, label, 23, MenuStyle.Note);

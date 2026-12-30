@@ -86,7 +86,7 @@ namespace Nachtschicht.EditorTools
             Recorder(W(-6f, Upper + 0.76f, 2.25f));     // Flur oben
         }
 
-        static void BuildCleaner(FirstPersonController player, Light torch)
+        static void BuildCleaner(FirstPersonController player)
         {
             var names = new List<string>();
             var nodes = new List<Vector3>();
@@ -162,7 +162,6 @@ namespace Nachtschicht.EditorTools
             cleaner.idle = Motion("m_idle_neutral_01");
             cleaner.walk = Motion("m_walk_neutral");
             cleaner.run = Motion("m_run_fast_01");
-            cleaner.torch = torch;
             cleaner.nodes = nodes.ToArray();
             cleaner.links = links.ToArray();
             cleaner.entrance = names.IndexOf("entry");

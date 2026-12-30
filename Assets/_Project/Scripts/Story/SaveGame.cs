@@ -81,6 +81,8 @@ namespace Nachtschicht
             world.pitch = player.Pitch;
             world.seated = GameState.Seated;
             Inventory.Instance.Capture(world);
+            var lamp = player.GetComponent<Flashlight>();
+            if (lamp != null) world.lampOff = lamp.Off;
             OwnCamera.Instance.Capture(world);
             foreach (var door in FindObjectsByType<FrontDoor>())
             {
@@ -99,6 +101,8 @@ namespace Nachtschicht
         {
             player.SetPose(world.position, world.yaw, world.pitch);
             Inventory.Instance.Restore(world);
+            var lamp = player.GetComponent<Flashlight>();
+            if (lamp != null) lamp.Off = world.lampOff;
             OwnCamera.Instance.Restore(world);
             foreach (var door in FindObjectsByType<FrontDoor>())
             {

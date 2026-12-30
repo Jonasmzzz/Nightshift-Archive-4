@@ -595,7 +595,7 @@ namespace Nachtschicht.EditorTools
             lukas.angle = 55f;
             lukas.hearing = 10f;
             lukas.headStart = 8f;
-            lukas.reason = "Lukas hat dich gefunden. Im Dunkeln hört er jeden schnellen Schritt.";
+            lukas.reason = "Lukas hat dich gefunden. Er hört jeden Schritt, nur geschlichen bist du leise.";
         }
 
         /// <summary>Seilwinde an der Wand; lokal -Z zeigt in den Raum.</summary>
@@ -756,7 +756,7 @@ namespace Nachtschicht.EditorTools
                 new Vector3(-6.6f, y, 11), new Vector3(-2.4f, y, 11), new Vector3(2.4f, y, 11), new Vector3(6.4f, y, 11));
             usher.headStart = 10f;
             usher.headline = "Erwischt";
-            usher.reason = "Der Platzanweiser hat dich gesehen. Säulen und Vorhänge nutzen, nicht rennen.";
+            usher.reason = "Der Platzanweiser hat dich gesehen. Säulen und Vorhänge nutzen, ducken, Lampe aus.";
             var head = usher.figure.GetComponentsInChildren<Transform>().First(t => t.name == "Bip01 Head");
             var worn = Shape("Maske", house, head.position + Vector3.up * 0.075f + usher.figure.forward * 0.09f,
                 MeshFactory.Save(MaskMesh()), mask, usher.figure.rotation);

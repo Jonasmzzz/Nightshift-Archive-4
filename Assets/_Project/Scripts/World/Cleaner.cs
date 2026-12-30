@@ -26,7 +26,6 @@ namespace Nachtschicht
         public Transform figure, hips;
         public GameObject model;
         public AnimationClip idle, walk, run;
-        public Light torch;           // Taschenlampe der Spielfigur: mit Licht sieht er dich weiter
 
         public Vector3[] nodes;
         public Link[] links;
@@ -116,7 +115,7 @@ namespace Nachtschicht
 
             if (sees)
             {
-                alert += dt / Mathf.Lerp(0.3f, 1.2f, range);
+                alert += dt / Mathf.Lerp(0.3f, 1.2f, range) * player.Alertness;
                 lastSeen = player.transform.position;
                 if (alert >= 1f || mood == Mood.Chase) Chase();
             }
@@ -162,23 +161,24 @@ namespace Nachtschicht
             var head = figure.position + Vector3.up * 1.65f;
             var eye = player.playerCamera.transform.position;
             var d = eye - head;
-            float far = torch != null && torch.enabled ? 10f : 8f;
+            // Lampe aus und geduckt: er muss viel näher sein.
+            float far = 10f * player.Visibility(mood == Mood.Chase);
             float length = d.magnitude;
             if (length > far) return false;
             var flat = new Vector3(d.x, 0, d.z);
-            if (length > 1.3f && Vector3.Angle(figure.forward, flat) > 62f) return false;
+            if (length > player.NearSense && Vector3.Angle(figure.forward, flat) > 62f) return false;
             if (!Clear(head, eye)) return false;
             range = length / far;
             if (mood != Mood.Chase && Distance(player.transform.position) < 6f && !Story.HasFlag("cleanerNah"))
             {
                 Story.SetFlag("cleanerNah");
-                HUD.Instance.Think("Wenn er mich sieht, war es das. Verstecken, Abstand halten, nicht rennen.", 5f);
+                HUD.Instance.Think("Wenn er mich sieht, war es das. Ducken, Lampe aus, nicht rennen.", 5f);
             }
             seenAt = Time.time;
             return true;
         }
 
-        /// <summary>Schritte verraten: Gehen ein paar Meter weit, Rennen durchs halbe Haus.</summary>
+        /// <summary>Schritte verraten: Gehen ein paar Meter weit, Rennen durchs halbe Haus, Schleichen kaum.</summary>
         void Listen(float dt)
         {
             var moved = player.transform.position - lastPlayer;
@@ -186,7 +186,7 @@ namespace Nachtschicht
             if (dt <= 0 || moved.magnitude > 1.5f || GameState.Hidden || Time.time < noiseAt) return;
             float speed = moved.magnitude / dt;
             if (speed < 0.5f) return;
-            float radius = speed > 2.2f ? 9f : 3.5f;
+            float radius = player.Sneaking ? 1f : speed > 2.2f ? 9f : 3.5f;
             if (player.transform.position.y < -1f) radius *= 0.75f; // Beton im Keller statt Dielen
             if (Distance(player.transform.position) > radius) return;
             noiseAt = Time.time + 0.8f;
@@ -523,7 +523,7 @@ namespace Nachtschicht
             if (Mathf.Abs(d.y) > 1.1f || new Vector2(d.x, d.z).magnitude > 0.75f) return;
             if (!Clear(figure.position + Vector3.up, player.transform.position + Vector3.up)) return;
             Catch(mood == Mood.Chase
-                ? "Er hat dich gesehen und war schneller. Versteck dich, bevor er dich entdeckt."
+                ? "Er hat dich gesehen und war schneller. Geduckt und ohne Licht entdeckt er dich später."
                 : "Du bist ihm in die Arme gelaufen. Achte auf seine Schritte.");
         }
 

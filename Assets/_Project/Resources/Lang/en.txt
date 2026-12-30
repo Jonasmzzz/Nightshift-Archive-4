@@ -1930,3 +1930,10 @@ Dein Handy vibriert. M. Kessler: „gute schicht, nachteule.“	Your phone buzze
 Hinter dir zählt die Leinwand weiter. 1.284 Gebote. 1.285.	Behind you the screen is still counting. 1,284 bids. 1,285.
 Du hast nichts angeklickt.	You never clicked a thing.
 PRIVAT	PRIVATE
+Schleichen	Sneak
+Lampe	Lamp
+Wenn er mich sieht, war es das. Ducken, Lampe aus, nicht rennen.	If he sees me, that's it. Stay low, lamp off, don't run.
+Er hat dich gesehen und war schneller. Geduckt und ohne Licht entdeckt er dich später.	He saw you and he was faster. Crouched and without light, he spots you later.
+Die Wache hat dich gesehen. Raus aus ihrem Licht, ducken, Lampe aus, nicht rennen.	The guard saw you. Stay out of their light, crouch, lamp off, don't run.
+Lukas hat dich gefunden. Er hört jeden Schritt, nur geschlichen bist du leise.	Lukas found you. He hears every step; you are only quiet when you sneak.
+Der Platzanweiser hat dich gesehen. Säulen und Vorhänge nutzen, ducken, Lampe aus.	The usher saw you. Use the pillars and curtains, crouch, lamp off.

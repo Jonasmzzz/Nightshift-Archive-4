@@ -274,7 +274,11 @@ namespace Nachtschicht
             else if (GameState.Seated)
                 hint.text = $"ESC  Aufstehen     {KeyBinds.Name(KeyBinds.Bind.LookBack)}  Über die Schulter schauen     {phoneKey}  Handy";
             else if (!GameState.PhoneOpen)
-                hint.text = $"{KeyBinds.Walk()}  Gehen     {use}  Benutzen     {phoneKey}  Handy     ESC  Pause";
+            {
+                var lamp = Flashlight.Instance;
+                string torch = lamp != null && lamp.Usable ? $"{KeyBinds.Name(KeyBinds.Bind.Torch)}  Lampe     " : "";
+                hint.text = $"{KeyBinds.Walk()}  Gehen     {KeyBinds.Name(KeyBinds.Bind.Sneak)}  Schleichen     {torch}{use}  Benutzen     {phoneKey}  Handy     ESC  Pause";
+            }
             else hint.text = $"1 – 3  Antworten     {phoneKey}  Handy weglegen";
 
             bool hasObjective = GameSettings.Objective.On && !string.IsNullOrEmpty(CurrentObjective) && !GameState.Ended;

@@ -6,13 +6,13 @@ namespace Nachtschicht
     /// <summary>Die frei belegbaren Tasten, in PlayerPrefs gespeichert. ESC, 1–4 und die Maus sind fest.</summary>
     public static class KeyBinds
     {
-        public enum Bind { Forward, Back, Left, Right, Run, Interact, Phone, LookBack }
+        public enum Bind { Forward, Back, Left, Right, Run, Interact, Phone, LookBack, Sneak, Torch }
 
         public static readonly string[] Labels =
-            { "Vorwärts", "Rückwärts", "Nach links", "Nach rechts", "Rennen", "Benutzen", "Handy", "Über die Schulter schauen (PC)" };
+            { "Vorwärts", "Rückwärts", "Nach links", "Nach rechts", "Rennen", "Benutzen", "Handy", "Über die Schulter schauen (PC)", "Schleichen", "Taschenlampe" };
 
         // Tastenpositionen, nicht Buchstaben: WASD liegt so auch auf anderen Tastaturen richtig.
-        static readonly Key[] Defaults = { Key.W, Key.S, Key.A, Key.D, Key.LeftShift, Key.E, Key.Tab, Key.Q };
+        static readonly Key[] Defaults = { Key.W, Key.S, Key.A, Key.D, Key.LeftShift, Key.E, Key.Tab, Key.Q, Key.C, Key.F };
 
         static string Pref(Bind bind) => "ns.key." + bind;
 
