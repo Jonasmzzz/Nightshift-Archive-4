@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Nachtschicht
@@ -18,6 +19,28 @@ namespace Nachtschicht
         protected override bool Finished => Story != null && Story.HasFlag(flag);
 
         protected override string HelpText => $"Zeiger ziehen: außen der große, innen der kleine     Stand: {hour:00}:{minute:00}";
+
+        // Aus der Nähe überstrahlen Kerze, Wandlampen und die eigene Taschenlampe das helle Zifferblatt:
+        // solange man davorsteht, sind sie gedämpft (die Farbe, weil Kerzen ihre Stärke selbst setzen).
+        const float Glare = 0.2f, GlareRange = 1.5f;
+        readonly List<(Light light, Color color)> dimmed = new List<(Light, Color)>();
+
+        protected override void Opened()
+        {
+            foreach (var light in FindObjectsByType<Light>(FindObjectsInactive.Exclude))
+            {
+                if (Vector3.Distance(light.transform.position, face.position) > GlareRange) continue;
+                dimmed.Add((light, light.color));
+                light.color *= Glare;
+            }
+        }
+
+        protected override void Closed()
+        {
+            foreach (var (light, color) in dimmed)
+                if (light != null) light.color = color;
+            dimmed.Clear();
+        }
 
         protected override void Update()
         {

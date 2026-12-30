@@ -28,7 +28,13 @@ namespace Nachtschicht
 
         public bool Lit => beam.enabled;
 
-        void Awake() => Instance = this;
+        float full;
+
+        void Awake()
+        {
+            Instance = this;
+            full = beam.intensity;
+        }
 
         void Update()
         {
@@ -39,6 +45,8 @@ namespace Nachtschicht
                 AudioManager.Play("click", 0.8f);
             }
             beam.enabled = Usable && !Off;
+            // Aus der Nähe (Uhr, Tastenschloss ...) würde der Strahl alles weiß überstrahlen.
+            beam.intensity = full * (GameState.Puzzle ? 0.1f : 1f);
         }
     }
 }

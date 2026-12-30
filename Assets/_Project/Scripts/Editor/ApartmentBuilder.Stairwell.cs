@@ -88,7 +88,7 @@ namespace Nachtschicht.EditorTools
             Mounted("hanging_picture_frame_01", parent, new Vector3(-1.57f, Floor1 + 1.7f, -4.4f), 90, 0.6f);
             // Hausflur: hier steht etwas, das niemandem im Haus gehört
             Solid(parent, Prop("wheelchair_01", parent, new Vector3(2.75f, Ground, -5.75f), -40, 1.15f));
-            Mounted("power_box_01", parent, new Vector3(2.12f, Ground + 1.5f, 0.3f), -90, 0.8f);
+            Mounted("utility_box_01", parent, new Vector3(2.09f, Ground + 1.5f, 0.3f), -90, 0.6f);
             Prop("street_rat", parent, new Vector3(0.75f, Half1, -9.35f), 110, 0.35f);
             Prop("street_rat", parent, new Vector3(2.05f, Ground, -0.9f), -20, 0.3f);
             Prop("trashbag", parent, new Vector3(0.9f, Ground, 1.75f), 70, 0.65f);

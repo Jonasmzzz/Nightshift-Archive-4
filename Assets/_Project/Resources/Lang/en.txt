@@ -1955,3 +1955,9 @@ MEHR	MORE
 A / D oder Mausrad	A / D or mouse wheel
 Weiter	Next
 ESC	ESC
+danke für die {0}	thanks for the {0}
+Jemand, der bei Vexmoor mitbietet. Er wird es kaum melden. Beute: 120 mBTC, höchstens dreimal.	Someone who bids at Vexmoor. He's unlikely to report it. Loot: 120 mBTC, three times at most.
+Wallets übrig: {0}	Wallets left: {0}
+Die Leitung muss abkühlen. Neue Verbindung in {0} Sekunden.	The line has to cool down. New connection in {0} seconds.
+Foto anklicken: groß ansehen	Click a photo to enlarge it
+Klicken: zurück zur Wand	Click: back to the wall

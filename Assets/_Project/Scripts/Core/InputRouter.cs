@@ -36,6 +36,7 @@ namespace Nachtschicht
             bool escape = kb != null && kb.escapeKey.wasPressedThisFrame;
             bool rightClick = mouse != null && mouse.rightButton.wasPressedThisFrame;
             if (!escape && !rightClick) return;
+            if (!escape && GameState.Seated && RightClickArea.Covers(mouse.position.ReadValue())) return;
 
             foreach (var entry in Handlers)
                 if (entry.handler()) return;

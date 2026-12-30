@@ -213,9 +213,11 @@ namespace Nachtschicht
             UpdateAuction();
             var room = StreamRoom.Instance;
             if (current != "live" || room == null || screen == null) return;
-            bool live = GameState.Seated && !GameState.Blocked;
-            room.Show(live ? picture : null);
-            if (!live) return;
+            // Das Bild läuft weiter, auch wenn man aufsteht: Sonst säße man darin für immer auf dem Stuhl.
+            var eye = Camera.main;
+            bool home = eye != null && Vector3.Distance(eye.transform.position, room.shelf.transform.position) < 12f;
+            room.Show(home && !GameState.Blocked ? picture : null);
+            if (!GameState.Seated || GameState.Blocked) return;
 
             float minutes = Story.GameMinutes;
             int viewers = 1204 + (int)(minutes * 4) + (int)(Mathf.PerlinNoise(Time.time * 0.2f, 0.5f) * 60);

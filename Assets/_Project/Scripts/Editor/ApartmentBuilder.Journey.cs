@@ -16,6 +16,7 @@ namespace Nachtschicht.EditorTools
         const float CaretakerDoorSouth = -5.65f, CaretakerDoorNorth = -4.75f;
         static readonly Vector3 DriveOrigin = new Vector3(400, 0, 0);
         static MonitorWall monitorWall;
+        static PhotoWall photoWall;
 
         static TextMeshPro Label(Transform parent, string content, Vector3 position, Quaternion rotation, float size,
             Color color, float width = 1.2f)
@@ -143,20 +144,33 @@ namespace Nachtschicht.EditorTools
             var wallOfPhotos = Group("Fotowand", root);
             var prints = new[] { "foto_tuer", "cam_platz4", "cam_fenster", "kand_tobi_0", "kand_mutter_0", "schlafclip_3" };
             var random = new System.Random(17);
+            var spots = new Vector3[prints.Length];
             for (int i = 0; i < prints.Length; i++)
             {
                 var at = new Vector3(-4.55f + i % 3 * 0.6f, y + 1.72f - i / 3 * 0.46f, z0 + 0.012f);
                 float tilt = (float)random.NextDouble() * 10f - 5f;
                 Quad("Abzug", wallOfPhotos, at, new Vector2(0.48f, 0.32f), Print(prints[i]), Quaternion.Euler(0, 180, tilt));
                 Box("Nadel", wallOfPhotos, at + new Vector3(0, 0.14f, 0.008f), Vector3.one * 0.018f, mugRed, false, 0.008f);
+                spots[i] = at;
             }
             var board = new GameObject("Flaeche");
             board.transform.SetParent(wallOfPhotos, true);
             board.transform.position = new Vector3(-3.95f, y + 1.49f, z0 + 0.03f);
             Aim(board, new Vector3(1.8f, 0.85f, 0.05f));
-            Inspect(board.transform, "fotowand", "Fotos ansehen",
+            var eye = Child(board.transform, "Blick", new Vector3(0, 0, 1.45f));
+            eye.rotation = Quaternion.Euler(0, 180, 0);
+            photoWall = board.AddComponent<PhotoWall>();
+            photoWall.eye = eye;
+            photoWall.fov = 40;
+            photoWall.prompt = "Fotos ansehen";
+            photoWall.thoughts = new[]
+            {
                 "Meine Tür. Mein Schreibtisch. Ich, wie ich schlafe.",
-                "Die sind nicht alle von den Kameras. Manche sind von ganz nah.");
+                "Die sind nicht alle von den Kameras. Manche sind von ganz nah."
+            };
+            for (int i = 0; i < spots.Length; i++)
+                Hit(board.transform, photoWall, "foto" + i, spots[i] - board.transform.position + new Vector3(0, 0, 0.03f),
+                    new Vector3(0.48f, 0.32f, 0.02f));
 
             // Der Wagenschlüssel hängt neben der Tür an einem Brett.
             Block("Schluesselbrett", root, -1.775f, -1.75f, y + 1.3f, y + 1.55f, -6.7f, -6.3f, wood, false);
@@ -198,6 +212,7 @@ namespace Nachtschicht.EditorTools
         {
             GameObject.Find("Game").AddComponent<Inventory>();
             monitorWall.player = player.transform;
+            photoWall.player = player;
             BuildOwnCamera();
             BuildParkedCar();
             var arrival = BuildWaldruh(player);

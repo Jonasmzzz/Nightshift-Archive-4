@@ -10,14 +10,14 @@ namespace Nachtschicht
     /// Sprache. Deutsch ist die Quelle: Story, Spielstände und Logik bleiben deutsch, Englisch wird erst
     /// beim Anzeigen eingesetzt (als Vorstufe jedes TextMeshPro-Textes). Die Übersetzungen stehen in
     /// Resources/Lang/en.txt, je Zeile "deutsch TAB englisch".
-    /// Ein zusammengesetzter Text wird an Tags, Zeilenumbrüchen, doppelten Leerzeichen und · › zerlegt,
+    /// Ein zusammengesetzter Text wird an Tags, Zeilenumbrüchen, doppelten Leerzeichen und · › ● zerlegt,
     /// jedes Stück für sich übersetzt. {0}, {1} stehen für eingesetzte Werte.
     /// </summary>
     public class Loc : ITextPreprocessor
     {
         public static readonly Loc Filter = new Loc();
 
-        static readonly Regex Breaks = new Regex(@"(<[^>]*>|\r?\n|\s{2,}|\s*[·›]\s*)");
+        static readonly Regex Breaks = new Regex(@"(<[^>]*>|\r?\n|\s{2,}|\s*[·›●]\s*)");
         static readonly Regex Slot = new Regex(@"\{(\d)\}");
 
         static Dictionary<string, string> exact, anyCase;

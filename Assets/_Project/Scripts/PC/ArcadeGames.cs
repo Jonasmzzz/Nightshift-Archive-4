@@ -313,6 +313,10 @@ namespace Nachtschicht
 
         protected override void BuildField()
         {
+            // Im ganzen Fenster merkt der Rechtsklick vor, statt vom Stuhl aufzustehen.
+            var window = GetComponentInParent<DesktopWindow>();
+            (window != null ? window.gameObject : gameObject).AddComponent<RightClickArea>();
+
             for (int x = 0; x < Size; x++)
             for (int y = 0; y < Size; y++)
             {

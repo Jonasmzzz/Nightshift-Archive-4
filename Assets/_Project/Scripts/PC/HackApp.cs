@@ -39,7 +39,7 @@ namespace Nachtschicht
         static readonly Target[] Targets =
         {
             new Target { id = "wallet", name = "Wallet eines Bieters",
-                text = "Jemand, der bei Vexmoor mitbietet. Er wird es kaum melden. Beute: 120 mBTC.",
+                text = "Jemand, der bei Vexmoor mitbietet. Er wird es kaum melden. Beute: 120 mBTC, höchstens dreimal.",
                 width = 10, height = 7, length = 22, keys = 3, walls = 16, guards = 0, grace = 4f, step = 0.62f },
             new Target { id = "ortung", name = "Sein Telefon", needs = "act2Door",
                 text = "Neunzig Sekunden lang verraten dir die Kameras, wo er gerade ist.",
@@ -93,6 +93,21 @@ namespace Nachtschicht
         bool started;
         float grace, freeze, timer, guardTimer;
         static float lockedUntil;
+        static bool traceLock;   // gesperrt, weil man erwischt wurde (sonst: nach einem Treffer)
+
+        const int Wallets = 3;   // so viele Bieter lassen sich ausnehmen
+        const float Rest = 90f;  // Pause nach jedem gelungenen Zugriff
+
+        int WalletsLeft
+        {
+            get
+            {
+                int left = Wallets;
+                for (int i = 1; i <= Wallets; i++)
+                    if (os.Wallet.Owned.Contains("hack_wallet_" + i)) left--;
+                return left;
+            }
+        }
 
         public void Build(DesktopOS system)
         {
@@ -152,7 +167,13 @@ namespace Nachtschicht
 
         void Cooldown()
         {
-            if (current != null && traced >= 0) lockedUntil = Time.time + 30f;
+            if (current != null && traced >= 0) Block(30f, true);
+        }
+
+        static void Block(float seconds, bool trace)
+        {
+            lockedUntil = Mathf.Max(lockedUntil, Time.time + seconds);
+            traceLock = trace;
         }
 
         // Fenster zugemacht zählt wie getrennt.
@@ -315,10 +336,13 @@ namespace Nachtschicht
             ShowList();
             AudioManager.Play("coin", 0.7f);
             if (!string.IsNullOrEmpty(target.once)) os.Wallet.Owned.Add(target.once);
+            Block(Rest, false);
             if (target.id == "wallet")
             {
+                int left = WalletsLeft - 1;
+                os.Wallet.Owned.Add("hack_wallet_" + (Wallets - left));
                 os.Wallet.Earn(120);
-                HUD.Instance.Toast("<b>Zugriff</b>\n120 mBTC übertragen.");
+                HUD.Instance.Toast($"<b>Zugriff</b>\n120 mBTC übertragen.\nWallets übrig: {left}");
             }
             else if (target.id == "ortung")
             {
@@ -331,7 +355,7 @@ namespace Nachtschicht
         void Lose()
         {
             ShowList();
-            lockedUntil = Time.time + 30f;
+            Block(30f, true);
             AudioManager.Play("error", 0.7f);
             bool coming = Stalker.Instance != null && Stalker.Instance.Hurry();
             HUD.Instance.Think(coming
@@ -381,9 +405,9 @@ namespace Nachtschicht
             if (current == null)
             {
                 float wait = lockedUntil - Time.time;
-                status.text = wait > 0
-                    ? $"Zurückverfolgt. Neue Verbindung in {Mathf.CeilToInt(wait)} Sekunden."
-                    : "Wer erwischt wird, ist zurückverfolgt.";
+                status.text = wait <= 0 ? "Wer erwischt wird, ist zurückverfolgt."
+                    : traceLock ? $"Zurückverfolgt. Neue Verbindung in {Mathf.CeilToInt(wait)} Sekunden."
+                    : $"Die Leitung muss abkühlen. Neue Verbindung in {Mathf.CeilToInt(wait)} Sekunden.";
 
                 float y = -64;
                 foreach (var card in cards)
@@ -394,7 +418,8 @@ namespace Nachtschicht
                     if (!offered) continue;
                     card.rect.Place(0.5f, 1, 0, y, 580, 94);
                     y -= 102;
-                    bool done = !string.IsNullOrEmpty(target.once) && os.Wallet.Has(target.once);
+                    bool done = !string.IsNullOrEmpty(target.once) && os.Wallet.Has(target.once)
+                        || target.id == "wallet" && WalletsLeft <= 0;
                     card.button.interactable = !done && wait <= 0;
                     card.label.text = done ? "Erledigt" : "Angreifen";
                 }
