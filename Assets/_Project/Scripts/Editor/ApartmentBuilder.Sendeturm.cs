@@ -179,19 +179,12 @@ namespace Nachtschicht.EditorTools
 
             // Rikes Wagen, festgefahren
             var van = Group("Wagen im Schnee", house);
-            var paint = Mat("Turm_Lack", "#9aa0a6", 0.6f, metallic: 0.3f);
-            var glass = Mat("Waldruh_Autoglas", "#0d141d", 0.92f);
-            Box("Kasten", van, W(0.9f, 1.25f, -2.6f), new Vector3(1.9f, 1.5f, 2.7f), paint, true, 0.12f);
-            Box("Fahrerhaus", van, W(0.9f, 0.98f, -0.6f), new Vector3(1.85f, 0.96f, 1.3f), paint, true, 0.28f);
-            Box("Scheibe", van, W(0.9f, 1.28f, -0.55f), new Vector3(1.87f, 0.34f, 1.05f), glass, false, 0.1f);
-            foreach (float x in new[] { -0.04f, 1.84f })
-            foreach (float z in new[] { -3.4f, -0.7f })
-                Box("Rad", van, W(x, 0.24f, z), new Vector3(0.24f, 0.66f, 0.66f), black, false, 0.3f);
+            Van(van, W(0.9f, 0, -2.0f), 0, true);
             var glare = Mat("Waldruh_Scheinwerfer", "#fff2d0", emission: new Color(4f, 3.4f, 2.4f));
-            foreach (float x in new[] { 0.3f, 1.5f })
+            foreach (float x in new[] { 0.1f, 1.7f })
             {
-                Box("Scheinwerfer", van, W(x, 0.75f, 0.07f), new Vector3(0.24f, 0.13f, 0.03f), glare, false, 0.04f);
-                SpotLight("Fernlicht", van, W(x, 0.8f, 0.2f), new Vector3(4f, 0, 0), "#ffe6bd", 30f, 24f, 50, false);
+                Box("Scheinwerfer", van, W(x, 0.85f, 0.575f), new Vector3(0.24f, 0.13f, 0.03f), glare, false, 0.04f);
+                SpotLight("Fernlicht", van, W(x, 0.9f, 0.85f), new Vector3(4f, 0, 0), "#ffe6bd", 30f, 24f, 50, false);
             }
             Box("Schneewehe", van, W(1.2f, 0.12f, -0.2f), new Vector3(2.8f, 0.4f, 1.5f), snow, false, 0.2f);
 

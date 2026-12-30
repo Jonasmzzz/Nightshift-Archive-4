@@ -1,8 +1,10 @@
+using System;
 using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using Random = UnityEngine.Random;
 
 namespace Nachtschicht
 {
@@ -15,25 +17,56 @@ namespace Nachtschicht
     {
         public static DriveSequence Instance { get; private set; }
 
+        /// <summary>Ein Wagen, dem man unterwegs begegnet.</summary>
+        [Serializable]
+        public class Vehicle
+        {
+            public Transform body;
+            public float trigger;       // ab dieser Strecke ist er da
+            public float speed;         // negativ: er kommt entgegen
+            public float ahead = 150f;  // so weit vor dem eigenen Wagen taucht er auf
+            public GameObject lights;
+            public bool dark;           // fährt ohne Licht, bis er fast da ist
+            public string thought;      // Gedanke beim Vorbeifahren
+
+            [NonSerialized] public float s, x, age, gap;
+            [NonSerialized] public bool live, done, honked, hit;
+        }
+
+        /// <summary>Etwas Festes auf oder neben der Straße (Absperrung, liegengebliebener Wagen).</summary>
+        [Serializable]
+        public class Obstacle
+        {
+            public float from, to, left, right;
+            [NonSerialized] public bool hit;
+        }
+
         public FirstPersonController player;
         public Transform stage;         // alles, was zur Fahrt gehört
-        public Transform seat, world, pieces, wheel, follower, ghost, intruder;
-        public Transform[] wipers;
+        public Transform seat, world, wheel, follower, ghost, intruder;
+        public Transform[] wipers, chunks, blinkers;
+        public Vehicle[] vehicles;
+        public Obstacle[] obstacles;
         public Transform arrivalSpawn, homeSpawn;
         public Camera mirror;
         public Renderer mirrorGlass;
         public TextMeshPro speedo, clock, radio;
 
-        const float Lane = 1.75f, Loop = 200f, TopSpeed = 25f;
-        const float OutLength = 2400f, BackLength = 1600f;
+        const float Lane = 1.75f, TopSpeed = 25f, BackLength = 1600f;
+
+        /// <summary>Brücke und Tunnel: hier geht es nicht in den Graben.</summary>
+        static readonly Vector2[] Narrow = { new Vector2(616, 704), new Vector2(1326, 1454) };
+
+        static readonly (float at, string text)[] Sights =
+            { (400, "Warnblinker. Die Fahrertür steht offen. Niemand da.") };
 
         static readonly (string id, float at)[] Outward =
             { ("los", 0.005f), ("hin1", 0.16f), ("hin2", 0.38f), ("hin3", 0.6f), ("hin4", 0.82f) };
         static readonly (string id, float at)[] Homeward = { ("zur1", 0.18f), ("zur2", 0.55f), ("zur3", 0.82f) };
 
         bool active;
-        float distance, speed, lateral, steering, yaw, pitch, shake, ghostZ, feedTime, rumble;
-        int mark;
+        float distance, speed, lateral, steering, yaw, pitch, shake, ghostS, feedTime, rumble, farBefore;
+        int mark, sight;
         bool homeward, ghostThere, ghostDone;
         Quaternion wheelRest;
         RenderTexture mirrorImage, feedImage;
@@ -69,9 +102,19 @@ namespace Nachtschicht
             homeward = back;
             distance = speed = lateral = steering = yaw = shake = feedTime = 0;
             pitch = 9f; // leicht nach unten, damit Lenkrad und Anzeigen im Bild sind
-            mark = 0;
+            mark = sight = 0;
             ghostThere = ghostDone = false;
             stage.gameObject.SetActive(true);
+            foreach (var v in vehicles)
+            {
+                v.live = v.done = v.honked = v.hit = false;
+                v.body.gameObject.SetActive(false);
+            }
+            foreach (var o in obstacles) o.hit = false;
+            // Unterwegs sieht man weiter als in der Wohnung, sonst tauchen Lichter aus dem Nichts auf.
+            farBefore = player.playerCamera.farClipPlane;
+            player.playerCamera.farClipPlane = 170f;
+            Place();
             follower.gameObject.SetActive(false);
             ghost.gameObject.SetActive(false);
             Mirror();
@@ -82,7 +125,7 @@ namespace Nachtschicht
             AudioManager.Play("door_lock", 0.8f);
             yield return HUD.Instance.FadeIn(1.6f);
 
-            float length = back ? BackLength : OutLength;
+            float length = back ? BackLength : DriveRoute.Length;
             while (distance < length) yield return null;
 
             yield return HUD.Instance.FadeOut(2.2f);
@@ -102,6 +145,7 @@ namespace Nachtschicht
             AudioManager.Instance.SetLoop("engine", 0, 1f);
             mirror.enabled = false;
             stage.gameObject.SetActive(false);
+            player.playerCamera.farClipPlane = farBefore;
             ShowFeed(false);
         }
 
@@ -129,6 +173,9 @@ namespace Nachtschicht
             View();
         }
 
+        /// <summary>Wo der eigene Wagen quer zur Straße steht (0 = Mittellinie).</summary>
+        float CarX => Lane + lateral;
+
         void Steer(float dt)
         {
             bool gas = KeyBinds.Held(KeyBinds.Bind.Forward), brake = KeyBinds.Held(KeyBinds.Bind.Back);
@@ -137,43 +184,168 @@ namespace Nachtschicht
             speed = Mathf.Clamp(speed, 0, TopSpeed);
             steering = Mathf.MoveTowards(steering, turn, dt * 4f);
 
-            // Die Straße zieht in Kurven nach außen: Ohne Gegenlenken landet man im Graben.
-            float curve = Mathf.Sin(distance * 0.011f) * 0.6f + Mathf.Sin(distance * 0.027f) * 0.35f;
-            lateral += (steering * 3.4f * Mathf.Clamp01(speed / 8f) + curve * speed / TopSpeed * 0.7f) * dt;
+            // In Kurven zieht es nach außen: Ohne Einlenken landet man im Graben oder im Gegenverkehr.
+            float drift = -Mathf.Clamp(DriveRoute.Curvature(distance) * speed * speed * 0.42f, -2.3f, 2.3f);
+            lateral += (steering * 3.4f * Mathf.Clamp01(speed / 8f) + drift) * dt;
             lateral = Mathf.Clamp(lateral, -6f, 2.6f);
 
-            bool offRoad = lateral < -4.7f || lateral > 1.2f;
-            if (offRoad && speed > 4f)
-            {
-                speed = Mathf.Max(4f, speed - 9f * dt);
-                shake = Mathf.Max(shake, 0.12f);
-                rumble -= dt;
-                if (rumble <= 0)
+            foreach (var part in Narrow)
+                if (distance > part.x && distance < part.y && Mathf.Abs(CarX) > 3.5f)
                 {
-                    rumble = 0.35f;
-                    AudioManager.Play("knarz" + Random.Range(0, 6), 0.7f, 0.5f);
+                    lateral = Mathf.Sign(CarX) * 3.5f - Lane;
+                    Scrape(dt, 0.1f);
                 }
-            }
+
+            bool offRoad = lateral < -4.7f || lateral > 1.2f;
+            if (offRoad && speed > 4f) Scrape(dt, 0.12f);
 
             distance += speed * dt;
-            world.localPosition = new Vector3(-(Lane + lateral), 0, 0);
-            foreach (Transform piece in pieces)
-            {
-                var at = piece.localPosition;
-                at.z -= speed * dt;
-                if (at.z < -30f) at.z += Loop;
-                piece.localPosition = at;
-            }
+            Barriers();
+            Traffic(dt);
+
+            while (!homeward && sight < Sights.Length && distance >= Sights[sight].at)
+                HUD.Instance.Think(Sights[sight++].text, 4.5f);
 
             var marks = homeward ? Homeward : Outward;
-            float length = homeward ? BackLength : OutLength;
+            float length = homeward ? BackLength : DriveRoute.Length;
             while (mark < marks.Length && distance / length >= marks[mark].at) GameEvents.Raise("drive", marks[mark++].id);
 
             bool followed = !homeward && Story.HasFlag("verfolger");
             if (followed != follower.gameObject.activeSelf) follower.gameObject.SetActive(followed);
-            if (followed) follower.localPosition = new Vector3(Mathf.Sin(Time.time * 0.4f) * 0.35f - steering * 0.6f, 0, 0);
+            if (followed)
+                Put(follower, distance - 13f, CarX + Mathf.Sin(Time.time * 0.4f) * 0.35f - steering * 0.6f, false);
 
             Ghost(dt);
+            Place();
+        }
+
+        /// <summary>Stellt etwas an die Strecke (alles unter "world" liegt in Streckenmaßen).</summary>
+        static void Put(Transform what, float s, float x, bool facingMe)
+        {
+            what.localPosition = DriveRoute.Point(s, x);
+            what.localRotation = DriveRoute.Facing(s) * Quaternion.Euler(0, facingMe ? 180 : 0, 0);
+        }
+
+        /// <summary>Der Wagen steht, also dreht und schiebt sich die Welt unter ihm.</summary>
+        void Place()
+        {
+            var turn = Quaternion.Euler(0, -(DriveRoute.Heading(distance) + steering * 3.5f * Mathf.Clamp01(speed / 10f)), 0);
+            world.localRotation = turn;
+            world.localPosition = -(turn * DriveRoute.Point(distance, CarX));
+
+            int here = Mathf.FloorToInt((distance - DriveRoute.First) / DriveRoute.Chunk);
+            for (int i = 0; i < chunks.Length; i++)
+            {
+                bool near = i >= here - 1 && i <= here + 2;
+                if (chunks[i].gameObject.activeSelf != near) chunks[i].gameObject.SetActive(near);
+            }
+            bool lit = Mathf.Repeat(Time.time, 0.9f) < 0.45f;
+            foreach (var blinker in blinkers)
+                if (blinker.gameObject.activeSelf != lit) blinker.gameObject.SetActive(lit);
+        }
+
+        void Scrape(float dt, float strength)
+        {
+            speed = Mathf.Max(Mathf.Min(speed, 4f), speed - 9f * dt);
+            shake = Mathf.Max(shake, strength);
+            rumble -= dt;
+            if (rumble > 0) return;
+            rumble = 0.35f;
+            AudioManager.Play("knarz" + Random.Range(0, 6), 0.7f, 0.5f);
+        }
+
+        void Crash(string thought)
+        {
+            AudioManager.Play("hit", 0.8f);
+            AudioManager.Play("glass", 0.6f);
+            shake = 0.8f;
+            HUD.Instance.Think(thought, 3.5f);
+        }
+
+        void Barriers()
+        {
+            foreach (var o in obstacles)
+            {
+                if (distance + 2.3f < o.from || distance - 2.3f > o.to) continue;
+                if (CarX + 0.85f < o.left || CarX - 0.85f > o.right) continue;
+                // zurück auf die freie Seite
+                lateral = o.left - 0.9f - Lane;
+                if (o.hit)
+                {
+                    // Weiter daran entlangschrammen bremst nur noch.
+                    speed = Mathf.Min(speed, 9f);
+                    shake = Mathf.Max(shake, 0.1f);
+                    continue;
+                }
+                o.hit = true;
+                speed *= 0.4f;
+                Crash("Verdammt. Die Absperrung.");
+            }
+        }
+
+        /// <summary>Gegenverkehr und wer langsam vor einem herfährt.</summary>
+        void Traffic(float dt)
+        {
+            foreach (var v in vehicles)
+            {
+                if (v.done) continue;
+                if (!v.live)
+                {
+                    if (distance < v.trigger) continue;
+                    v.live = true;
+                    v.s = distance + v.ahead;
+                    v.x = v.speed < 0 ? -Lane : Lane;
+                    v.age = 0;
+                    v.gap = v.ahead;
+                    v.body.gameObject.SetActive(true);
+                }
+                v.age += dt;
+                bool oncoming = v.speed < 0;
+                float pace = v.speed;
+                if (!oncoming && v.age > 18f)
+                {
+                    // Er fährt rechts ran und bleibt stehen.
+                    v.x = Mathf.MoveTowards(v.x, 5.8f, dt * 1.6f);
+                    pace = Mathf.Max(0, v.speed - (v.age - 18f) * 3f);
+                }
+                v.s += pace * dt;
+                float before = v.gap;
+                v.gap = v.s - distance;
+                Put(v.body, v.s, v.x, oncoming);
+                if (v.lights != null) v.lights.SetActive(!v.dark || v.gap < 26f);
+
+                if (Mathf.Abs(v.gap) < 4.8f && Mathf.Abs(v.x - CarX) < 1.8f)
+                {
+                    if (!oncoming)
+                    {
+                        // Dahinter bleibt man hängen; der Schlag kommt nur beim ersten Mal und nur mit Schwung.
+                        if (!v.hit && speed - pace > 5f) Crash("Aufgefahren. Mehr Abstand.");
+                        v.hit = true;
+                        speed = Mathf.Min(speed, pace);
+                        distance = Mathf.Min(distance, v.s - 4.8f);
+                    }
+                    else if (!v.hit)
+                    {
+                        v.hit = true;
+                        lateral = v.x + 2.1f - Lane;
+                        speed *= 0.3f;
+                        Crash("Scheiße. Der hat mich gestreift.");
+                    }
+                }
+                if (oncoming && !v.honked && v.gap > 4f && v.gap < 45f && CarX < 0.3f)
+                {
+                    v.honked = true;
+                    AudioManager.Play("hupe", 0.7f);
+                }
+                if (before > 0 && v.gap <= 0)
+                {
+                    AudioManager.Play("car_pass", 0.8f);
+                    if (!v.hit && !homeward && !string.IsNullOrEmpty(v.thought)) HUD.Instance.Think(v.thought, 4f);
+                }
+                if (v.gap > -40f && v.gap < 230f) continue;
+                v.done = true;
+                v.body.gameObject.SetActive(false);
+            }
         }
 
         /// <summary>Jemand steht auf der Fahrbahn. Wer anhält, zu dem kommt er.</summary>
@@ -183,13 +355,13 @@ namespace Nachtschicht
             if (!ghostThere)
             {
                 ghostThere = true;
-                ghostZ = 75f;
+                ghostS = distance + 75f;
                 ghost.gameObject.SetActive(true);
                 AudioManager.Play("sting", 0.6f);
             }
-            ghostZ -= Mathf.Max(speed, 1.4f) * dt;
-            ghost.localPosition = new Vector3(Lane, 0, ghostZ);
-            if (ghostZ > 2.4f) return;
+            ghostS -= Mathf.Max(0, 1.4f - speed) * dt;
+            Put(ghost, ghostS, Lane, true);
+            if (ghostS - distance > 2.4f) return;
 
             bool hit = Mathf.Abs(lateral) < 1.25f;
             if (hit)

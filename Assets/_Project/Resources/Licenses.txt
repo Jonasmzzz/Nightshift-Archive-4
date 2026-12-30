@@ -481,3 +481,7 @@ Models, textures and panoramas from polyhaven.com, released under CC0 (public do
 Car model and textures by Bricchi Games (bricchi-games.itch.io/retro-car-with-interior),
 licensed under Creative Commons Attribution 4.0 (creativecommons.org/licenses/by/4.0/).
 The materials were adjusted for this game.
+
+## PSX Style Cars (delivery van, traffic cars, car horn)
+GGBotNet · https://ggbot.itch.io/psx-style-cars
+CC0 1.0 Universal (public domain)

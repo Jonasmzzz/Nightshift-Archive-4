@@ -53,6 +53,55 @@ namespace Nachtschicht.EditorTools
             return car;
         }
 
+        // ---- "PSX Style Cars" von GGBot (CC0): Lieferwagen und der Verkehr unterwegs ----
+
+        const string PsxFolder = Root + "/ThirdParty/GGBot/PSXCars";
+
+        /// <summary>Ein Wagen aus dem Paket, mittig auf den Rädern stehend, vorn +Z.</summary>
+        static Transform PsxCar(Transform parent, Vector3 ground, float yaw, string model, string skin)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PsxFolder}/{model}.obj");
+            var mesh = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            PrefabUtility.UnpackPrefabInstance(mesh, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            var paint = Mat("Psx_" + skin, "#a4a6aa", 0.4f, metallic: 0.15f);
+            paint.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{PsxFolder}/{skin}.png"));
+            EditorUtility.SetDirty(paint);
+            foreach (var renderer in mesh.GetComponentsInChildren<Renderer>())
+                renderer.sharedMaterials = renderer.sharedMaterials.Select(_ => paint).ToArray();
+
+            var car = Group(model == "Car8" ? "Kastenwagen" : "Fremder Wagen", parent);
+            mesh.transform.localScale = Vector3.one * (model == "Car8" ? 0.78f : 0.73f);
+            mesh.transform.position = Vector3.zero;
+            var bounds = BoundsOf(mesh);
+            car.position = ground;
+            mesh.transform.position = ground - new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
+            mesh.transform.SetParent(car, true);
+            car.rotation = Quaternion.Euler(0, yaw, 0);
+            return car;
+        }
+
+        /// <summary>Der weiße Kastenwagen (5,4 m lang).</summary>
+        static Transform Van(Transform parent, Vector3 ground, float yaw, bool solid)
+        {
+            var van = PsxCar(parent, ground, yaw, "Car8", "Car8");
+            if (solid) CarBlock(van, "Rumpf", new Vector3(0, 1.3f, 0), new Vector3(2.4f, 2.2f, 5.35f));
+            return van;
+        }
+
+        /// <summary>Zwei leuchtende Lampen an einem Wagen, z vom Wagenmittelpunkt aus.</summary>
+        static GameObject CarLamps(Transform car, float half, float y, float z, Material material, string name = "Licht")
+        {
+            var lamps = new GameObject(name).transform;
+            lamps.SetParent(car, false);
+            foreach (float x in new[] { -half, half })
+            {
+                var lamp = Box("Lampe", lamps, car.TransformPoint(new Vector3(x, y, z)), new Vector3(0.24f, 0.13f, 0.04f),
+                    material, false, 0.05f);
+                lamp.transform.rotation = car.rotation;
+            }
+            return lamps.gameObject;
+        }
+
         static void CarBlock(Transform car, string name, Vector3 local, Vector3 size)
         {
             var block = new GameObject(name);

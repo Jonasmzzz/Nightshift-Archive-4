@@ -1629,3 +1629,8 @@ Neu:  ______________________	New:  ______________________
 Unterschrift:	Signed:
 Bisher:	Previous:
 Neu:	New:
+Warnblinker. Die Fahrertür steht offen. Niemand da.	Hazard lights. The driver's door is open. Nobody there.
+Verdammt. Die Absperrung.	Damn. The barrier.
+Scheiße. Der hat mich gestreift.	Shit. He clipped me.
+Aufgefahren. Mehr Abstand.	Ran into him. Keep your distance.
+Ein weißer Transporter. Ohne Licht.	A white van. No lights.

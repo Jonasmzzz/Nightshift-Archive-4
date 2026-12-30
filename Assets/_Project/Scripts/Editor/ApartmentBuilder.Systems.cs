@@ -103,6 +103,10 @@ namespace Nachtschicht.EditorTools
             story.mailsJson = Json("mails");
             story.chatsJson = Json("chats");
             var audio = game.AddComponent<AudioManager>();
+            audio.overrides = new[]
+            {
+                new AudioManager.Override { id = "hupe", clip = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>(PsxFolder + "/Car_Horn.ogg") }
+            };
             audio.anchors = new[]
             {
                 Anchor(game.transform, "door", new Vector3(1.4f, 1.2f, -3.9f)),

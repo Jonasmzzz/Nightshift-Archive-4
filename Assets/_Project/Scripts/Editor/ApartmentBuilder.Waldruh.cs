@@ -285,20 +285,14 @@ namespace Nachtschicht.EditorTools
 
             // Der Wagen hinter dem Haus taucht erst auf, wenn alles zufällt.
             var van = When("Lieferwagen", "abriegelung");
-            var white = Mat("Waldruh_Wagen", "#9ba3a0", 0.55f);
-            Box("Kasten", van, W(-0.4f, 1.25f, 18.2f), new Vector3(3.2f, 1.7f, 1.9f), white, true, 0.12f);
-            Box("Haus", van, W(1.75f, 0.95f, 18.2f), new Vector3(1.1f, 1.1f, 1.85f), white, true, 0.25f);
-            foreach (float x in new[] { -1.5f, 1.6f })
-            foreach (float z in new[] { 17.25f, 19.15f })
-                Box("Rad", van, W(x, 0.34f, z), new Vector3(0.66f, 0.66f, 0.22f), black, false, 0.3f);
-            foreach (float z in new[] { 17.6f, 18.8f })
-                Box("Ruecklicht", van, W(-2.02f, 0.85f, z), new Vector3(0.04f, 0.14f, 0.22f),
-                    Mat("Waldruh_Ruecklicht", "#ff2a1c", emission: new Color(3f, 0.2f, 0.15f)), false, 0.02f);
+            var parked = Van(van, W(0.1f, 0, 18.2f), 90, true);
+            CarLamps(parked, 0.82f, 0.85f, -2.555f,
+                Mat("Waldruh_Ruecklicht", "#ff2a1c", emission: new Color(3f, 0.2f, 0.15f)), "Ruecklicht");
             var side_ = new GameObject("Einstieg");
             side_.transform.SetParent(van, true);
-            side_.transform.position = W(1.4f, 1.1f, 17.2f);
+            side_.transform.position = W(1.4f, 1.1f, 16.86f);
             Spot(side_, new Vector3(1.2f, 1.6f, 0.2f), "lieferwagen", "Einsteigen", "ausgang_sendeturm");
-            Glow(van, W(-2.4f, 1.0f, 18.2f), "#ff3020", 1.2f, 4f);
+            Glow(van, W(-3.0f, 1.0f, 18.2f), "#ff3020", 1.2f, 4f);
 
             // Wald aus gezackten Fichten
             var bark = Mat("Fahrt_Stamm", "#1d1713", 0.05f);

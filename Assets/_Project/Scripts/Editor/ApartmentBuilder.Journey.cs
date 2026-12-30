@@ -262,6 +262,50 @@ namespace Nachtschicht.EditorTools
             return beam;
         }
 
+        /// <summary>Wer einem unterwegs begegnet. Negatives Tempo: Er kommt entgegen.</summary>
+        static DriveSequence.Vehicle[] BuildTraffic(Transform world, Vector3 o, Material glare)
+        {
+            var tail = Mat("Fahrt_Ruecklicht", "#ff2a1c", emission: new Color(3.5f, 0.25f, 0.18f));
+            var list = new List<DriveSequence.Vehicle>();
+
+            DriveSequence.Vehicle Add(float trigger, float speed, string model, string skin, float ahead = 150f)
+            {
+                var car = model == "Limousine"
+                    ? RetroCar(world, o, 0, skin, true, false)
+                    : PsxCar(world, o, 0, model, skin);
+                car.name = "Verkehr " + list.Count;
+                var size = BoundsOf(car.gameObject); // Bug und Heck am Modell abgemessen
+                float front = size.max.z - o.z - 0.03f, back = size.min.z - o.z + 0.03f;
+                if (model == "Car8") (front, back) = (2.57f, -2.555f); // die Stoßstangen stehen weiter vor
+                float side = model == "Car8" ? 0.82f : 0.62f, height = model == "Car8" ? 0.9f : 0.72f;
+                var lights = CarLamps(car, side, height, front, glare);
+                var beam = SpotLight("Fernlicht", lights.transform, o + new Vector3(0, 0.9f, front + 0.15f), new Vector3(5, 0, 0),
+                    "#fff0d0", 60f, 30f, 70, false);
+                CarLamps(car, side, height, back, tail, "Ruecklicht");
+                var vehicle = new DriveSequence.Vehicle
+                {
+                    body = car, trigger = trigger, speed = speed, ahead = ahead, lights = lights, thought = ""
+                };
+                car.gameObject.SetActive(false);
+                list.Add(vehicle);
+                return vehicle;
+            }
+
+            Add(70, -13f, "Car3", "car3_red", 130f);
+            Add(250, -18f, "Car", "car_gray");
+            Add(520, -17f, "Car4", "car4_grey");
+            // Ein Langsamer vor einem, der irgendwann rechts ranfährt.
+            Add(720, 11f, "Car8", "Car8_grey", 70f);
+            Add(880, -20f, "Limousine", "Blue");
+            var dark = Add(1120, -14f, "Car8", "Car8", 140f);
+            dark.dark = true;
+            dark.thought = "Ein weißer Transporter. Ohne Licht.";
+            Add(1290, -16f, "Car3", "car3");
+            Add(1560, -17f, "Car8", "Car8_mail");
+            Add(1900, -19f, "Car", "car_blue");
+            return list.ToArray();
+        }
+
         static void BuildDrive(FirstPersonController player, Transform arrival)
         {
             var o = DriveOrigin;
@@ -327,68 +371,23 @@ namespace Nachtschicht.EditorTools
 
             foreach (float s in new[] { -1f, 1f })
                 SpotLight("Scheinwerfer", car, P(0.09f + s * 0.62f, 0.75f, 2.2f), new Vector3(4, s * 3, 0), "#ffe6bd", 220f, 60f, 62, false);
+            // Breit und schwach, damit man am Rand Bäume und Häuser erkennt.
+            SpotLight("Randlicht", car, P(0.09f, 1.6f, 2.3f), new Vector3(-2, 0, 0), "#d8ddf0", 90f, 38f, 130, false);
 
             // Die Landstraße
             var world = Group("Welt", stage);
             world.position = o;
-            var earth = Mat("Fahrt_Erde", "#0b0f0c", 0.02f);
-            var bark = Mat("Fahrt_Stamm", "#1d1713", 0.05f);
-            var leaves = Mat("Fahrt_Laub", "#0d1a14", 0.02f);
-            var post = Mat("Fahrt_Pfosten", "#c8cac4", 0.2f);
-            var reflector = Mat("Fahrt_Reflektor", "#ffb040", emission: new Color(2.2f, 1.2f, 0.2f));
-            var road = Mat("Fahrt_Asphalt", "#17191d", 0.62f);
-            Box("Fahrbahn", world, P(0, -0.1f, 70), new Vector3(7.6f, 0.2f, 220f), road, false, 0.001f);
-            Box("Erde", world, P(0, -0.17f, 70), new Vector3(120f, 0.2f, 220f), earth, false, 0.001f);
-            foreach (float x in new[] { -3.5f, 3.5f })
-                Box("Randlinie", world, P(x, 0.004f, 70), new Vector3(0.12f, 0.008f, 220f), outMarking, false, 0.001f);
-
-            var pieces = Group("Teile", world);
-            pieces.position = o;
-            for (float z = -28f; z < 170f; z += 8f)
-                Box("Mittelstrich", pieces, P(0, 0.006f, z), new Vector3(0.14f, 0.008f, 3f), outMarking, false, 0.001f);
-            for (float z = -29f; z < 170f; z += 12.5f)
-                foreach (float x in new[] { -4.5f, 4.5f })
-                {
-                    var holder = Group("Pfosten", pieces);
-                    holder.position = P(x, 0, z);
-                    Box("Stiel", holder, P(x, 0.5f, z), new Vector3(0.11f, 1f, 0.09f), post, false, 0.02f);
-                    Box("Reflektor", holder, P(x, 0.82f, z - 0.05f), new Vector3(0.06f, 0.14f, 0.012f), reflector, false, 0.004f);
-                }
-
-            var random = new System.Random(53);
-            var cone = MeshFactory.Lathe("fahrtbaum", new[]
-            {
-                new Vector2(0, 0), new Vector2(1f, 0.05f), new Vector2(0.55f, 0.9f), new Vector2(0.72f, 0.95f),
-                new Vector2(0.3f, 1.8f), new Vector2(0.42f, 1.85f), new Vector2(0, 2.7f)
-            }, 9);
-            for (int i = 0; i < 110; i++)
-            {
-                float x = (i % 2 == 0 ? -1 : 1) * (6.2f + (float)random.NextDouble() * (i % 3 == 0 ? 20f : 7f));
-                float z = -28f + (float)random.NextDouble() * 198f, size = 0.9f + (float)random.NextDouble() * 1.3f;
-                var tree = Group("Baum", pieces);
-                tree.position = P(x, 0, z);
-                Rod("Stamm", tree, P(x, 0, z), 0.12f * size, 1.4f * size, bark, 7);
-                var crown = Shape("Krone", tree, P(x, 1f * size, z), cone, leaves,
-                    Quaternion.Euler(0, (float)random.NextDouble() * 360f, 0));
-                crown.transform.localScale = Vector3.one * size * 1.25f;
-            }
-            for (float z = 10f; z < 170f; z += 50f)
-            {
-                var lamp = Group("Laterne", pieces);
-                lamp.position = P(4.9f, 0, z);
-                Rod("Mast", lamp, P(4.9f, 0, z), 0.07f, 5.2f, outIron, 8);
-                Box("Ausleger", lamp, P(4.4f, 5.2f, z), new Vector3(1.1f, 0.08f, 0.08f), outIron, false, 0.02f);
-                Box("Glas", lamp, P(3.95f, 5.12f, z), new Vector3(0.34f, 0.1f, 0.24f), outLampGlass, false, 0.04f);
-                PointLight("Licht", lamp, P(3.9f, 4.9f, z), "#ffb566", 30f, 13f);
-            }
+            var road = BuildRoad(world, o);
 
             // Wer hinter einem herfährt: nur zwei Scheinwerfer.
-            var follower = Group("Verfolger", stage);
+            var follower = Group("Verfolger", world);
             follower.position = o;
             var glare = Mat("Fahrt_Blendlicht", "#fff4d8", emission: new Color(7f, 6f, 4.5f));
             foreach (float x in new[] { -0.62f, 0.62f })
-                Box("Lampe", follower, P(x, 0.72f, -13f), new Vector3(0.22f, 0.13f, 0.05f), glare, false, 0.05f);
-            SpotLight("Fernlicht", follower, P(0, 0.9f, -12.8f), Vector3.zero, "#fff0d0", 90f, 24f, 50, false);
+                Box("Lampe", follower, P(x, 0.72f, 0), new Vector3(0.22f, 0.13f, 0.05f), glare, false, 0.05f);
+            SpotLight("Fernlicht", follower, P(0, 0.9f, 0.2f), Vector3.zero, "#fff0d0", 90f, 24f, 50, false);
+
+            var traffic = BuildTraffic(world, o, glare);
 
             var ghost = Character(world, Figur.Aussendienst, P(1.75f, 0, 60f), 180);
             ghost.name = "Mann auf der Strasse";
@@ -404,7 +403,10 @@ namespace Nachtschicht.EditorTools
             control.stage = stage;
             control.seat = seat;
             control.world = world;
-            control.pieces = pieces;
+            control.chunks = road.chunks;
+            control.blinkers = road.blinkers.ToArray();
+            control.obstacles = road.obstacles.ToArray();
+            control.vehicles = traffic;
             control.wheel = wheel;
             control.wipers = wipers.ToArray();
             control.follower = follower;
