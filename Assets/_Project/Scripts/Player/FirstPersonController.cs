@@ -130,18 +130,33 @@ namespace Nachtschicht
                 var at = transform.position;
                 bool stone = at.x > 700f ? at.z < 0 || at.z > 14f || at.y < -1f // Haus Waldruh: drinnen Dielen
                     : at.z < -4.1f || at.z > 2.4f || at.y < -1f || at.x > 100f || at.x < -1.75f;
-                AudioManager.Play("step" + Random.Range(0, 4), stone ? 0.34f : 0.2f, stone ? pitch * 1.25f : pitch);
+                string ground = Ground(at, stone);
+                AudioManager.Play(ground, ground == "schnee" ? 0.36f : ground == "stein" ? 0.32f : 0.28f, pitch);
                 // Nicht bei jedem Schritt knarrt eine Diele: in der Wohnung oft, im Haus Waldruh nur
                 // ab und zu, an den anderen Orten (Schnee, Deck, Kino) gar nicht.
                 float squeak = stone || at.x > 1200f ? 0f : at.x > 700f ? 0.06f : 0.55f;
                 if (Random.value < squeak)
-                    AudioManager.Play("knarz" + Random.Range(0, 6), Random.Range(0.14f, 0.28f), pitch);
+                    AudioManager.Play("knarz", Random.Range(0.2f, 0.36f), pitch);
             }
 
             float amount = GameSettings.HeadBob.On ? bobAmplitude : 0;
             float y = Mathf.Sin(bobPhase * Mathf.PI * 2f) * amount;
             float x = Mathf.Sin(bobPhase * Mathf.PI) * amount * 0.5f;
             cam.localPosition = cameraRest + new Vector3(x, y, 0);
+        }
+
+        /// <summary>Welche Aufnahme zum Boden passt: Holz ("step"), Stein und Stahl ("stein") oder Schnee.</summary>
+        static string Ground(Vector3 at, bool stone)
+        {
+            if (at.x > 4200f) return "step"; // Kino: Bühnenbretter
+            if (at.x > 2400f) return "stein"; // Überfahrt
+            if (at.x <= 1200f) return stone ? "stein" : "step";
+            // Sendeturm: draußen Schnee, in den Gebäuden und auf dem Mast Beton und Stahl.
+            float x = at.x - 1600f, z = at.z;
+            bool Inside(float x0, float x1, float z0, float z1) => x > x0 && x < x1 && z > z0 && z < z1;
+            bool hard = Inside(-13, -4, 82, 100) || Inside(-3, 5, 100, 108) || Inside(-12, -5, 68, 76)
+                        || Inside(6, 12, 66, 73) || (at.y > 1.5f && Inside(0, 10, 86, 100));
+            return hard ? "stein" : "schnee";
         }
     }
 }

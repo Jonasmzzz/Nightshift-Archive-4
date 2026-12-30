@@ -56,7 +56,8 @@ namespace Nachtschicht
                 case "mail": return Clip(id, Tones(0.6f, (660f, 0f), (990f, 0.14f)));
                 case "knock": return Clip(id, Knock(rng, variant));
                 case "steps_hall": return Clip(id, HallSteps(rng));
-                case "door_lock": return Clip(id, Clicks(rng, 0.45f, 0f, 0.16f));
+                case "door_lock":
+                case "lever": return Clip(id, Clicks(rng, 0.45f, 0f, 0.16f)); // "lever": Hebel, Riegel, Ventile
                 case "switch": return Clip(id, Clicks(rng, 0.1f, 0f));
                 case "click": return Clip(id, Clicks(rng, 0.05f, 0f), 0.4f);
                 case "key": return Clip(id, Step(rng, 0.045f, 0.5f), 0.5f);

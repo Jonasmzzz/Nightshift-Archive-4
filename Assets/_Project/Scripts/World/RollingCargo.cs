@@ -39,7 +39,7 @@ namespace Nachtschicht
             if (amount > 0 && amount < 1) return;
             direction = -direction;
             timer = 0;
-            AudioManager.PlayAt("door_lock", at, 1f);
+            AudioManager.PlayAt("lever", at, 1f);
         }
     }
 }

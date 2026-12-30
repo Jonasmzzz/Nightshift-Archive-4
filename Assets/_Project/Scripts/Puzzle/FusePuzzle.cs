@@ -48,7 +48,7 @@ namespace Nachtschicht
             if (fuses[socket].activeSelf) return;
             if (Placed >= Carried)
             {
-                AudioManager.PlayAt("door_lock", lever.position, 0.4f);
+                AudioManager.PlayAt("lever", lever.position, 0.4f);
                 HUD.Instance.Think("Dafür fehlt mir noch eine Sicherung.", 3f);
                 return;
             }
@@ -60,7 +60,7 @@ namespace Nachtschicht
         {
             if (Placed < fuses.Length)
             {
-                AudioManager.PlayAt("door_lock", lever.position, 0.5f);
+                AudioManager.PlayAt("lever", lever.position, 0.5f);
                 HUD.Instance.Think("Ohne alle drei Sicherungen tut sich nichts.", 3f);
                 return;
             }

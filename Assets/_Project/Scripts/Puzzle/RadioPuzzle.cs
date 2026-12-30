@@ -71,7 +71,15 @@ namespace Nachtschicht
 
         protected override void Released(PuzzlePart part) => tuning = false;
 
-        void Set(float value) => frequency = Mathf.Clamp(value, low, high);
+        float quietSince;
+
+        void Set(float value)
+        {
+            // Es knackt, wenn man neu zu drehen anfängt, nicht bei jedem Rastschritt.
+            if (Time.time > quietSince) AudioManager.PlayAt("funk", transform.position, 0.7f);
+            quietSince = Time.time + 1.5f;
+            frequency = Mathf.Clamp(value, low, high);
+        }
 
         protected override void Tick(Mouse mouse)
         {

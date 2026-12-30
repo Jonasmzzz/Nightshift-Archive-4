@@ -1372,7 +1372,7 @@
       "on": "flag",
       "target": "torOffen",
       "actions": [
-        {"type": "sound", "id": "door_lock"},
+        {"type": "sound", "id": "lever"},
         {"type": "wait", "value": 1},
         {"type": "objective", "text": "Rein."},
         {"type": "checkpoint"}
@@ -1671,7 +1671,7 @@
       "target": "mast3",
       "actions": [
         {"type": "music", "id": "off"},
-        {"type": "sound", "id": "door_lock"},
+        {"type": "sound", "id": "lever"},
         {"type": "checkpoint"},
         {"type": "thought", "text": "Der Mast ist still. Unten schlägt eine Tür.", "value": 5},
         {"type": "objective", "text": "Sie ist ins Studio."}
@@ -1682,6 +1682,7 @@
       "on": "flag",
       "target": "studioZu",
       "actions": [
+        {"type": "sound", "id": "door_slam"},
         {"type": "wait", "value": 1},
         {"type": "thought", "text": "Sie schlägt nicht gegen die Tür. Sie setzt sich nur anders hin.", "value": 5},
         {"type": "wait", "value": 6},

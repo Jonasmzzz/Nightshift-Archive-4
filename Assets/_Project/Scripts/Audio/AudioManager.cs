@@ -57,14 +57,34 @@ namespace Nachtschicht
 
         readonly Dictionary<string, int> lastVariant = new Dictionary<string, int>();
 
+        readonly Dictionary<string, int> recorded = new Dictionary<string, int>();
+
+        /// <summary>
+        /// Echte Aufnahmen liegen als "Resources/Sounds/&lt;id&gt;_&lt;Nummer&gt;" und gehen dem erzeugten Ton vor.
+        /// </summary>
+        int Recorded(string id)
+        {
+            if (recorded.TryGetValue(id, out int count)) return count;
+            while (Resources.Load<AudioClip>("Sounds/" + id + "_" + count) != null) count++;
+            return recorded[id] = count;
+        }
+
+        int Versions(string id)
+        {
+            if (overrides != null && Array.Exists(overrides, o => o.id == id)) return 0;
+            int count = Recorded(id);
+            if (count > 0) return count;
+            return Variants.TryGetValue(id, out count) ? count : 0;
+        }
+
         /// <summary>Zufällige Fassung, nie dieselbe wie beim letzten Mal.</summary>
         string Vary(string id)
         {
-            if (!Variants.TryGetValue(id, out int count) || (overrides != null && Array.Exists(overrides, o => o.id == id)))
-                return id;
+            int count = Versions(id);
+            if (count == 0) return id;
             int last = lastVariant.TryGetValue(id, out var known) ? known : -1;
-            int next = UnityEngine.Random.Range(0, last < 0 ? count : count - 1);
-            if (last >= 0 && next >= last) next++;
+            int next = count == 1 ? 0 : UnityEngine.Random.Range(0, last < 0 ? count : count - 1);
+            if (count > 1 && last >= 0 && next >= last) next++;
             lastVariant[id] = next;
             return id + "~" + next;
         }
@@ -90,7 +110,7 @@ namespace Nachtschicht
         {
             var ids = new List<string> { "music_tension", "music_dread", "music_panic", "music_heart", "riser" };
             foreach (var pair in Variants)
-                for (int i = 0; i < pair.Value; i++) ids.Add(pair.Key + "~" + i);
+                for (int i = 0; i < Versions(pair.Key); i++) ids.Add(pair.Key + "~" + i);
             foreach (var id in ids)
             {
                 Get(id);
@@ -129,7 +149,8 @@ namespace Nachtschicht
                 foreach (var o in overrides)
                     if (o.id == id && o.clip != null)
                         return clips[id] = o.clip;
-            return clips[id] = ProceduralAudio.Create(id);
+            var file = Resources.Load<AudioClip>("Sounds/" + id.Replace('~', '_'));
+            return clips[id] = file != null ? file : ProceduralAudio.Create(id);
         }
 
         public static void Play(string id, float volume = 1f, float pitch = 1f)

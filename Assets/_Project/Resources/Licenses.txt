@@ -44,6 +44,14 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
+## BigSoundBank
+
+Sound recordings (doors, lock, keys, knocking, floor, footsteps, glass, generator, radio),
+cut into short clips for this game.
+Recorded by Joseph SARDIN; "Creaking Door #2" by Joseph SARDIN & Axeline T.,
+"Man Footsteps on the Wooden Floor" by DavidGreck, "Crackling Radio #2" by DenisChardonnet.
+CC0 1.0 Universal (public domain) - https://bigsoundbank.com
+
 ## Phosphor Icons
 
 Icons on the computer and the phone.
