@@ -1961,3 +1961,42 @@ Wallets übrig: {0}	Wallets left: {0}
 Die Leitung muss abkühlen. Neue Verbindung in {0} Sekunden.	The line has to cool down. New connection in {0} seconds.
 Foto anklicken: groß ansehen	Click a photo to enlarge it
 Klicken: zurück zur Wand	Click: back to the wall
+Akt 1	Act 1
+Schichtbeginn	Start of shift
+Das Klopfen	The knocking
+Akt 2	Act 2
+Die neue Datei	The new file
+Der Nachlass (Stapel 05)	The estate (batch 05)
+Akt 3	Act 3
+Unbekannte Nummer	Unknown number
+Stromausfall	Power cut
+_system_backup ist offen	_system_backup is open
+Aufbruch	Setting out
+Der Hausmeister	The caretaker
+Die Fahrt	The drive
+Waldruh	Waldruh
+Am Gatter	At the gate
+Im Haus	Inside the house
+Strom ist da	Power is back
+Obergeschoss	Upper floor
+Die Regie	The control room
+Abriegelung	Lockdown
+Sendeturm	Radio tower
+Ankunft	Arrival
+Strom läuft	Power running
+Die Jagd	The chase
+Überfahrt	Crossing
+Aufwachen	Waking up
+An Deck	On deck
+Laderaum	Cargo hold
+Maschinenraum	Engine room
+Brücke	Bridge
+Kino	Cinema
+Abholung	Pick-up
+Bühne	Stage
+Garderobe	Dressing room
+Unterbühne	Under the stage
+Foyer	Foyer
+Vorführraum	Projection room
+TEST	TEST
+Zum Ausprobieren. Dein Spielstand bleibt unverändert.	For trying things out. Your save stays untouched.

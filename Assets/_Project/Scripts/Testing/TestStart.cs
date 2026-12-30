@@ -1,5 +1,4 @@
-#if UNITY_EDITOR
-// Nur im Unity-Editor: Diese Datei ist im fertigen Spiel nicht enthalten.
+// Auch im fertigen Spiel enthalten (Wunsch vom 30.12.).
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -7,7 +6,7 @@ using UnityEngine;
 namespace Nachtschicht
 {
     /// <summary>
-    /// Testmenü "Start wählen". Spielt die Geschichte bis zur gewählten Stelle im Schnelldurchlauf nach
+    /// Testmenü "Start wählen" im Hauptmenü. Spielt die Geschichte bis zur gewählten Stelle im Schnelldurchlauf nach
     /// (Flags, Mails, Chats, markierte Dateien) und baut daraus einen Spielstand. Das Ereignis an der
     /// Stelle selbst läuft dann ganz normal ab. Ändert sich story.json, ändern sich die Startpunkte mit.
     /// </summary>
@@ -465,4 +464,3 @@ namespace Nachtschicht
         }
     }
 }
-#endif

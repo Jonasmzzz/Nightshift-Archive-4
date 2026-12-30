@@ -190,18 +190,14 @@ namespace Nachtschicht
         void NewShift()
         {
             if (starting) return;
-#if UNITY_EDITOR
             SaveSystem.TestRun = false;
-#endif
             if (SaveSystem.HasSave) ShowConfirm(true);
             else Begin(null);
         }
 
         void Continue()
         {
-#if UNITY_EDITOR
             SaveSystem.TestRun = false;
-#endif
             var save = SaveSystem.Load();
             if (!starting && save != null) Begin(save);
         }
@@ -446,9 +442,7 @@ namespace Nachtschicht
             });
             GameSettings.Changed += () => language.text = "<u>" + Spoken() + "</u>";
             Link(root, "Lizenzen", 1, 0, -340, 30, 180, () => ShowLicenses(true));
-#if UNITY_EDITOR
             BuildTestPanel(root);
-#endif
         }
 
         /// <summary>Kopf jeder Menüseite: Schatten von links, Titel mit Bildstörungen, rote Zeile.</summary>
@@ -509,8 +503,7 @@ namespace Nachtschicht
             return $"Es ist {time}. Deine Schicht fängt gleich an.";
         }
 
-#if UNITY_EDITOR
-        /// <summary>Nur im Editor: an beliebiger Stelle der Geschichte einsteigen.</summary>
+        /// <summary>An beliebiger Stelle der Geschichte einsteigen.</summary>
         void BuildTestPanel(Transform root)
         {
             var box = UIFactory.Panel("Testmenue", root, PanelColor).Rounded(14);
@@ -529,7 +522,7 @@ namespace Nachtschicht
 
             var title = UIFactory.Text(box.transform, "<b>TEST: Start wählen</b>", 27, Accent, TextAlignmentOptions.Center);
             title.rectTransform.Place(0.5f, 1, 0, -16, 480, 40);
-            var note = UIFactory.Text(box.transform, "Nur im Editor. Dein Spielstand bleibt unverändert.", 17, Muted,
+            var note = UIFactory.Text(box.transform, "Zum Ausprobieren. Dein Spielstand bleibt unverändert.", 17, Muted,
                 TextAlignmentOptions.Center);
             note.rectTransform.Place(0.5f, 1, 0, -56, 480, 30);
 
@@ -545,7 +538,6 @@ namespace Nachtschicht
                 ((RectTransform)button.transform).Place(0.5f, 1, i < rows ? -244 : 244, -100 - i % rows * 54, 470, 46);
             }
         }
-#endif
 
         void BuildPauseMenu()
         {
@@ -575,14 +567,12 @@ namespace Nachtschicht
                 TextAlignmentOptions.BottomLeft);
             saved.rectTransform.Place(0, 0, 98, 76, 900, 26);
             Footer(root, "Pfeiltasten und Enter  ·  ESC weiter");
-#if UNITY_EDITOR
             Link(root, "Test: anderen Start wählen", 1, 1, -30, -20, 330, () =>
             {
                 GameSettings.Save();
                 SaveGame.Instance.Save();
                 GameSession.Restart();
             });
-#endif
         }
 
         /// <summary>Rückfrage, bevor "Neue Schicht" den Spielstand überschreibt.</summary>

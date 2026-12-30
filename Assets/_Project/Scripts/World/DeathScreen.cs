@@ -32,12 +32,8 @@ namespace Nachtschicht
             next.enabled = true;
             while (!Pressed()) yield return null;
 
-#if UNITY_EDITOR
             // Testläufe haben keinen eigenen Spielstand: dann nur zurück ins Menü.
             GameSession.ContinueOnLoad = !SaveSystem.TestRun;
-#else
-            GameSession.ContinueOnLoad = true;
-#endif
             GameSession.Restart();
         }
 

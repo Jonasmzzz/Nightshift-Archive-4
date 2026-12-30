@@ -209,9 +209,7 @@ namespace Nachtschicht
             string line = $"{Chapters[at].chapter}: {Clock(PlaySeconds - chapterStart)} (gesamt {Clock(PlaySeconds)})";
             chapterStart = PlaySeconds;
             Debug.Log("[Zeit] " + line);
-#if UNITY_EDITOR
             if (SaveSystem.TestRun) return;
-#endif
             try
             {
                 System.IO.File.AppendAllText(System.IO.Path.Combine(Application.persistentDataPath, "zeiten.txt"),
