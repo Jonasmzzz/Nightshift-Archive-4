@@ -67,7 +67,9 @@ namespace Nachtschicht
         public static readonly Option FrameCap = new Option("fpsCap", 0, -1, 1000);     // 0 = wie der Bildschirm, -1 = frei
         public static readonly Option ShowFps = new Option("showFps", 0);
         public static readonly Option Hdr = new Option("hdr", 0);
-        public static readonly Option HdrBrightness = new Option("hdrNits", 200, 100, 400);
+        public static readonly Option HdrPeak = new Option("hdrPeak", 0, 0, 4000);      // 0 = was der Bildschirm meldet
+        public static readonly Option HdrGame = new Option("hdrGame", 203, 80, 500);     // Nits von Weiß im Spiel
+        public static readonly Option HdrUi = new Option("hdrUi", 203, 80, 400);         // Nits von Weiß in Menüs und Anzeigen
 
         // Grafik
         public static readonly Option Upscaling = new Option("upscaler", 0, 0, 2);        // 0 aus, 2 FSR
@@ -94,7 +96,7 @@ namespace Nachtschicht
         {
             Master, Ambience, Effects, Tension, Music, BackgroundPause,
             Language, MouseSensitivity, InvertY, HeadBob, FieldOfView, RunToggle, Crosshair, Hints, Objective, CalmLight,
-            WindowMode, Width, Height, RefreshRate, VSync, FrameCap, ShowFps, Hdr, HdrBrightness,
+            WindowMode, Width, Height, RefreshRate, VSync, FrameCap, ShowFps, Hdr, HdrPeak, HdrGame, HdrUi,
             Upscaling, UpscaleLevel, RenderScale, AntiAliasing, Shadows, AmbientOcclusion, Bloom, Anisotropic, MotionBlur,
             Brightness, Contrast, Retro, Vhs, FilmGrain, Vignette, Aberration, Scanlines
         };

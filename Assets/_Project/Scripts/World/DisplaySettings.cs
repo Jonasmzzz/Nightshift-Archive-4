@@ -18,6 +18,9 @@ namespace Nachtschicht
         ChromaticAberration aberration;
         MotionBlur motionBlur;
         Bloom bloom;
+        Tonemapping tonemapping;
+        RetroPass calibration;   // Testbild der HDR-Kalibrierung, gleicher Weg wie der Retro-Filter
+        bool hdrWas;
         float baseExposure, baseContrast, baseGrain, baseVignette;
 
         ScriptableRendererFeature occlusion;
@@ -52,6 +55,7 @@ namespace Nachtschicht
             if (profile.TryGet(out vignette)) baseVignette = vignette.intensity.value;
             profile.TryGet(out aberration);
             profile.TryGet(out motionBlur);
+            profile.TryGet(out tonemapping);
 
             foreach (var light in FindObjectsByType<Light>()) shadows[light] = light.shadows;
 
@@ -68,6 +72,8 @@ namespace Nachtschicht
 
             var shader = Resources.Load<Shader>("Shaders/NsRetro");
             if (shader != null) retro = new RetroPass(new Material(shader) { hideFlags = HideFlags.HideAndDontSave });
+            var pattern = Resources.Load<Shader>("Shaders/NsHdrCal");
+            if (pattern != null) calibration = new RetroPass(new Material(pattern) { hideFlags = HideFlags.HideAndDontSave });
 
             var overlay = UIFactory.OverlayCanvas("FPS Canvas", 200, transform);
             fps = UIFactory.Text(overlay.transform, "", 18, new Color(0.75f, 0.95f, 0.7f, 0.85f), TextAlignmentOptions.TopRight);
@@ -89,12 +95,17 @@ namespace Nachtschicht
             if (occlusion != null) occlusion.SetActive(originalOcclusion);
             SetHdr(originalHdr);
             if (retro != null) Destroy(retro.material);
+            if (calibration != null) Destroy(calibration.material);
         }
 
         void Update()
         {
             // Am PC sitzend schwächer, sonst leidet die Schrift auf dem Bildschirm.
             retroAmount = Mathf.MoveTowards(retroAmount, GameState.Seated ? 0.3f : 1f, Time.unscaledDeltaTime * 2f);
+
+            // HDR schaltet erst ein paar Bilder später um (auch beim Wechsel des Monitors): dann nachziehen.
+            if (HdrActive != hdrWas) ApplyHdr();
+            fps.enabled = !HdrCalibration.Active;
 
             frames++;
             frameTime += Time.unscaledDeltaTime;
@@ -119,6 +130,18 @@ namespace Nachtschicht
                 upscaled = active;
             }
 
+            if (HdrCalibration.Active)
+            {
+                if (camera != mainCamera || calibration == null) return;
+                var test = calibration.material;
+                test.SetFloat("_NsStep", HdrCalibration.Step);
+                test.SetFloat("_NsPeak", PeakNits);
+                test.SetFloat("_NsGame", GameSettings.HdrGame.Value);
+                test.SetFloat("_NsAspect", camera.aspect);
+                camera.GetUniversalAdditionalCameraData().scriptableRenderer.EnqueuePass(calibration);
+                return;
+            }
+
             int style = Mathf.RoundToInt(GameSettings.Retro.Value);
             if (retro == null || style == 0) return;
             bool pixel = style == 2 && !GameState.Seated;
@@ -127,9 +150,55 @@ namespace Nachtschicht
             material.SetFloat("_NsLines", pixel ? 360 : 0);
             material.SetFloat("_NsLevels", pixel ? 26 : 44);
             material.SetFloat("_NsBleed", style == 1 ? 1 : 0);
-            material.SetFloat("_NsWhite", HDROutputSettings.main.available && HDROutputSettings.main.active
-                ? HDROutputSettings.main.paperWhiteNits : 1);
+            material.SetFloat("_NsWhite", HdrActive ? GameSettings.HdrGame.Value : 1);
             camera.GetUniversalAdditionalCameraData().scriptableRenderer.EnqueuePass(retro);
+        }
+
+        /// <summary>Das Bild geht gerade wirklich in HDR hinaus.</summary>
+        public static bool HdrActive => HDROutputSettings.main.available && HDROutputSettings.main.active;
+
+        /// <summary>Spitzenhelligkeit in Nits: selbst eingestellt, sonst was der Bildschirm meldet.</summary>
+        public static float PeakNits
+        {
+            get
+            {
+                float set = GameSettings.HdrPeak.Value;
+                if (set >= 400) return set;
+                float screen = HdrActive ? HDROutputSettings.main.maxToneMapLuminance : 0;
+                return screen >= 400 ? Mathf.Min(screen, 4000) : 1000;
+            }
+        }
+
+        /// <summary>
+        /// Helligkeit, Kontrast und die HDR-Werte. URP kennt nur ein "Papierweiß" für Menüs und Spiel zusammen:
+        /// Es bekommt den Menüwert, und die Belichtung hebt oder senkt das Spiel auf seinen eigenen.
+        /// Schwarz bleibt in HDR bei 0 Nits.
+        /// </summary>
+        void ApplyHdr()
+        {
+            bool hdr = hdrWas = HdrActive;
+            float game = GameSettings.HdrGame.Value, ui = GameSettings.HdrUi.Value;
+            if (color != null)
+            {
+                float contrast = baseContrast + GameSettings.Contrast.Value * 25f;
+                // Weniger als 0 würde in HDR das Schwarz anheben.
+                if (hdr) contrast = Mathf.Max(0, contrast);
+                // Der Kontrast rechnet nach der Belichtung: deshalb durch ihn teilen.
+                float shift = hdr ? Mathf.Log(game / ui, 2f) / (1f + contrast / 100f) : 0;
+                color.postExposure.Override(baseExposure + GameSettings.Brightness.Value * 0.9f + shift);
+                color.contrast.Override(contrast);
+            }
+            if (tonemapping != null)
+            {
+                tonemapping.detectPaperWhite.Override(false);
+                tonemapping.paperWhite.Override(ui);
+                tonemapping.detectBrightnessLimits.Override(false);
+                tonemapping.minNits.Override(0);
+                tonemapping.maxNits.Override(Mathf.Max(PeakNits, game));
+            }
+            // Dithering gegen Farbstreifen nur ohne HDR: in HDR hätte es das Schwarz angehoben.
+            mainCamera.GetUniversalAdditionalCameraData().dithering = !hdr;
+            if (hdr) HDROutputSettings.main.paperWhiteNits = ui;
         }
 
         static void SetHdr(bool on)
@@ -140,11 +209,6 @@ namespace Nachtschicht
 
         void Apply()
         {
-            if (color != null)
-            {
-                color.postExposure.Override(baseExposure + GameSettings.Brightness.Value * 0.9f);
-                color.contrast.Override(baseContrast + GameSettings.Contrast.Value * 25f);
-            }
             if (grain != null) grain.intensity.Override(Mathf.Clamp01(baseGrain * GameSettings.FilmGrain.Value * 2f));
             if (vignette != null) vignette.intensity.Override(Mathf.Clamp01(baseVignette * GameSettings.Vignette.Value * 2f));
             if (aberration != null) aberration.active = GameSettings.Aberration.On;
@@ -177,8 +241,7 @@ namespace Nachtschicht
             DisplayModes.Apply();
 
             SetHdr(GameSettings.Hdr.On);
-            if (HDROutputSettings.main.available && HDROutputSettings.main.active)
-                HDROutputSettings.main.paperWhiteNits = GameSettings.HdrBrightness.Value;
+            ApplyHdr();
 
             if (!GameState.Seated && !GameState.Puzzle && !GameState.InMenu) mainCamera.fieldOfView = GameSettings.FieldOfView.Value;
         }

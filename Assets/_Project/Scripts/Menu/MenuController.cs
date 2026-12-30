@@ -26,13 +26,13 @@ namespace Nachtschicht
         static readonly Color ButtonColor = new Color(0.12f, 0.14f, 0.18f, 0.88f);
         static readonly Color PanelColor = new Color(0.055f, 0.066f, 0.09f, 0.97f);
 
-        static readonly string[] Tabs = { "Ton", "Spiel", "Tasten", "Anzeige", "Grafik", "Bild" };
+        static readonly string[] Tabs = { "Ton", "Spiel", "Tasten", "Anzeige", "Grafik", "Bild", "HDR" };
 
         Transform canvas;
         CanvasGroup mainMenu, pauseMenu, settings, confirm, licenses, cover;
         ScrollRect licenseScroll;
         RectTransform rows;
-        readonly TapeButton[] tabButtons = new TapeButton[6];
+        readonly TapeButton[] tabButtons = new TapeButton[7];
         TapeButton resumeTape;
         TextMeshProUGUI pauseNote;
         Image settingsDim;
@@ -256,6 +256,11 @@ namespace Nachtschicht
 
         bool Back()
         {
+            if (HdrCalibration.Active)
+            {
+                calibration.Close();
+                return true;
+            }
             if (listening >= 0)
             {
                 listening = -1;
@@ -655,7 +660,7 @@ namespace Nachtschicht
             for (int i = 0; i < Tabs.Length; i++)
             {
                 int index = i;
-                tabButtons[i] = MenuStyle.Tape(root, Tabs[i].ToUpper(), i, 96 + i * 206, -236, 196, 82, () =>
+                tabButtons[i] = MenuStyle.Tape(root, Tabs[i].ToUpper(), i, 96 + i * 188, -236, 178, 82, () =>
                 {
                     listening = -1;
                     ShowTab(index);
@@ -686,7 +691,8 @@ namespace Nachtschicht
             else if (index == 2) KeyRows();
             else if (index == 3) ScreenRows();
             else if (index == 4) GraphicsRows();
-            else PictureRows();
+            else if (index == 5) PictureRows();
+            else HdrRows();
         }
 
         static string Percent(float v) => Mathf.RoundToInt(v * 100) + " %";
@@ -782,13 +788,50 @@ namespace Nachtschicht
             Selector(row++, "Bildrate (ohne VSync)", capNames,
                 Mathf.Max(0, Array.IndexOf(caps, Mathf.RoundToInt(GameSettings.FrameCap.Value))), i => GameSettings.FrameCap.Value = caps[i]);
             ToggleRow(row++, "FPS anzeigen", GameSettings.ShowFps);
+        }
 
-            if (HDROutputSettings.main.available)
+        HdrCalibration calibration;
+
+        void HdrRows()
+        {
+            int row = 0;
+            if (!HDROutputSettings.main.available)
             {
-                ToggleRow(row++, "HDR", GameSettings.Hdr);
-                SliderRow(row++, "HDR-Helligkeit", GameSettings.HdrBrightness, v => Mathf.RoundToInt(v) + " nit");
+                Note(row, "HDR", "Bildschirm oder Windows ohne HDR");
+                return;
             }
-            else Note(row++, "HDR", "Bildschirm oder Windows ohne HDR");
+            string Nits(float v) => Mathf.RoundToInt(v) + " nit";
+            ToggleRow(row++, "HDR", GameSettings.Hdr);
+            SliderRow(row++, "Spitzenhelligkeit", GameSettings.HdrPeak, Nits, 400, DisplaySettings.PeakNits);
+            SliderRow(row++, "Spielhelligkeit", GameSettings.HdrGame, Nits);
+            SliderRow(row++, "Menühelligkeit", GameSettings.HdrUi, Nits);
+
+            var line = Row(row++, "Kalibrieren");
+            Button start = null;
+            start = Label(line, -16, 270, () =>
+            {
+                if (DisplaySettings.HdrActive) Calibrate();
+                else Paint(start, "ERST HDR AN", false);
+            });
+            Paint(start, "STARTEN", true);
+
+            var note = MenuStyle.Typed(rows, "Nur bei HDR. Standard für Spiel und Menü: 203 nit.\nOLED-Fernseher: Spiel-Modus mit HGIG einschalten.",
+                19, MenuStyle.Muted, TextAlignmentOptions.TopLeft);
+            note.rectTransform.Place(0, 1, 16, -row * RowHeight - 14, 860, 60);
+        }
+
+        /// <summary>Die Einstellungen machen dem Testbild Platz und kommen danach wieder.</summary>
+        void Calibrate()
+        {
+            if (calibration == null) calibration = gameObject.AddComponent<HdrCalibration>();
+            settings.alpha = 0;
+            settings.blocksRaycasts = false;
+            calibration.Open(() =>
+            {
+                settings.alpha = 1;
+                settings.blocksRaycasts = true;
+                ShowTab(tab);
+            });
         }
 
         /// <summary>Nach dem Wechsel des Monitors stimmen Auflösung und Hertz erst ein paar Bilder später.</summary>
@@ -913,12 +956,14 @@ namespace Nachtschicht
             return row;
         }
 
-        void SliderRow(int index, string label, GameSettings.Option option, Func<float, string> format)
+        void SliderRow(int index, string label, GameSettings.Option option, Func<float, string> format,
+            float? min = null, float? start = null)
         {
             var row = Row(index, label);
-            var value = MenuStyle.Hand(row, format(option.Value), 24, MenuStyle.PaperLit, TextAlignmentOptions.MidlineRight);
+            float now = start ?? option.Value;
+            var value = MenuStyle.Hand(row, format(now), 24, MenuStyle.PaperLit, TextAlignmentOptions.MidlineRight);
             value.rectTransform.Place(1, 0.5f, -16, 0, 110, 40);
-            var slider = UIFactory.Slider(row, option.min, option.max, option.Value, MenuStyle.Paper, v =>
+            var slider = UIFactory.Slider(row, min ?? option.min, option.max, now, MenuStyle.Paper, v =>
             {
                 option.Value = v;
                 value.text = format(v);

@@ -1937,3 +1937,21 @@ Er hat dich gesehen und war schneller. Geduckt und ohne Licht entdeckt er dich s
 Die Wache hat dich gesehen. Raus aus ihrem Licht, ducken, Lampe aus, nicht rennen.	The guard saw you. Stay out of their light, crouch, lamp off, don't run.
 Lukas hat dich gefunden. Er hört jeden Schritt, nur geschlichen bist du leise.	Lukas found you. He hears every step; you are only quiet when you sneak.
 Der Platzanweiser hat dich gesehen. Säulen und Vorhänge nutzen, ducken, Lampe aus.	The usher saw you. Use the pillars and curtains, crouch, lamp off.
+Spitzenhelligkeit	Peak brightness
+Spielhelligkeit	Game brightness
+Menühelligkeit	UI brightness
+Kalibrieren	Calibrate
+STARTEN	START
+ERST HDR AN	TURN HDR ON
+Nur bei HDR. Standard für Spiel und Menü: 203 nit.	HDR only. Default for game and UI: 203 nit.
+OLED-Fernseher: Spiel-Modus mit HGIG einschalten.	OLED TVs: use game mode with HGIG.
+Erhöhe den Wert, bis die Raute im hellen Feld gerade eben verschwindet.	Raise the value until the diamond in the bright field just disappears.
+Die dunklen Felder zeigen von links 0, 0,05, 0,2 und 1 Nit: Das erste muss unsichtbar bleiben.	The dark fields show 0, 0.05, 0.2 and 1 nit from the left: the first one must stay invisible.
+Das große Feld soll wirken wie ein Blatt Papier im Zimmer.	The large field should look like a sheet of paper in the room.
+Links die Menüs, rechts das Weiß im Spiel. So hell, dass du gut liest und nichts blendet.	Menus on the left, game white on the right. Bright enough to read, without glare.
+Menü und Hinweise	Menus and hints
+WENIGER	LESS
+MEHR	MORE
+A / D oder Mausrad	A / D or mouse wheel
+Weiter	Next
+ESC	ESC

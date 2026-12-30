@@ -16,7 +16,7 @@ namespace Nachtschicht
 
         void LateUpdate()
         {
-            bool sharp = seat.Focused && !GameState.InMenu;
+            bool sharp = seat.Focused && !GameState.InMenu && !HdrCalibration.Active;
             if (sharp) uiCamera.fieldOfView = mainCamera.fieldOfView;
             uiCamera.enabled = sharp;
             // Was nur im Livestream zu sehen ist, sieht man nie mit eigenen Augen.

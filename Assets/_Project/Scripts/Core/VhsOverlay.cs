@@ -8,6 +8,7 @@ namespace Nachtschicht
     {
         Canvas canvas;
         RawImage lines, noise;
+        Texture grain, darkGrain;
         RectTransform band;
         float nextGrain;
 
@@ -17,7 +18,9 @@ namespace Nachtschicht
             canvas = UIFactory.OverlayCanvas("VHS Canvas", 5, transform);
 
             lines = Layer("Zeilen", LineTexture(), new Color(1, 1, 1, 1));
-            noise = Layer("Rauschen", NoiseTexture(256), Color.white);
+            grain = NoiseTexture(256, true);
+            darkGrain = NoiseTexture(256, false);
+            noise = Layer("Rauschen", grain, Color.white);
 
             var strip = Layer("Streifen", Texture2D.whiteTexture, new Color(0.7f, 0.8f, 1f, 1f / 255f));
             band = strip.rectTransform;
@@ -28,9 +31,14 @@ namespace Nachtschicht
 
         void Update()
         {
-            bool on = GameSettings.Vhs.On;
+            bool on = GameSettings.Vhs.On && !HdrCalibration.Active;
             canvas.enabled = on;
             if (!on) return;
+
+            // In HDR keine hellen Körner und kein Streifen: Schwarz soll bei 0 Nits bleiben (OLED).
+            bool hdr = DisplaySettings.HdrActive;
+            noise.texture = hdr ? darkGrain : grain;
+            band.gameObject.SetActive(!hdr);
 
             lines.uvRect = new Rect(0, 0, 1, Screen.height / 4f);
 
@@ -63,7 +71,7 @@ namespace Nachtschicht
             return texture;
         }
 
-        static Texture2D NoiseTexture(int size)
+        static Texture2D NoiseTexture(int size, bool bright)
         {
             var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
                 { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Repeat };
@@ -73,7 +81,7 @@ namespace Nachtschicht
             // Farbraum schon 1/255 deutlich.
             for (int i = 0; i < pixels.Length; i++)
                 pixels[i] = random.Next(5) == 0
-                    ? new Color32(210, 220, 255, 1)
+                    ? new Color32(210, 220, 255, (byte)(bright ? 1 : 0))
                     : new Color32(0, 0, 0, (byte)random.Next(46));
             texture.SetPixels32(pixels);
             texture.Apply();
