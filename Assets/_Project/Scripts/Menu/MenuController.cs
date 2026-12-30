@@ -785,9 +785,15 @@ namespace Nachtschicht
         void HdrRows()
         {
             int row = 0;
+            // Ganz unten, was das Spiel sieht: davon ein Foto hilft, wenn HDR nicht erkannt wird.
+            var report = MenuStyle.Typed(rows, DisplaySettings.HdrReport(), 15, MenuStyle.Muted, TextAlignmentOptions.TopLeft);
+            report.rectTransform.Place(0, 1, 16, -500, 860, 26);
             if (!HDROutputSettings.main.available)
             {
-                Note(row, "HDR", "Bildschirm oder Windows ohne HDR");
+                Note(row++, "HDR", "Nicht erkannt");
+                var help = MenuStyle.Typed(rows, "In Windows bei den Anzeigeeinstellungen „HDR verwenden“ einschalten.\nDer HDR-Bildschirm muss in Windows der Hauptbildschirm sein.\nDanach das Spiel neu starten.",
+                    19, MenuStyle.Muted, TextAlignmentOptions.TopLeft);
+                help.rectTransform.Place(0, 1, 16, -row * RowHeight - 14, 860, 100);
                 return;
             }
             string Nits(float v) => Mathf.RoundToInt(v) + " nit";

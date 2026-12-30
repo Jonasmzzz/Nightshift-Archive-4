@@ -21,6 +21,8 @@ namespace Nachtschicht
         Tonemapping tonemapping;
         RetroPass calibration;   // Testbild der HDR-Kalibrierung, gleicher Weg wie der Retro-Filter
         bool hdrWas;
+        float nextHdrCheck;
+        string hdrReported;
         float baseExposure, baseContrast, baseGrain, baseVignette;
 
         ScriptableRendererFeature occlusion;
@@ -100,6 +102,15 @@ namespace Nachtschicht
 
         void Update()
         {
+            // HDR kann auch nach dem Start noch dazukommen (Schalter in Windows, anderer Bildschirm): nachfragen.
+            if (Time.unscaledTime >= nextHdrCheck)
+            {
+                nextHdrCheck = Time.unscaledTime + 2f;
+                SetHdr(GameSettings.Hdr.On);
+                var report = HdrReport();
+                if (report != hdrReported) Debug.Log("[HDR] " + (hdrReported = report));
+            }
+
             // Am PC sitzend schwächer, sonst leidet die Schrift auf dem Bildschirm.
             retroAmount = Mathf.MoveTowards(retroAmount, GameState.Seated ? 0.3f : 1f, Time.unscaledDeltaTime * 2f);
 
@@ -157,6 +168,16 @@ namespace Nachtschicht
         /// <summary>Das Bild geht gerade wirklich in HDR hinaus.</summary>
         public static bool HdrActive => HDROutputSettings.main.available && HDROutputSettings.main.active;
 
+        /// <summary>Was Unity über HDR weiß: steht im HDR-Reiter und im Player.log, zum Weitergeben bei Problemen.</summary>
+        public static string HdrReport()
+        {
+            var display = HDROutputSettings.main;
+            var screen = Screen.mainWindowDisplayInfo;
+            bool card = (SystemInfo.hdrDisplaySupportFlags & HDRDisplaySupportFlags.Supported) != 0;
+            return $"{SystemInfo.graphicsDeviceType} | GPU {(card ? 1 : 0)} | HDR {(display.available ? 1 : 0)}/{(HdrActive ? 1 : 0)} | " +
+                   $"{screen.name} {screen.width}x{screen.height} | {Display.displays.Length}";
+        }
+
         /// <summary>Spitzenhelligkeit in Nits: selbst eingestellt, sonst was der Bildschirm meldet.</summary>
         public static float PeakNits
         {
@@ -204,7 +225,7 @@ namespace Nachtschicht
         static void SetHdr(bool on)
         {
             var display = HDROutputSettings.main;
-            if (display.available && display.active != on) display.RequestHDRModeChange(on);
+            if (display.available && display.active != on && !display.HDRModeChangeRequested) display.RequestHDRModeChange(on);
         }
 
         void Apply()

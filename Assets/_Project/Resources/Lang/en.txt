@@ -2000,3 +2000,7 @@ Foyer	Foyer
 Vorführraum	Projection room
 TEST	TEST
 Zum Ausprobieren. Dein Spielstand bleibt unverändert.	For trying things out. Your save stays untouched.
+Nicht erkannt	Not detected
+In Windows bei den Anzeigeeinstellungen „HDR verwenden“ einschalten.	Turn on "Use HDR" in the Windows display settings.
+Der HDR-Bildschirm muss in Windows der Hauptbildschirm sein.	The HDR screen has to be the main display in Windows.
+Danach das Spiel neu starten.	Then restart the game.
