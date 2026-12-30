@@ -4,8 +4,8 @@ using UnityEngine;
 namespace Nachtschicht
 {
     /// <summary>
-    /// Unten rechts im Bild, was in der Leiste ausgewählt ist, von der Hand nur ein kleines Stück. Modelle baut
-    /// der Szenenbau (ApartmentBuilder.Hand) an die Kamera, hier wird nur gezeigt und bewegt.
+    /// Unten rechts im Bild, was in der Leiste ausgewählt ist. Die Modelle baut der Szenenbau
+    /// (ApartmentBuilder.HeldItem) an die Kamera, hier wird nur gezeigt und bewegt.
     /// </summary>
     public class HeldItem : MonoBehaviour
     {
@@ -13,13 +13,11 @@ namespace Nachtschicht
         public struct Entry
         {
             public string kind;      // Sorte wie in der Leiste
-            public GameObject hand;  // Haltung samt Arm
-            public GameObject item;  // das Ding darin
+            public GameObject item;
         }
 
         public Transform root;
         public Entry[] entries;
-        public Light fill;
 
         CharacterController body;
         Camera view;
@@ -32,11 +30,7 @@ namespace Nachtschicht
         {
             body = GetComponent<CharacterController>();
             view = root.GetComponentInParent<Camera>(true);
-            foreach (var entry in entries)
-            {
-                entry.hand.SetActive(false);
-                entry.item.SetActive(false);
-            }
+            foreach (var entry in entries) entry.item.SetActive(false);
             root.gameObject.SetActive(false);
         }
 
@@ -48,7 +42,7 @@ namespace Nachtschicht
             string wanted = free ? bag.HeldKind : "";
 
             float dt = Time.deltaTime;
-            // Beim Hinsetzen, Verstecken oder in Ansichten ist die Hand sofort weg, sonst senkt sie sich.
+            // Beim Hinsetzen, Verstecken oder in Ansichten ist das Item sofort weg, sonst senkt es sich.
             if (!free) raised = 0;
             else raised = Mathf.MoveTowards(raised, wanted == shown && shown != "" ? 1f : 0f, dt * 5f);
             if (wanted != shown && raised <= 0) Show(wanted);
@@ -61,7 +55,7 @@ namespace Nachtschicht
             var turned = Quaternion.Inverse(lastLook) * look;
             lastLook = look;
             float yaw = Mathf.DeltaAngle(0, turned.eulerAngles.y), pitch = Mathf.DeltaAngle(0, turned.eulerAngles.x);
-            // Die Hand hinkt dem Blick ein wenig nach.
+            // Es hinkt dem Blick ein wenig nach.
             var lag = new Vector2(Mathf.Clamp(-yaw * 0.006f, -0.035f, 0.035f), Mathf.Clamp(pitch * 0.006f, -0.03f, 0.03f));
             sway = Vector2.Lerp(sway, lag, 1f - Mathf.Exp(-9f * dt));
 
@@ -76,22 +70,17 @@ namespace Nachtschicht
             var offset = new Vector3(sway.x, sway.y + breath - down * 0.3f, 0) + bob;
             // Gebaut für 16:9: auf breiteren Bildschirmen wandert alles mit in die Ecke.
             if (view != null) offset.x += (view.aspect - 16f / 9f) * 0.21f;
-            // Alles im Maßstab der Hand, die verkleinert dicht vor der Kamera liegt und so nicht in Wänden steckt.
+            // Im selben Maßstab wie das Ganze, das verkleinert dicht vor der Kamera liegt und so nicht in Wänden steckt.
             root.localPosition = offset * root.localScale.x;
         }
 
         void Show(string kind)
         {
             shown = "";
-            foreach (var entry in entries)
-            {
-                entry.hand.SetActive(false);
-                entry.item.SetActive(false);
-            }
+            foreach (var entry in entries) entry.item.SetActive(false);
             foreach (var entry in entries)
             {
                 if (entry.kind != kind) continue;
-                entry.hand.SetActive(true);
                 entry.item.SetActive(true);
                 shown = kind;
                 lastLook = root.parent.rotation;

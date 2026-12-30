@@ -67,7 +67,7 @@ namespace Nachtschicht.EditorTools
             BuildShip(player.controller);
             BuildKino(player.controller);
             BuildItemIcons();
-            BuildHand(player.controller.gameObject, player.camera);
+            BuildHeldItem(player.controller.gameObject, player.camera);
 
             PlayerSettings.runInBackground = true;
             PlayerSettings.allowHDRDisplaySupport = true; // HDR schaltet der Spieler selbst ein
