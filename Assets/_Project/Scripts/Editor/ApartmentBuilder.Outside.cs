@@ -413,46 +413,6 @@ namespace Nachtschicht.EditorTools
 
         // ---- Dinge auf der Straße ----
 
-        static void Car(GeometryBatch b, Material paint, float x, float z, bool hatchback)
-        {
-            var at = new Vector3(x, Street, z);
-            var body = hatchback
-                ? new[] { V(-1.9f, 0.27f), V(-1.98f, 0.45f), V(-1.97f, 0.8f), V(-1.86f, 0.98f), V(-1.3f, 1.02f), V(0.95f, 0.96f),
-                    V(1.5f, 0.87f), V(1.86f, 0.76f), V(1.98f, 0.55f), V(1.96f, 0.36f), V(1.8f, 0.26f), V(-1.6f, 0.24f) }
-                : new[] { V(-2.1f, 0.28f), V(-2.19f, 0.5f), V(-2.15f, 0.82f), V(-1.95f, 0.94f), V(-1.3f, 0.98f), V(0.95f, 0.94f),
-                    V(1.55f, 0.85f), V(2.04f, 0.73f), V(2.18f, 0.53f), V(2.15f, 0.36f), V(2f, 0.27f), V(-1.8f, 0.25f) };
-            var glass = hatchback
-                ? new[] { V(-1.82f, 0.96f), V(-1.68f, 1.28f), V(-1.45f, 1.45f), V(-0.6f, 1.5f), V(0.2f, 1.46f), V(0.62f, 1.28f), V(1.1f, 0.93f) }
-                : new[] { V(-1.5f, 0.93f), V(-1.05f, 1.27f), V(-0.72f, 1.41f), V(-0.2f, 1.45f), V(0.3f, 1.41f), V(0.62f, 1.25f), V(1.06f, 0.91f) };
-            // Dach und Mittelsäule sitzen bündig auf der Verglasung
-            var roof = hatchback
-                ? new[] { V(-1.5f, 1.41f), V(-1.43f, 1.47f), V(-0.6f, 1.53f), V(0.2f, 1.49f), V(0.34f, 1.41f) }
-                : new[] { V(-0.8f, 1.37f), V(-0.7f, 1.43f), V(-0.2f, 1.475f), V(0.3f, 1.435f), V(0.42f, 1.37f) };
-
-            b.Extrude(paint, body, at, 1.76f, 0.12f);
-            b.Extrude(outGlass, glass, at, 1.56f, 0.09f);
-            b.Extrude(paint, roof, at, 1.5f, 0.07f);
-            foreach (float px in hatchback ? new[] { -1.15f, -0.3f } : new[] { -0.28f })
-                b.Box(paint, at + new Vector3(px, 1.18f, 0), new Vector3(0.09f, 0.52f, 1.575f));
-
-            float front = hatchback ? 1.98f : 2.18f, back = hatchback ? -1.98f : -2.2f, axle = hatchback ? 1.3f : 1.42f;
-            var chromeLike = outFrame;
-            foreach (float side in new[] { -1f, 1f })
-            {
-                foreach (float wx in new[] { -axle, axle })
-                {
-                    var hub = at + new Vector3(wx, 0.32f, side * 0.79f);
-                    b.Cylinder(outTyre, hub - Vector3.forward * 0.11f, hub + Vector3.forward * 0.11f, 0.33f, 0.33f, 18);
-                    b.Cylinder(chromeLike, hub, hub + Vector3.forward * (side * 0.118f), 0.17f, 0.15f, 12);
-                }
-                b.Box(chromeLike, at + new Vector3(front - 0.02f, 0.6f, side * 0.6f), new Vector3(0.06f, 0.11f, 0.3f));
-                b.Box(Mat("Aussen_Ruecklicht", "#6e1512", 0.8f), at + new Vector3(back + 0.02f, 0.72f, side * 0.66f), new Vector3(0.06f, 0.13f, 0.22f));
-                b.Box(paint, at + new Vector3(0.95f, 0.98f, side * 0.92f), new Vector3(0.14f, 0.11f, 0.18f));
-            }
-        }
-
-        static Vector2 V(float x, float y) => new Vector2(x, y);
-
         static void Tree(GeometryBatch b, System.Random random, Vector3 from, Vector3 direction, float length, float radius, int depth)
         {
             var to = from + direction.normalized * length;
@@ -495,13 +455,14 @@ namespace Nachtschicht.EditorTools
 
         static void BuildStreetThings(GeometryBatch b, System.Random random)
         {
-            Car(b, Mat("Aussen_Lack_Rot", "#5c1418", 0.86f, metallic: 0.55f), -2.7f, 4.95f, false);
+            // Der eigene Wagen: angeklickt wird er über den Bereich aus BuildParkedCar.
+            RetroCar(null, new Vector3(-2.7f, Street, 4.95f), 90, "Red", false, false);
             // Unter der Plane vor dem Haus steht seit Wochen ein Wagen, den niemand vermisst.
             var covered = Model("covered_car", null, new Vector3(3.9f, Street, 5.15f), 90);
             foreach (var part in covered.GetComponentsInChildren<Renderer>())
                 part.sharedMaterial.SetColor("_BaseColor", new Color(0.3f, 0.34f, 0.4f));
-            Car(b, Mat("Aussen_Lack_Blau", "#16264a", 0.86f, metallic: 0.55f), -8.4f, 4.95f, true);
-            Car(b, Mat("Aussen_Lack_Weiss", "#a9aca8", 0.8f, metallic: 0.2f), 9.4f, 5f, false);
+            RetroCar(null, new Vector3(-8.4f, Street, 4.95f), -90, "Blue", false, true);
+            RetroCar(null, new Vector3(9.4f, Street, 5f), 90, "White", false, true);
 
             // Mülltonnen
             var bins = new[] { Mat("Aussen_Tonne_Schwarz", "#1d1f23", 0.4f), Mat("Aussen_Tonne_Blau", "#1c3b69", 0.4f), Mat("Aussen_Tonne_Gelb", "#a98c1c", 0.4f) };

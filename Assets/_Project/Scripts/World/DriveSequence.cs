@@ -67,7 +67,8 @@ namespace Nachtschicht
             yield return HUD.Instance.FadeOut(1.2f);
 
             homeward = back;
-            distance = speed = lateral = steering = yaw = pitch = shake = feedTime = 0;
+            distance = speed = lateral = steering = yaw = shake = feedTime = 0;
+            pitch = 9f; // leicht nach unten, damit Lenkrad und Anzeigen im Bild sind
             mark = 0;
             ghostThere = ghostDone = false;
             stage.gameObject.SetActive(true);

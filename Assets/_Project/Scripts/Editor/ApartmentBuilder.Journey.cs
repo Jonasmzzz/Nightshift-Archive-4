@@ -248,7 +248,7 @@ namespace Nachtschicht.EditorTools
         {
             var car = new GameObject("Mein Auto");
             car.transform.position = new Vector3(-2.7f, Street + 0.75f, 4.95f);
-            car.AddComponent<BoxCollider>().size = new Vector3(4.2f, 1.4f, 1.75f);
+            car.AddComponent<BoxCollider>().size = new Vector3(4.75f, 1.5f, 1.75f);
             car.AddComponent<CarDoor>();
         }
 
@@ -271,88 +271,50 @@ namespace Nachtschicht.EditorTools
             var car = Group("Wagen", stage);
             car.position = o;
 
-            var paint = Mat("Wagen_Lack", "#5c1418", 0.86f, metallic: 0.55f);
             var plastic = Mat("Wagen_Kunststoff", "#101116", 0.25f);
-            var cloth = Mat("Wagen_Stoff", "#17191f", 0.05f);
             Vector3 P(float x, float y, float z) => o + new Vector3(x, y, z);
             GameObject Part(Vector3 at, Vector3 size, Material m, float radius = 0.02f) =>
                 Box("Teil", car, at, size, m, false, radius);
 
-            // Armaturenbrett, Haube, Holme, Dach, Türen, Sitze
-            Part(P(0, 0.86f, 0.66f), new Vector3(1.62f, 0.2f, 0.34f), plastic, 0.07f);
-            Part(P(0, 0.6f, 0.74f), new Vector3(1.62f, 0.36f, 0.1f), plastic);
-            Part(P(-0.36f, 0.972f, 0.6f), new Vector3(0.36f, 0.05f, 0.16f), plastic);
-            Part(P(0, 0.955f, 0.85f), new Vector3(1.66f, 0.04f, 0.12f), black, 0.01f);
-            Part(P(0, 0.82f, 1.55f), new Vector3(1.62f, 0.14f, 1.3f), paint, 0.06f);
-            foreach (float s in new[] { -1f, 1f })
-            {
-                Beam(car, P(s * 0.82f, 0.95f, 0.86f), P(s * 0.7f, 1.57f, 0.2f), 0.075f, plastic);
-                Part(P(s * 0.86f, 0.66f, -0.1f), new Vector3(0.09f, 0.6f, 1.95f), plastic, 0.03f);
-                Part(P(s * 0.83f, 0.975f, -0.1f), new Vector3(0.07f, 0.035f, 1.9f), paint, 0.012f);
-                Part(P(s * 0.8f, 1.28f, -0.62f), new Vector3(0.07f, 0.62f, 0.13f), plastic);
-                Beam(car, P(s * 0.7f, 1.57f, 0.2f), P(s * 0.74f, 1.57f, -0.9f), 0.07f, plastic);
-            }
-            Beam(car, P(-0.7f, 1.57f, 0.2f), P(0.7f, 1.57f, 0.2f), 0.085f, plastic);
-            Part(P(0, 1.615f, -0.4f), new Vector3(1.5f, 0.05f, 1.25f), cloth);
-            Part(P(0, 0.28f, 0), new Vector3(1.75f, 0.05f, 2.0f), cloth);
-            Part(P(0.38f, 0.56f, -0.05f), new Vector3(0.5f, 0.14f, 0.5f), cloth, 0.06f);
-            Part(P(0.38f, 0.96f, -0.36f), new Vector3(0.5f, 0.74f, 0.14f), cloth, 0.06f);
-            Part(P(0, 0.72f, -1.02f), new Vector3(1.55f, 0.9f, 0.2f), cloth, 0.08f);
-            Part(P(0, 0.62f, 0.25f), new Vector3(0.2f, 0.16f, 0.9f), plastic, 0.05f);
-            Part(P(-0.02f, 0.78f, 0.28f), new Vector3(0.035f, 0.16f, 0.035f), black);
-
-            // Lenkrad
+            // Die Limousine steht so, dass ihr Lenkrad vor dem Fahrersitz liegt (Wagenmitte bei x 0,09).
+            var sedan = RetroCar(car, P(0.09f, 0, -0.25f), 0, "Red", true, false);
+            var rim = CarPart(sedan, "Steering_wheel");
             var wheel = Group("Lenkrad", car);
-            wheel.SetPositionAndRotation(P(-0.36f, 0.86f, 0.36f), Quaternion.Euler(18, 0, 0));
-            var ring = new Vector3[29];
-            for (int i = 0; i < ring.Length; i++)
-            {
-                float a = i / 28f * Mathf.PI * 2f;
-                ring[i] = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0) * 0.18f;
-            }
-            Shape("Kranz", wheel, wheel.position, MeshFactory.Tube(ring, 0.018f, 10), plastic, wheel.rotation);
-            foreach (float angle in new[] { 0f, 180f, 270f })
-            {
-                var spoke = Box("Speiche", wheel, wheel.position, new Vector3(0.17f, 0.032f, 0.02f), plastic, false, 0.008f).transform;
-                spoke.localRotation = Quaternion.Euler(0, 0, angle);
-                spoke.localPosition = spoke.localRotation * new Vector3(0.09f, 0, 0);
-            }
-            var hub = Box("Nabe", wheel, wheel.position, new Vector3(0.09f, 0.07f, 0.035f), plastic, false, 0.016f).transform;
-            hub.localPosition = Vector3.zero;
-            hub.localRotation = Quaternion.identity;
+            wheel.SetPositionAndRotation(rim.position, Quaternion.Euler(25, 0, 0)); // Achse der Lenksäule
+            rim.SetParent(wheel, true);
 
             // Anzeigen
             var amber = new Color(1f, 0.68f, 0.35f);
-            control.speedo = Label(car, "0", P(-0.36f, 0.915f, 0.484f), Quaternion.identity, 0.42f, amber, 0.2f);
-            control.clock = Label(car, "03:05", P(0.03f, 0.925f, 0.484f), Quaternion.identity, 0.38f, amber, 0.24f);
-            control.radio = Label(car, "FM 88,4", P(0.03f, 0.865f, 0.484f), Quaternion.identity, 0.17f, amber, 0.34f);
+            control.speedo = Label(car, "0", P(-0.36f, 1.003f, 0.43f), Quaternion.identity, 0.42f, amber, 0.2f);
+            control.clock = Label(car, "03:05", P(0.1f, 0.94f, 0.43f), Quaternion.identity, 0.38f, amber, 0.24f);
+            control.radio = Label(car, "FM 88,4", P(0.1f, 0.875f, 0.43f), Quaternion.identity, 0.17f, amber, 0.34f);
             PointLight("Armaturenschein", car, P(-0.2f, 1.08f, 0.3f), "#ff9a50", 0.16f, 1.3f);
 
             // Frontscheibe mit Regen, Wischer
-            var rain = Quad("Frontscheibe", car, P(0, 1.26f, 0.53f), new Vector2(1.52f, 0.9f),
-                Mat("Wagen_Scheibe", "#ffffff", unlit: true, transparent: true), Quaternion.Euler(-47, 0, 0));
+            var rain = Quad("Frontscheibe", car, P(0.09f, 1.225f, 0.462f), new Vector2(1.34f, 0.58f),
+                Mat("Wagen_Scheibe", "#ffffff", unlit: true, transparent: true), Quaternion.Euler(-44, 0, 0));
             rain.AddComponent<RainGlass>().speed = 0.18f;
             var wipers = new List<Transform>();
-            foreach (float x in new[] { -0.42f, 0.3f })
+            foreach (float x in new[] { -0.33f, 0.37f })
             {
                 var plane = Group("Wischerebene", car);
-                plane.SetPositionAndRotation(P(x, 0.975f, 0.8f), Quaternion.Euler(-47, 0, 0));
+                plane.SetPositionAndRotation(P(x, 1.02f, 0.69f), Quaternion.Euler(-44, 0, 0));
                 var arm = Group("Wischer", plane);
                 arm.localPosition = Vector3.zero;
                 arm.localRotation = Quaternion.identity;
-                var blade = Box("Blatt", arm, arm.position, new Vector3(0.016f, 0.48f, 0.012f), black, false, 0.005f).transform;
-                blade.localPosition = new Vector3(0, 0.25f, -0.015f);
+                var blade = Box("Blatt", arm, arm.position, new Vector3(0.016f, 0.4f, 0.012f), black, false, 0.005f).transform;
+                blade.localPosition = new Vector3(0, 0.21f, -0.015f);
                 blade.localRotation = Quaternion.identity;
                 wipers.Add(arm);
             }
 
             // Rückspiegel: eine zweite Kamera schaut nach hinten.
-            Part(P(0.03f, 1.45f, 0.37f), new Vector3(0.29f, 0.092f, 0.03f), plastic, 0.012f);
-            var mirrorGlass = Quad("Spiegelglas", car, P(0.03f, 1.45f, 0.352f), new Vector2(0.265f, 0.076f),
+            Part(P(-0.02f, 1.375f, 0.285f), new Vector3(0.27f, 0.088f, 0.03f), plastic, 0.012f);
+            var mirrorGlass = Quad("Spiegelglas", car, P(-0.02f, 1.375f, 0.268f), new Vector2(0.245f, 0.072f),
                 Mat("Wagen_Spiegel", "#aab4c0", unlit: true));
             var mirror = new GameObject("Spiegelkamera").AddComponent<Camera>();
             mirror.transform.SetParent(car, true);
-            mirror.transform.SetPositionAndRotation(P(0, 1.3f, -1.3f), Quaternion.Euler(2, 180, 0));
+            mirror.transform.SetPositionAndRotation(P(0.09f, 1.3f, -2.9f), Quaternion.Euler(2, 180, 0));
             mirror.fieldOfView = 21;
             mirror.nearClipPlane = 0.1f;
             mirror.farClipPlane = 80f;
@@ -361,10 +323,10 @@ namespace Nachtschicht.EditorTools
             mirror.enabled = false;
 
             var seat = Group("Fahrersitz", car);
-            seat.SetPositionAndRotation(P(-0.36f, 1.25f, -0.08f), Quaternion.identity);
+            seat.SetPositionAndRotation(P(-0.36f, 1.24f, -0.14f), Quaternion.identity);
 
             foreach (float s in new[] { -1f, 1f })
-                SpotLight("Scheinwerfer", car, P(s * 0.62f, 0.75f, 2.3f), new Vector3(4, s * 3, 0), "#ffe6bd", 220f, 60f, 62, false);
+                SpotLight("Scheinwerfer", car, P(0.09f + s * 0.62f, 0.75f, 2.2f), new Vector3(4, s * 3, 0), "#ffe6bd", 220f, 60f, 62, false);
 
             // Die Landstraße
             var world = Group("Welt", stage);

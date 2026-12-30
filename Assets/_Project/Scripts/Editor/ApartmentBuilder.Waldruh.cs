@@ -351,43 +351,34 @@ namespace Nachtschicht.EditorTools
         static void BuildOwnCarAtGate()
         {
             var car = Group("Mein Wagen am Tor", house);
-            var paint = Mat("Wagen_Lack", "#5c1418", 0.86f, metallic: 0.55f);
-            var glass = Mat("Waldruh_Autoglas", "#0d141d", 0.92f);
-            Box("Rumpf", car, W(2.6f, 0.62f, -11.4f), new Vector3(1.75f, 0.55f, 3.1f), paint, true, 0.18f);
-            Box("Kabine", car, W(2.6f, 1.12f, -11.0f), new Vector3(1.62f, 0.5f, 1.7f), paint, true, 0.22f);
-            Box("Scheiben", car, W(2.6f, 1.15f, -11.0f), new Vector3(1.65f, 0.3f, 1.55f), glass, false, 0.1f);
-            foreach (float x in new[] { 1.76f, 3.44f })
-            foreach (float z in new[] { -12.5f, -10.3f })
-                Box("Rad", car, W(x, 0.33f, z), new Vector3(0.22f, 0.64f, 0.64f), black, false, 0.3f);
-            // Offener Kofferraum
-            Box("Ladeflaeche", car, W(2.6f, 0.72f, -13.25f), new Vector3(1.6f, 0.08f, 0.66f), black, true, 0.02f);
-            var lid = Box("Klappe", car, W(2.6f, 1.42f, -12.98f), new Vector3(1.6f, 0.06f, 0.6f), paint, false, 0.03f);
-            lid.transform.rotation = Quaternion.Euler(62, 0, 0);
-            Glow(car, W(2.6f, 1.2f, -13.3f), "#ffd9a8", 0.8f, 2.4f);
+            var sedan = RetroCar(car, W(2.6f, 0, -12.2f), 0, "Red", true, false);
+            // Offener Kofferraum. Die Sperren sind von Hand, damit nichts vor den Sachen darin liegt.
+            var boot = CarPart(sedan, "trunk");
+            boot.RotateAround(boot.position, sedan.right, 68);
+            CarBlock(sedan, "Vorderwagen", new Vector3(0, 0.6f, 0.5f), new Vector3(1.72f, 0.75f, 3.7f));
+            CarBlock(sedan, "Dach", new Vector3(0, 1.25f, -0.3f), new Vector3(1.5f, 0.55f, 2.2f));
+            CarBlock(sedan, "Heck", new Vector3(0, 0.3f, -1.86f), new Vector3(1.72f, 0.55f, 1f));
+            Glow(car, W(2.6f, 1.05f, -14.35f), "#ffd9a8", 0.4f, 2f);
             // Die Scheinwerfer brennen noch und zeigen aufs Haus.
-            var glare = Mat("Waldruh_Scheinwerfer", "#fff2d0", emission: new Color(4f, 3.4f, 2.4f));
             foreach (float x in new[] { 2.05f, 3.15f })
-            {
-                Box("Scheinwerfer", car, W(x, 0.7f, -9.84f), new Vector3(0.24f, 0.14f, 0.03f), glare, false, 0.04f);
                 SpotLight("Fernlicht", car, W(x, 0.75f, -9.75f), new Vector3(1f, -6f, 0), "#ffe6bd", 45f, 22f, 55, false);
-            }
 
             var cutter = Group("Bolzenschneider", house);
-            cutter.position = W(2.25f, 0.77f, -13.3f);
-            LayFlat(Prop("bolt_cutters_01", cutter, cutter.position, 0, 0.6f), cutter.position, 8);
-            Sparkle(cutter, W(2.25f, 0.9f, -13.3f));
+            cutter.position = W(2.25f, 0.632f, -14.05f);
+            LayFlat(Prop("bolt_cutters_01", cutter, cutter.position, 0, 0.6f), cutter.position, 96);
+            Sparkle(cutter, W(2.25f, 0.76f, -14.05f));
             Take(cutter.gameObject, "bolzenschneider", "Nehmen", "",
-                "Ein Bolzenschneider. Der gehört nicht mir. Jemand hat ihn für mich hineingelegt.", new Vector3(0.6f, 0.14f, 0.26f));
+                "Ein Bolzenschneider. Der gehört nicht mir. Jemand hat ihn für mich hineingelegt.", new Vector3(0.66f, 0.14f, 0.3f));
             var torch = Group("Taschenlampe", house);
-            torch.position = W(3.05f, 0.77f, -13.3f);
+            torch.position = W(2.98f, 0.632f, -14.05f);
             Prop("vintage_flashlight", torch, torch.position, 20, 0.28f);
-            Sparkle(torch, W(3.05f, 0.9f, -13.3f));
+            Sparkle(torch, W(2.98f, 0.77f, -14.05f));
             Take(torch.gameObject, "taschenlampe", "Nehmen", "",
-                "Eine Taschenlampe. Die Batterien sind neu.", new Vector3(0.3f, 0.16f, 0.2f));
+                "Eine Taschenlampe. Die Batterien sind neu.", new Vector3(0.3f, 0.16f, 0.24f));
 
             var handle = new GameObject("Fahrertuer");
             handle.transform.SetParent(car, true);
-            handle.transform.position = W(1.7f, 0.95f, -10.9f);
+            handle.transform.position = W(1.68f, 0.95f, -11.75f);
             var spot = Spot(handle, new Vector3(0.12f, 0.7f, 1.1f), "eigenesAuto", "Mein Wagen", "ausgang_ueberfahrt");
             spot.conditions = new[] { "abriegelung" };
             spot.locked = "Ich bin nicht hergefahren, um gleich wieder zu verschwinden.";

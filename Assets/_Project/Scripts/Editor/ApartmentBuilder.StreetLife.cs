@@ -44,18 +44,9 @@ namespace Nachtschicht.EditorTools
             }
 
             var car = Group("Auto unterwegs", root);
-            var batch = new GeometryBatch();
-            Car(batch, Mat("Aussen_Lack_Fahrt", "#20242c", 0.86f, metallic: 0.55f), 0, 0, false);
-            var headlight = Mat("Aussen_Scheinwerfer", "#fff3d6", emission: new Color(5f, 4.4f, 3.2f));
-            var taillight = Mat("Aussen_Schlusslicht", "#ff2a20", emission: new Color(3f, 0.15f, 0.1f));
+            RetroCar(car, new Vector3(0, Street, 0), 90, "Black", true, false);
             foreach (float side in new[] { -0.6f, 0.6f })
-            {
-                batch.Box(headlight, new Vector3(2.19f, Street + 0.6f, side), new Vector3(0.04f, 0.11f, 0.28f));
-                batch.Box(taillight, new Vector3(-2.21f, Street + 0.72f, side), new Vector3(0.04f, 0.11f, 0.2f));
-            }
-            batch.Build(car);
-            foreach (float side in new[] { -0.6f, 0.6f })
-                SpotLight("Scheinwerfer", car, new Vector3(2.3f, Street + 0.65f, side), new Vector3(8, 90, 0),
+                SpotLight("Scheinwerfer", car, new Vector3(2.45f, Street + 0.65f, side), new Vector3(8, 90, 0),
                     "#fff0cf", 14f, 16f, 55f, false);
             car.localPosition = new Vector3(-46f, 0, LifeLane);
 
