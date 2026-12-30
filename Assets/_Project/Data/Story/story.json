@@ -451,7 +451,6 @@
         {"type": "wait", "value": 2},
         {"type": "wait", "value": 2},
         {"type": "setFlag", "id": "powerOut"},
-        {"type": "sound", "id": "drop"},
         {"type": "music", "id": "dread", "value": 0.45},
         {"type": "loop", "id": "drone", "value": 0.5},
         {"type": "wait", "value": 2},
@@ -496,7 +495,6 @@
       "conditions": ["visitor", "!act4"],
       "actions": [
         {"type": "wait", "value": 0.45},
-        {"type": "sound", "id": "hit"},
         {"type": "music", "id": "panic", "value": 0.7},
         {"type": "thought", "text": "Da steht jemand. Direkt davor. Er schaut genau in den Spion."},
         {"type": "wait", "value": 6},
@@ -570,7 +568,6 @@
       "conditions": ["!cameraCovered", "!act4"],
       "actions": [
         {"type": "wait", "value": 4},
-        {"type": "sound", "id": "sting"},
         {"type": "thought", "text": "Das ist von schräg oben aufgenommen. Vom Schrank."},
         {"type": "objective", "text": "Sieh auf dem Schrank nach."},
         {"type": "setFlag", "id": "sawSelf"}
@@ -756,7 +753,6 @@
         {"type": "flicker", "id": "desk", "value": 1},
         {"type": "wait", "value": 1},
         {"type": "setFlag", "id": "powerOut"},
-        {"type": "sound", "id": "drop"},
         {"type": "loop", "id": "drone", "value": 0.75},
         {"type": "thought", "text": "Nein. Nicht jetzt."},
         {"type": "objective", "text": "Der Strom ist weg. Sicherung im Treppenhaus, unten raus auf die Straße, oder in den Schrank."},
@@ -1155,7 +1151,7 @@
     {"id": "keller_stuhl", "on": "fileOpened", "target": "hund", "actions": [{"type": "wait", "value": 2.5}, {"type": "thought", "text": "Was zum ... Das sind Flecken auf dem Boden."}, {"type": "wait", "value": 4}, {"type": "thought", "text": "Wir sollen nur einstufen. Nicht hinschauen."}]},
     {"id": "wanderung_sack", "on": "fileOpened", "target": "berge", "actions": [{"type": "wait", "value": 2}, {"type": "thought", "text": "Das ist keine Puppe."}, {"type": "music", "id": "dread", "value": 0.4}, {"type": "wait", "value": 5}, {"type": "thought", "text": "Gestellt. Das muss gestellt sein."}]},
     {"id": "finale_demir", "on": "fileOpened", "target": "s_demir", "actions": [{"type": "wait", "value": 3}, {"type": "thought", "text": "Platz 1. An der Wand steht „Schau hin“."}]},
-    {"id": "lager_gesehen", "on": "fileOpened", "target": "s_lager", "actions": [{"type": "wait", "value": 3}, {"type": "sound", "id": "sting"}, {"type": "thought", "text": "Das ist mein Fenster."}]},
+    {"id": "lager_gesehen", "on": "fileOpened", "target": "s_lager", "actions": [{"type": "wait", "value": 3}, {"type": "thought", "text": "Das ist mein Fenster."}]},
     {
       "id": "markt_organe", "on": "netPage", "target": "markt_organe",
       "actions": [
@@ -1174,7 +1170,6 @@
         {"type": "setFlag", "id": "sawPoison"},
         {"type": "wait", "value": 3},
         {"type": "thought", "text": "Die rote Tasse. Die stand schon da, als ich mich hingesetzt habe."},
-        {"type": "sound", "id": "sting"},
         {"type": "wait", "value": 6},
         {"type": "thought", "text": "Ich habe die halbe Nacht daraus getrunken."}
       ]
@@ -1259,8 +1254,7 @@
         {"type": "objective", "text": "Sieh dich um. Er darf dich hier nicht finden."},
         {"type": "wait", "value": 9},
         {"type": "thought", "text": "Die Bildschirme. Das ist mein Zimmer. Von zwei Seiten."},
-        {"type": "wait", "value": 12},
-        {"type": "sound", "id": "creak"}
+        {"type": "wait", "value": 12}
       ]
     },
     {
@@ -1378,7 +1372,7 @@
       "on": "flag",
       "target": "torOffen",
       "actions": [
-        {"type": "sound", "id": "drop"},
+        {"type": "sound", "id": "door_lock"},
         {"type": "wait", "value": 1},
         {"type": "objective", "text": "Rein."},
         {"type": "checkpoint"}
@@ -1401,7 +1395,6 @@
       "on": "flag",
       "target": "uhrGestellt",
       "actions": [
-        {"type": "sound", "id": "door_lock"},
         {"type": "wait", "value": 1},
         {"type": "thought", "text": "Da ist etwas aufgesprungen."},
         {"type": "objective", "text": "Etwas hat geklickt."},
@@ -1424,9 +1417,7 @@
       "target": "hausStrom",
       "actions": [
         {"type": "music", "id": "off"},
-        {"type": "sound", "id": "hit"},
         {"type": "wait", "value": 2},
-        {"type": "sound", "id": "creak"},
         {"type": "thought", "text": "Licht. Und irgendwo oben geht eine Kamera an."},
         {"type": "wait", "value": 4},
         {"type": "objective", "text": "Rike hat immer alles aufgenommen."},
@@ -1450,7 +1441,7 @@
       "on": "flag",
       "target": "spiegelOffen",
       "actions": [
-        {"type": "sound", "id": "riser"},
+        {"type": "sound", "id": "door_open"},
         {"type": "wait", "value": 2},
         {"type": "thought", "text": "Hinter dem Spiegel geht eine Treppe nach oben."},
         {"type": "objective", "text": "Weiter. Nach oben."},
@@ -1523,7 +1514,7 @@
       "target": "abriegelung",
       "actions": [
         {"type": "music", "id": "panic"},
-        {"type": "sound", "id": "hit"},
+        {"type": "sound", "id": "door_lock"},
         {"type": "thought", "text": "Die Läden. Er schließt das Haus."},
         {"type": "wait", "value": 3},
         {"type": "sound", "id": "steps_hall"},
@@ -1614,7 +1605,6 @@
       "on": "flag",
       "target": "turmStrom",
       "actions": [
-        {"type": "sound", "id": "hit"},
         {"type": "music", "id": "tension", "value": 0.4},
         {"type": "thought", "text": "Licht. Und drüben im Bunker springt ein Schloss auf.", "value": 5},
         {"type": "objective", "text": "Sie hat hier etwas aufbewahrt."},
@@ -1653,7 +1643,6 @@
         {"type": "wait", "value": 5},
         {"type": "thought", "text": "M. Kessler. Sie hat nie aufgehört zu arbeiten.", "value": 4},
         {"type": "wait", "value": 3},
-        {"type": "sound", "id": "hit"},
         {"type": "setFlag", "id": "jagd"},
         {"type": "objective", "text": "Der Sender muss aus. Der Mast."}
       ]
@@ -1682,7 +1671,7 @@
       "target": "mast3",
       "actions": [
         {"type": "music", "id": "off"},
-        {"type": "sound", "id": "drop"},
+        {"type": "sound", "id": "door_lock"},
         {"type": "checkpoint"},
         {"type": "thought", "text": "Der Mast ist still. Unten schlägt eine Tür.", "value": 5},
         {"type": "objective", "text": "Sie ist ins Studio."}
@@ -1696,7 +1685,6 @@
         {"type": "wait", "value": 1},
         {"type": "thought", "text": "Sie schlägt nicht gegen die Tür. Sie setzt sich nur anders hin.", "value": 5},
         {"type": "wait", "value": 6},
-        {"type": "sound", "id": "riser"},
         {"type": "thought", "text": "Der Sender läuft wieder an. Auf dem Schirm zählt etwas hoch. Mein Name steht daneben.", "value": 6},
         {"type": "wait", "value": 6.5},
         {"type": "thought", "text": "Unten am Berg gehen Scheinwerfer an.", "value": 4},
@@ -1796,7 +1784,6 @@
       "actions": [
         {"type": "setFlag", "id": "schiffTasse"},
         {"type": "wait", "value": 4.5},
-        {"type": "sound", "id": "riser"},
         {"type": "objective", "text": "Das Fenster."}
       ]
     },
@@ -1986,7 +1973,6 @@
       "on": "flag",
       "target": "maschineAus",
       "actions": [
-        {"type": "sound", "id": "drop"},
         {"type": "loop", "id": "drone", "value": 0},
         {"type": "music", "id": "off"},
         {"type": "checkpoint"},
@@ -2140,7 +2126,6 @@
       "on": "flag",
       "target": "kinoSpind",
       "actions": [
-        {"type": "sound", "id": "sting"},
         {"type": "wait", "value": 0.8},
         {"type": "thought", "text": "Eine Kapuze. Handschuhe. Das trägt er, wenn er kommt.", "value": 5}
       ]
@@ -2190,7 +2175,6 @@
       "on": "flag",
       "target": "kinoLuke",
       "actions": [
-        {"type": "sound", "id": "drop"},
         {"type": "checkpoint"},
         {"type": "wait", "value": 2},
         {"type": "thought", "text": "Die Hebebühne kommt herunter. Da liegt etwas drauf.", "value": 4.5}
@@ -2224,7 +2208,6 @@
       "target": "kino_handy",
       "actions": [
         {"type": "wait", "value": 5},
-        {"type": "sound", "id": "riser"},
         {"type": "thought", "text": "Diese Nachrichten habe ich bekommen. Wort für Wort.", "value": 5},
         {"type": "wait", "value": 5.5},
         {"type": "thought", "text": "Kessler hat nie geschrieben, während Tobi getippt hat.", "value": 6}
@@ -2340,7 +2323,6 @@
         {"type": "sound", "id": "switch"},
         {"type": "wait", "value": 0.8},
         {"type": "music", "id": "panic"},
-        {"type": "sound", "id": "hit"},
         {"type": "wait", "value": 1.6},
         {"type": "setFlag", "id": "kinoPanik"},
         {"type": "sound", "id": "scream"},
@@ -2367,7 +2349,6 @@
         {"type": "thought", "text": "„schau mal nach, wer am meisten bietet.“", "value": 4.5},
         {"type": "wait", "value": 5},
         {"type": "setFlag", "id": "kinoName"},
-        {"type": "sound", "id": "drop"},
         {"type": "objective", "text": ""},
         {"type": "wait", "value": 5},
         {"type": "setFlag", "id": "nameGesehen"},

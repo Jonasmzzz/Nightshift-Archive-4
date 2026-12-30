@@ -29,7 +29,7 @@ namespace Nachtschicht
             {
                 step = 0;
                 foreach (var v in valves) v.Closed = false;
-                AudioManager.PlayAt("error", valve.transform.position, 1f);
+                AudioManager.PlayAt("door_lock", valve.transform.position, 1f);
                 HUD.Instance.Think(wrong, 4f);
             }
             else if (++step == order.Length)

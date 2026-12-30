@@ -44,6 +44,7 @@ namespace Nachtschicht
         readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
         readonly Dictionary<string, LoopVoice> loops = new Dictionary<string, LoopVoice>();
         AudioSource sfx2D;
+        AudioClip fanClip;
         float duck = 1, duckUntil, storyStingerAt = -99;
         bool heart;
 
@@ -80,6 +81,7 @@ namespace Nachtschicht
         {
             SetLoop("rain", 0.42f, 2f);
             SetLoop("fan", 0.3f, 2f);
+            fanClip = Get("fan");
             StartCoroutine(Prepare());
         }
 
@@ -143,10 +145,28 @@ namespace Nachtschicht
             m.sfx2D.PlayOneShot(clip, volume * m.EffectsGain(id));
         }
 
+        Transform ears;
+
+        Transform Ears
+        {
+            get
+            {
+                if (ears == null)
+                {
+                    var listener = FindAnyObjectByType<AudioListener>();
+                    if (listener != null) ears = listener.transform;
+                }
+                return ears;
+            }
+        }
+
         public static void PlayAt(string id, Vector3 position, float volume = 1f)
         {
             var m = Instance;
             if (m == null) return;
+            // Was weit weg passiert, hört man nicht, sonst klingt es wie ein Geräusch aus dem Nichts.
+            if (m.Ears != null) volume *= Mathf.InverseLerp(24f, 12f, Vector3.Distance(m.Ears.position, position));
+            if (volume <= 0) return;
             var clip = m.Get(m.Vary(id));
             if (clip == null) return;
             var source = m.NewSource("SFX " + id, position, 0.85f);
@@ -248,6 +268,8 @@ namespace Nachtschicht
                     : v.tension ? tensionVolume * GameSettings.Tension.Value
                     : ambienceVolume * GameSettings.Ambience.Value;
                 float goal = v.target * channel * masterVolume * GameSettings.Master.Value;
+                // Der PC-Lüfter gehört in die Wohnung, nicht in den Wald oder auf das Schiff.
+                if (v.source.clip == fanClip && Ears != null && Ears.position.x > 100f) goal = 0;
                 // In der Pause sofort nachziehen, damit man den Regler hört.
                 float step = GameState.Paused ? 1f : v.fadeSpeed * Time.deltaTime;
                 v.level = Mathf.MoveTowards(v.level, goal, step);

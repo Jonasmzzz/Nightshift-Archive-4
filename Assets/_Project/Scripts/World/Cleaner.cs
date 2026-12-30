@@ -253,7 +253,6 @@ namespace Nachtschicht
             if (mood == Mood.Chase) return;
             mood = Mood.Chase;
             lostFor = repath = 0;
-            AudioManager.Play("sting", 0.9f);
             AudioManager.Instance.SetLoop("music_panic", 0.55f, 0.6f, true);
         }
 

@@ -145,7 +145,9 @@ namespace Nachtschicht
             Touch();
             announce = item.name;
             announced = Time.unscaledTime;
-            AudioManager.Play("keys", 0.35f, 1.3f);
+            // Geklirrt wird nur bei Schlüsseln.
+            if (item.name.Contains("chlüssel")) AudioManager.Play("keys", 0.35f, 1.3f);
+            else AudioManager.Play("click", 0.7f);
             int slot = SlotOf(id);
             // Auch das Fach, das schon da war, hüpft: es ist eins mehr darin.
             if (slot <= boxes.Count) boxes[slot - 1].born = Time.unscaledTime;

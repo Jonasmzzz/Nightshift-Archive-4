@@ -357,7 +357,6 @@ namespace Nachtschicht
                 ghostThere = true;
                 ghostS = distance + 75f;
                 ghost.gameObject.SetActive(true);
-                AudioManager.Play("sting", 0.6f);
             }
             ghostS -= Mathf.Max(0, 1.4f - speed) * dt;
             Put(ghost, ghostS, Lane, true);

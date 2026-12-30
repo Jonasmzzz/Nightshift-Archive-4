@@ -91,7 +91,7 @@ namespace Nachtschicht
             locked87 = on && !tuning ? locked87 + Time.deltaTime : 0;
             if (locked87 < 0.9f) return;
             frequency = target;
-            AudioManager.PlayAt("coin", transform.position, 0.7f);
+            AudioManager.PlayAt("switch", transform.position, 0.7f);
             Story.SetFlag(flag);
             GameEvents.Raise("use", signal);
             CloseSoon(2f);

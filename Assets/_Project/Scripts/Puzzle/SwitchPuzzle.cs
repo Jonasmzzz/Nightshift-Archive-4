@@ -58,7 +58,7 @@ namespace Nachtschicht
             if (wrong)
             {
                 wrong = false;
-                AudioManager.PlayAt("error", transform.position, 0.8f);
+                AudioManager.PlayAt("switch", transform.position, 0.8f);
                 HUD.Instance.Think("Er läuft an, hustet und säuft wieder ab. Falsche Reihenfolge.", 4f);
                 resetAt = Time.time + 1.2f;
                 return;

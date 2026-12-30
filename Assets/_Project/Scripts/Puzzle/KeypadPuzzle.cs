@@ -49,7 +49,7 @@ namespace Nachtschicht
                 clearAt = Time.time + 0.7f;
                 return;
             }
-            AudioManager.PlayAt("coin", part.transform.position, 0.8f);
+            AudioManager.PlayAt("door_lock", part.transform.position, 0.8f);
             Story.SetFlag(flag);
             GameEvents.Raise("use", "zahlenschloss");
             CloseSoon(1.1f);

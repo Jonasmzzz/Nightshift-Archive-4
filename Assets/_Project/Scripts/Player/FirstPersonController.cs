@@ -131,8 +131,10 @@ namespace Nachtschicht
                 bool stone = at.x > 700f ? at.z < 0 || at.z > 14f || at.y < -1f // Haus Waldruh: drinnen Dielen
                     : at.z < -4.1f || at.z > 2.4f || at.y < -1f || at.x > 100f || at.x < -1.75f;
                 AudioManager.Play("step" + Random.Range(0, 4), stone ? 0.34f : 0.2f, stone ? pitch * 1.25f : pitch);
-                // Nicht bei jedem Schritt knarrt eine Diele.
-                if (!stone && Random.value < 0.55f)
+                // Nicht bei jedem Schritt knarrt eine Diele: in der Wohnung oft, im Haus Waldruh nur
+                // ab und zu, an den anderen Orten (Schnee, Deck, Kino) gar nicht.
+                float squeak = stone || at.x > 1200f ? 0f : at.x > 700f ? 0.06f : 0.55f;
+                if (Random.value < squeak)
                     AudioManager.Play("knarz" + Random.Range(0, 6), Random.Range(0.14f, 0.28f), pitch);
             }
 

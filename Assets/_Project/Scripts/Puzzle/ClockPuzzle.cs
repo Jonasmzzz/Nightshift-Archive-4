@@ -81,7 +81,6 @@ namespace Nachtschicht
             // Eine Minute daneben zählt mit: man stellt mit der Maus, nicht mit der Lupe.
             if (hour != Hour || Mathf.Abs(minute - Minute) > 1) return;
             minute = Minute;
-            AudioManager.PlayAt("coin", face.position, 0.7f);
             AudioManager.PlayAt("door_lock", face.position, 0.8f);
             Story.SetFlag(flag);
             GameEvents.Raise("use", "standuhr");

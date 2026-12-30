@@ -35,7 +35,7 @@ namespace Nachtschicht
             AudioManager.PlayAt("switch", part.transform.position, 1f);
             if (part.id != solution)
             {
-                AudioManager.PlayAt("alarm", part.transform.position, 0.6f);
+                AudioManager.PlayAt("switch", part.transform.position, 0.6f);
                 HUD.Instance.Think("Falsches Kabel. Unten hat sie es gehört.", 3f);
                 if (Pursuer.Instance != null) Pursuer.Instance.Boost(3.5f);
                 return;

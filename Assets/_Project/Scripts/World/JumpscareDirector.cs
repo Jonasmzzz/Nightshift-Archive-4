@@ -37,7 +37,7 @@ namespace Nachtschicht
         RectTransform stageRect;
         FuseBox fuseBox;
 
-        float calmUntil, ambientAt = -1;
+        float calmUntil;
         bool busy, stoodUp, windowChecked;
 
         int peeks;                          // Blicke durch den Spion, seit er lauert
@@ -115,7 +115,6 @@ namespace Nachtschicht
                 return;
             }
             Expire();
-            Ambient();
             if (Time.time >= calmUntil)
             {
                 if (!busy) Chair();
@@ -230,20 +229,6 @@ namespace Nachtschicht
             if (videoTime >= videoDelay) Spring("video", ScreenScare(Pick("rike")));
         }
 
-        /// <summary>Leise Kleinigkeiten dazwischen, die nichts ankündigen.</summary>
-        void Ambient()
-        {
-            if (ambientAt < 0) ambientAt = Time.time + Random.Range(45f, 100f);
-            if (Time.time < ambientAt) return;
-            ambientAt = Time.time + Random.Range(70f, 180f);
-            string[] sounds = { "whisper", "creak", "tap", "knock", "steps_hall", "breath" };
-            string[] places = { "door", "hallway", "window", "stairs", "desk" };
-            int pick = Random.Range(0, sounds.Length);
-            string place = sounds[pick] == "tap" ? "window" : places[Random.Range(0, places.Length)];
-            if (sounds[pick] == "knock") place = "stairs";
-            AudioManager.Instance.PlayAtAnchor(sounds[pick], place, Random.Range(0.25f, 0.55f));
-        }
-
         void Fire(IEnumerator scare)
         {
             busy = true;
@@ -260,7 +245,6 @@ namespace Nachtschicht
             foreach (var f in figures) f.Hide();
             busy = false;
             calmUntil = Time.time + Calm;
-            ambientAt = Mathf.Max(ambientAt, Time.time + 30f);
         }
 
         /// <summary>Ohne Falle: Er steht laut Geschichte gerade wirklich vor einem.</summary>
