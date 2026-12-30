@@ -4,8 +4,8 @@ using UnityEngine;
 namespace Nachtschicht
 {
     /// <summary>
-    /// Die rechte Hand im Bild mit dem, was in der Leiste ausgewählt ist. Haltungen und Modelle baut der
-    /// Szenenbau (ApartmentBuilder.Hand) an die Kamera, hier wird nur gezeigt und bewegt.
+    /// Unten rechts im Bild, was in der Leiste ausgewählt ist, von der Hand nur ein kleines Stück. Modelle baut
+    /// der Szenenbau (ApartmentBuilder.Hand) an die Kamera, hier wird nur gezeigt und bewegt.
     /// </summary>
     public class HeldItem : MonoBehaviour
     {
@@ -22,6 +22,7 @@ namespace Nachtschicht
         public Light fill;
 
         CharacterController body;
+        Camera view;
         string shown = "";
         float raised, phase, stride;
         Vector2 sway;
@@ -30,6 +31,7 @@ namespace Nachtschicht
         void Awake()
         {
             body = GetComponent<CharacterController>();
+            view = root.GetComponentInParent<Camera>(true);
             foreach (var entry in entries)
             {
                 entry.hand.SetActive(false);
@@ -72,6 +74,8 @@ namespace Nachtschicht
 
             float down = 1f - raised * raised * (3f - 2f * raised);
             var offset = new Vector3(sway.x, sway.y + breath - down * 0.3f, 0) + bob;
+            // Gebaut für 16:9: auf breiteren Bildschirmen wandert alles mit in die Ecke.
+            if (view != null) offset.x += (view.aspect - 16f / 9f) * 0.21f;
             // Alles im Maßstab der Hand, die verkleinert dicht vor der Kamera liegt und so nicht in Wänden steckt.
             root.localPosition = offset * root.localScale.x;
         }

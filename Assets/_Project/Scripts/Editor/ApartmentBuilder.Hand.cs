@@ -9,9 +9,9 @@ using Object = UnityEngine.Object;
 namespace Nachtschicht.EditorTools
 {
     /// <summary>
-    /// Die rechte Hand mit dem ausgewählten Gegenstand. Arm und Finger stammen aus der Figur im Kapuzenpulli
-    /// ("Du"): einmal flach geöffnet, einmal als Faust. Alles ist in echten Maßen vor der Kamera aufgebaut und
-    /// dann als Ganzes verkleinert, damit es nicht in Wänden steckt und trotzdem gleich groß aussieht.
+    /// Der ausgewählte Gegenstand unten rechts im Bild. Von der Hand (aus der Figur im Kapuzenpulli, ohne Arm)
+    /// schaut nur ein kleines Stück über den unteren Rand. Alles ist in echten Maßen vor der Kamera aufgebaut
+    /// und dann als Ganzes verkleinert, damit es nicht in Wänden steckt und trotzdem gleich groß aussieht.
     /// </summary>
     public static partial class ApartmentBuilder
     {
@@ -24,109 +24,76 @@ namespace Nachtschicht.EditorTools
             var root = new GameObject("Hand").transform;
             root.SetParent(camera.transform, false);
 
-            // Krümmung je Glied (Grad, aufaddiert) und die Richtungen der drei Daumenglieder.
-            var flat = ArmMesh(new[] { 8f, 24f, 40f },
-                new[] { new Vector3(0.75f, 0.1f, 0.65f), new Vector3(0.55f, 0.25f, 0.8f), new Vector3(0.35f, 0.35f, 0.87f) },
+            // Eine lockere Faust: Krümmung je Glied (Grad, aufaddiert), der Daumen liegt vorn am Gegenstand.
+            var mesh = HandMesh(new[] { 62f, 138f, 200f },
+                new[] { new Vector3(0.75f, 0.2f, 0.65f), new Vector3(0.4f, 0.3f, 0.87f), new Vector3(0.15f, 0.4f, 0.9f) },
                 out var skin);
-            var fist = ArmMesh(new[] { 80f, 168f, 232f },
-                new[] { new Vector3(0.45f, 0.55f, 0.7f), new Vector3(-0.1f, 0.65f, 0.75f), new Vector3(-0.65f, 0.45f, 0.6f) },
-                out _);
 
-            // Haltung: wo die Handfläche liegt, wohin die Finger zeigen, wohin die Handfläche.
-            Transform Pose(string name, Mesh mesh, Vector3 palm, Vector3 fingers, Vector3 up)
-            {
-                var pose = Child(root, name, palm);
-                pose.localRotation = Quaternion.LookRotation(fingers.normalized, up.normalized);
-                var arm = new GameObject("Arm", typeof(MeshFilter), typeof(MeshRenderer));
-                arm.transform.SetParent(pose, false);
-                arm.GetComponent<MeshFilter>().sharedMesh = mesh;
-                arm.GetComponent<MeshRenderer>().sharedMaterials = skin;
-                return pose;
-            }
-            // Für Stangen: "bar" ist die Richtung, in die das Ding aus der Faust ragt.
-            Transform Grip(string name, Vector3 palm, Vector3 fingers, Vector3 bar) =>
-                Pose(name, fist, palm, fingers, Vector3.Cross(fingers.normalized, bar.normalized));
-
-            var open = Pose("Offen", flat, new Vector3(0.17f, -0.185f, 0.43f), new Vector3(-0.5f, 0.22f, 0.84f),
-                new Vector3(0.05f, 0.86f, -0.5f));
-            var torch = Grip("Lampe", new Vector3(0.21f, -0.18f, 0.46f), new Vector3(-0.66f, -0.34f, 0.67f),
-                new Vector3(0.71f, 0, 0.7f));
-            var bar = Grip("Stange", new Vector3(0.21f, -0.19f, 0.45f), new Vector3(-0.82f, -0.05f, 0.55f),
-                new Vector3(-0.25f, 0.82f, 0.5f));
-            var carry = Grip("Tragen", new Vector3(0.23f, -0.19f, 0.5f), new Vector3(-0.66f, -0.34f, 0.67f),
-                new Vector3(0.71f, 0, 0.7f));
+            // Die Faust sitzt am unteren Bildrand: Finger nach oben, Handfläche nach links, Daumen zu dir.
+            var palm = new Vector3(0.36f, -0.362f, 0.52f);
+            var pose = Child(root, "Griff", palm);
+            var fingers = new Vector3(-0.3f, 0.85f, 0.42f).normalized;
+            pose.localRotation = Quaternion.LookRotation(fingers,
+                Vector3.ProjectOnPlane(new Vector3(-1f, -0.1f, 0.25f), fingers).normalized);
+            var glove = new GameObject("Hand", typeof(MeshFilter), typeof(MeshRenderer));
+            glove.transform.SetParent(pose, false);
+            glove.GetComponent<MeshFilter>().sharedMesh = mesh;
+            glove.GetComponent<MeshRenderer>().sharedMaterials = skin;
 
             var entries = new List<HeldItem.Entry>();
-            Transform Put(string kind, Transform pose)
+            // Das Modell entsteht im Ursprung und wird dann ins Bild gestellt. "middle" und "turn" gelten aus
+            // Sicht der Kamera; gemessen wird an der Mitte dessen, was man sieht.
+            void Show(string kind, Action<Transform> model, Vector3 middle, Quaternion turn, float scale = 1f)
             {
-                var item = new GameObject(kind).transform; // bleibt beim Bauen im Ursprung, erst dann in die Hand
-                entries.Add(new HeldItem.Entry { kind = kind, hand = pose.gameObject, item = item.gameObject });
-                return item;
-            }
-            void Settle(Transform item, Transform pose, Vector3 at, Quaternion rotation, float scale = 1f)
-            {
-                item.SetParent(pose, false);
-                item.localPosition = at;
-                item.localRotation = rotation;
-                item.localScale = Vector3.one * scale;
-            }
-            // Liegt auf der Handfläche.
-            void Lay(string kind, Action<Transform> model, float height, float yaw, float scale = 1f)
-            {
-                var item = Put(kind, open);
+                var item = new GameObject(kind).transform;
                 model(item);
-                Settle(item, open, new Vector3(0.002f, height, 0.012f), Quaternion.Euler(0, yaw, 0), scale);
+                item.localScale = Vector3.one * scale;
+                item.rotation = turn;
+                item.position += middle - BoundsOf(item.gameObject).center;
+                item.position = root.TransformPoint(item.position);
+                item.rotation = root.rotation * item.rotation;
+                item.SetParent(pose, true);
+                entries.Add(new HeldItem.Entry { kind = kind, hand = pose.gameObject, item = item.gameObject });
             }
-            // Ein fertiges Modell der Länge nach in die Faust: "from" sagt, wie weit vom unteren Ende man greift.
-            void Hold(string kind, string id, float size, Transform pose, float from, bool flip, float roll)
+            // Ein fertiges Modell der Länge nach entlang +X (Zangen, Eisen).
+            void Along(Transform item, string id, float size)
             {
-                var item = Put(kind, pose);
                 var model = Prop(id, item, Vector3.zero, 0, size);
-                var s = BoundsOf(model).size;
-                if (s.y >= s.x && s.y >= s.z) model.transform.RotateAround(BoundsOf(model).center, Vector3.forward, -90);
-                else if (s.z >= s.x) model.transform.RotateAround(BoundsOf(model).center, Vector3.up, 90);
-                if (flip) model.transform.RotateAround(BoundsOf(model).center, Vector3.up, 180);
-                model.transform.RotateAround(BoundsOf(model).center, Vector3.right, roll);
-                var b = BoundsOf(model);
-                model.transform.position -= new Vector3(b.min.x + b.size.x * from, b.center.y, b.center.z);
-                Settle(item, pose, new Vector3(0, 0.024f, 0.03f), Quaternion.identity);
+                var box = BoundsOf(model).size;
+                if (box.y >= box.x && box.y >= box.z) model.transform.RotateAround(BoundsOf(model).center, Vector3.forward, -90);
+                else if (box.z >= box.x) model.transform.RotateAround(BoundsOf(model).center, Vector3.up, 90);
             }
 
-            Lay("schluessel", HouseKeyModel, 0.02f, -62, 1.3f);
-            Lay("autoschluessel", CarKeyModel, 0.015f, -62, 1.2f);
-            Lay("kellerschluessel", t => KeyModel(t, ItemIron), 0.016f, -62, 1.15f);
-            Lay("zimmerschluessel", t => KeyModel(t, ItemBrass, "5"), 0.016f, -62, 1.15f);
-            Lay("kamera", CameraModel, 0.072f, 20, 1.2f);
-            Lay("festplatte", DriveModel, 0.017f, 15);
-            Lay("sicherung", FuseModel, 0.04f, 35);
-            Lay("kassette", t => CassetteModel(t, "187", "#a3332c"), 0.018f, 8);
-            Lay("band188", t => CassetteModel(t, "188", "#c98a2c"), 0.018f, 8);
-            Lay("band199", t => CassetteModel(t, "199", "#3d7a52"), 0.018f, 8);
-            Lay("band212", t => CassetteModel(t, "212", "#35619c"), 0.018f, 8);
-            Lay("handrad", HandwheelModel, 0.0f, 20, 0.55f);
-            Lay("filmrolle", ReelModel, 0.006f, 0, 0.6f);
-            Hold("bolzenschneider", "bolt_cutters_01", 0.42f, bar, 0.2f, false, 0);
-            Hold("brecheisen", "crowbar_01", 0.5f, bar, 0.22f, false, 0);
+            // Flach gebaute Modelle aufrichten, Oberseite zu dir; "lean" kippt sie im Bild nach links.
+            Quaternion Face(float lean) => Quaternion.Euler(-12, -14, lean) * Quaternion.LookRotation(Vector3.up, Vector3.back);
+            // Dasselbe für Längliches: +X zeigt nach oben.
+            Quaternion Stand(float lean) => Quaternion.Euler(-10, -12, lean) * Quaternion.LookRotation(Vector3.left, Vector3.back);
+            var spot = new Vector3(0.335f, -0.266f, 0.5f);
 
-            // Die Handlampe wird am Bügel getragen, der Scheinwerfer (+Z) zeigt nach vorn.
-            var lantern = Put("taschenlampe", torch);
-            var body = Prop("vintage_flashlight", lantern, Vector3.zero, 0, 0.25f);
-            var shell = BoundsOf(body);
-            body.transform.position -= new Vector3(shell.center.x, shell.min.y + shell.size.y * 0.72f,
-                shell.center.z - shell.size.z * 0.09f);
-            Settle(lantern, torch, new Vector3(0, 0.024f, 0.028f),
-                Quaternion.Inverse(torch.localRotation) * Quaternion.Euler(0, -7, 0));
+            Show("schluessel", HouseKeyModel, spot, Stand(16), 1.15f);
+            Show("autoschluessel", CarKeyModel, spot, Stand(16), 1.1f);
+            Show("kellerschluessel", t => KeyModel(t, ItemIron), spot, Stand(16), 1.1f);
+            Show("zimmerschluessel", t => KeyModel(t, ItemBrass, "5"), spot, Stand(16), 1.05f);
+            Show("kamera", CameraModel, spot + new Vector3(0, -0.005f, 0), Quaternion.Euler(6, -24, 4), 1.1f);
+            Show("festplatte", DriveModel, spot, Face(10), 0.9f);
+            Show("sicherung", FuseModel, spot, Quaternion.Euler(-8, -15, 62), 0.85f);
+            Show("kassette", t => CassetteModel(t, "187", "#a3332c"), spot, Face(8), 0.85f);
+            Show("band188", t => CassetteModel(t, "188", "#c98a2c"), spot, Face(8), 0.85f);
+            Show("band199", t => CassetteModel(t, "199", "#3d7a52"), spot, Face(8), 0.85f);
+            Show("band212", t => CassetteModel(t, "212", "#35619c"), spot, Face(8), 0.85f);
+            Show("handrad", HandwheelModel, spot, Face(10), 0.42f);
+            Show("filmrolle", ReelModel, spot, Face(10), 0.5f);
+            Show("taschenlampe", t => Prop("vintage_flashlight", t, Vector3.zero, 0, 0.2f),
+                new Vector3(0.335f, -0.27f, 0.52f), Quaternion.Euler(-4, -20, 0));
+            Show("bolzenschneider", t => Along(t, "bolt_cutters_01", 0.34f), new Vector3(0.33f, -0.25f, 0.55f),
+                Quaternion.Euler(28, 0, 12) * Quaternion.Euler(0, 0, 90));
+            Show("brecheisen", t => Along(t, "crowbar_01", 0.36f), new Vector3(0.33f, -0.245f, 0.55f),
+                Quaternion.Euler(28, 0, 14) * Quaternion.Euler(0, 0, 90));
+            Show("kanister", t => Prop("plastic_jerrycan", t, Vector3.zero, 0, 0.2f),
+                new Vector3(0.35f, -0.272f, 0.55f), Quaternion.Euler(0, 62, 0));
 
-            // Der Kanister hängt aufrecht am Griff nach unten.
-            var can = Put("kanister", carry);
-            var jerry = Prop("plastic_jerrycan", can, Vector3.zero, 0, 0.42f);
-            if (BoundsOf(jerry).size.x > BoundsOf(jerry).size.z) jerry.transform.RotateAround(BoundsOf(jerry).center, Vector3.up, 90);
-            var box = BoundsOf(jerry);
-            jerry.transform.position -= new Vector3(box.center.x, box.max.y - 0.02f, box.center.z);
-            Settle(can, carry, new Vector3(0, 0.022f, 0.028f), Quaternion.Inverse(carry.localRotation));
-
-            // Ein Hauch Eigenlicht nur für die Hand: so weit, dass es kaum etwas anderes erreicht.
-            var fill = Child(root, "Handlicht", new Vector3(0.02f, -0.02f, 0.22f)).gameObject.AddComponent<Light>();
+            // Ein Hauch Eigenlicht nur für die Ecke: so weit, dass es kaum etwas anderes erreicht.
+            var fill = Child(root, "Handlicht", new Vector3(0.2f, -0.17f, 0.34f)).gameObject.AddComponent<Light>();
             fill.type = LightType.Point;
             fill.color = new Color(0.75f, 0.8f, 0.95f);
             fill.intensity = 0.006f;
@@ -146,10 +113,10 @@ namespace Nachtschicht.EditorTools
         }
 
         /// <summary>
-        /// Schneidet den rechten Arm aus der Figur, mit gebeugten Fingern. Ergebnis im Maß der Handfläche:
+        /// Schneidet die rechte Hand (ohne Arm) aus der Figur, mit gebeugten Fingern. Ergebnis im Maß der Handfläche:
         /// Ursprung in ihrer Mitte, +Z zu den Fingern, +Y aus der Handfläche heraus, +X zum Daumen.
         /// </summary>
-        static Mesh ArmMesh(float[] curl, Vector3[] thumb, out Material[] materials)
+        static Mesh HandMesh(float[] curl, Vector3[] thumb, out Material[] materials)
         {
             var model = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(ModelPath(Figur.Verfolger)));
             model.transform.position = Vector3.zero;
@@ -187,8 +154,7 @@ namespace Nachtschicht.EditorTools
 
             var skin = model.GetComponentInChildren<SkinnedMeshRenderer>();
             var source = skin.sharedMesh;
-            var upper = Bone("UpperArm");
-            var arm = skin.bones.Select(b => b != null && b.IsChildOf(upper)).ToArray();
+            var arm = skin.bones.Select(b => b != null && b.IsChildOf(hand)).ToArray();
             var matrices = skin.bones.Select((b, i) => b.localToWorldMatrix * source.bindposes[i]).ToArray();
             var vertices = source.vertices;
             var normals = source.normals;
@@ -204,7 +170,7 @@ namespace Nachtschicht.EditorTools
             {
                 var w = weights[v];
                 return (arm[w.boneIndex0] ? w.weight0 : 0) + (arm[w.boneIndex1] ? w.weight1 : 0)
-                       + (arm[w.boneIndex2] ? w.weight2 : 0) + (arm[w.boneIndex3] ? w.weight3 : 0) > 0.5f;
+                       + (arm[w.boneIndex2] ? w.weight2 : 0) + (arm[w.boneIndex3] ? w.weight3 : 0) > 0.35f;
             }
             int Take(int v)
             {
@@ -241,7 +207,7 @@ namespace Nachtschicht.EditorTools
                 used.Add(CharacterMaterial(skin.sharedMaterials[sub].name));
             }
 
-            var mesh = new Mesh { name = "Arm" };
+            var mesh = new Mesh { name = "Hand" };
             mesh.SetVertices(points);
             mesh.SetNormals(directions);
             mesh.SetUVs(0, coords);
