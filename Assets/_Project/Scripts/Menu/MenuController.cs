@@ -509,8 +509,9 @@ namespace Nachtschicht
         void BuildTestPanel(Transform root)
         {
             var box = UIFactory.Panel("Testmenue", root, PanelColor).Rounded(14);
-            float height = 140 + TestStart.Names.Length * 54;
-            box.rectTransform.Place(1, 0.5f, -60, -30, 520, height);
+            int rows = (TestStart.Names.Length + 1) / 2;
+            float height = 140 + rows * 54;
+            box.rectTransform.Place(1, 0.5f, -60, -30, 1000, height);
             var fold = box.gameObject.AddComponent<CanvasGroup>();
             void Open(bool open)
             {
@@ -536,7 +537,7 @@ namespace Nachtschicht
                     SaveSystem.TestRun = true;
                     Begin(TestStart.Build(index));
                 });
-                ((RectTransform)button.transform).Place(0.5f, 1, 0, -100 - i * 54, 470, 46);
+                ((RectTransform)button.transform).Place(0.5f, 1, i < rows ? -244 : 244, -100 - i % rows * 54, 470, 46);
             }
         }
 #endif

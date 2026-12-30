@@ -40,7 +40,9 @@ namespace Nachtschicht
             new Item { id = "kanister2", name = "Dieselkanister", icon = "kanister" },
             new Item { id = "band188", name = "Band 188", icon = "band188" },
             new Item { id = "band199", name = "Band 199", icon = "band199" },
-            new Item { id = "band212", name = "Band 212", icon = "band212" }
+            new Item { id = "band212", name = "Band 212", icon = "band212" },
+            // Überfahrt
+            new Item { id = "handrad", name = "Handrad", icon = "handrad" }
         };
 
         public static Inventory Instance { get; private set; }

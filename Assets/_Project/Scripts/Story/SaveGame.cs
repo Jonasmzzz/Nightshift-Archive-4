@@ -27,7 +27,7 @@ namespace Nachtschicht
         static bool Possible =>
             StoryDirector.Instance != null && StoryDirector.Instance.Running && !GameState.InMenu && !GameState.Ended && !GameState.Locked && !GameState.Driving
             // Mit dem Cleaner im Nacken wird nicht gespeichert; ein Kontrollpunkt wartet, bis er weg ist.
-            && !(Cleaner.Instance != null && Cleaner.Instance.Alarmed);
+            && !(Cleaner.Instance != null && Cleaner.Instance.Alarmed) && !Guard.Alarmed;
 
         void LateUpdate()
         {
@@ -41,7 +41,7 @@ namespace Nachtschicht
             }
             // Solange er im Haus ist, sichern nur Kontrollpunkte und die Rekorder.
             else if (timer >= Interval && !(Cleaner.Instance != null && Cleaner.Instance.Haunting)
-                     && !(Pursuer.Instance != null && Pursuer.Instance.Active)) Save();
+                     && !(Pursuer.Instance != null && Pursuer.Instance.Active) && !Guard.Any) Save();
         }
 
         void OnApplicationQuit() => Save();

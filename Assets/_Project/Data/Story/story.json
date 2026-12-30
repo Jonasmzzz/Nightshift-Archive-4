@@ -1738,8 +1738,327 @@
       "actions": [
         {"type": "setFlag", "id": "ausgang"},
         {"type": "music", "id": "off"},
+        {"type": "loop", "id": "drone", "value": 0},
         {"type": "lock", "id": "on"},
+        {"type": "fade", "id": "out", "value": 2.5},
+        {"type": "wait", "value": 3},
+        {"type": "thought", "text": "Meine Schlüssel passen. Die Straße nach Hause ist leer.", "value": 4.5},
+        {"type": "wait", "value": 5},
+        {"type": "thought", "text": "Auf dem Beifahrersitz liegt eine Flasche Wasser. Es schmeckt bitter.", "value": 4.5},
+        {"type": "wait", "value": 5},
+        {"type": "thought", "text": "Die Mittellinie wird doppelt.", "value": 3},
+        {"type": "wait", "value": 3.5},
+        {"type": "warp", "id": "schiff"},
+        {"type": "removeItem", "id": "zimmerschluessel"},
+        {"type": "removeItem", "id": "autoschluessel"},
+        {"type": "removeItem", "id": "schluessel"},
+        {"type": "removeItem", "id": "kamera"},
+        {"type": "removeItem", "id": "bolzenschneider"},
+        {"type": "removeItem", "id": "kellerschluessel"},
+        {"type": "removeItem", "id": "taschenlampe"},
+        {"type": "removeItem", "id": "kassette"},
+        {"type": "removeItem", "id": "festplatte"},
+        {"type": "setFlag", "id": "schiff"}
+      ]
+    },
+    {
+      "id": "schiff_ankunft",
+      "on": "flag",
+      "target": "schiff",
+      "actions": [
+        {"type": "loop", "id": "wind", "value": 0},
+        {"type": "loop", "id": "rain", "value": 0.3},
+        {"type": "wait", "value": 0.6},
+        {"type": "checkpoint"},
+        {"type": "fade", "id": "in", "value": 4},
+        {"type": "lock", "id": "off"},
+        {"type": "wait", "value": 1.5},
+        {"type": "thought", "text": "Mein Schreibtisch. Meine Lampe. Mein Bett. Auf dem Bildschirm ist es Mitternacht.", "value": 6},
+        {"type": "wait", "value": 6.5},
+        {"type": "thought", "text": "Alles nur geträumt?", "value": 3.5},
+        {"type": "objective", "text": "Neue Post."}
+      ]
+    },
+    {
+      "id": "schiff_mail_gelesen",
+      "on": "inspect",
+      "target": "schiff_mail",
+      "actions": [
+        {"type": "wait", "value": 6},
+        {"type": "thought", "text": "„Gute erste Schicht.“ Dann wäre alles wie vorher.", "value": 5},
+        {"type": "objective", "text": "Ist das wirklich mein Zimmer?"}
+      ]
+    },
+    {
+      "id": "schiff_tasse_gesehen",
+      "on": "inspect",
+      "target": "schiff_tasse",
+      "actions": [
+        {"type": "setFlag", "id": "schiffTasse"},
+        {"type": "wait", "value": 4.5},
+        {"type": "sound", "id": "riser"},
+        {"type": "objective", "text": "Das Fenster."}
+      ]
+    },
+    {
+      "id": "schiff_zettel",
+      "on": "inspect",
+      "target": "schiff_frachtzettel",
+      "actions": [
+        {"type": "wait", "value": 5},
+        {"type": "thought", "text": "Los 704. Platz 4. Das bin ich.", "value": 5}
+      ]
+    },
+    {
+      "id": "schiff_fenster_kaputt",
+      "on": "flag",
+      "target": "schiffFenster",
+      "actions": [
+        {"type": "music", "id": "dread"},
+        {"type": "loop", "id": "wind", "value": 0.35},
+        {"type": "wait", "value": 1.2},
+        {"type": "thought", "text": "Hinter dem Fenster ist Wellblech.", "value": 4},
+        {"type": "wait", "value": 4.5},
+        {"type": "thought", "text": "Und ein Tastenschloss. Auf meiner Seite.", "value": 4},
+        {"type": "objective", "text": "Raus hier."}
+      ]
+    },
+    {
+      "id": "schiff_tuer_offen",
+      "on": "flag",
+      "target": "schiffTuer",
+      "actions": [
+        {"type": "sound", "id": "door_lock"},
+        {"type": "loop", "id": "rain", "value": 0.55},
+        {"type": "loop", "id": "wind", "value": 0.65},
+        {"type": "checkpoint"},
         {"type": "wait", "value": 1},
+        {"type": "thought", "text": "Draußen fällt ein Riegel. Kalte Luft drückt herein. Sie schmeckt nach Salz.", "value": 5},
+        {"type": "objective", "text": "Durch die Tür."}
+      ]
+    },
+    {
+      "id": "schiff_an_deck",
+      "on": "flag",
+      "target": "schiffDeck",
+      "actions": [
+        {"type": "thought", "text": "Kein Flur. Stahl, Regen, Container. Ein Schiff.", "value": 4.5},
+        {"type": "wait", "value": 5},
+        {"type": "thought", "text": "Männer mit Lampen. Leise, und raus aus dem Licht.", "value": 4.5},
+        {"type": "objective", "text": "Unter Deck."}
+      ]
+    },
+    {
+      "id": "schiff_handrad",
+      "on": "flag",
+      "target": "hat_handrad",
+      "actions": [
+        {"type": "checkpoint"},
+        {"type": "objective", "text": "Zur Luke am Bug."}
+      ]
+    },
+    {
+      "id": "schiff_luke_offen",
+      "on": "flag",
+      "target": "schiffLuke",
+      "actions": [
+        {"type": "music", "id": "off"},
+        {"type": "lock", "id": "on"},
+        {"type": "fade", "id": "out", "value": 1},
+        {"type": "wait", "value": 1.3},
+        {"type": "removeItem", "id": "handrad"},
+        {"type": "setFlag", "id": "schiffUnten"},
+        {"type": "warp", "id": "laderaum"},
+        {"type": "loop", "id": "rain", "value": 0.08},
+        {"type": "loop", "id": "wind", "value": 0},
+        {"type": "loop", "id": "drone", "value": 0.35},
+        {"type": "wait", "value": 0.6},
+        {"type": "checkpoint"},
+        {"type": "fade", "id": "in", "value": 2.5},
+        {"type": "lock", "id": "off"},
+        {"type": "wait", "value": 1},
+        {"type": "thought", "text": "Hier unten riecht es nach Diesel und nach Menschen.", "value": 4.5},
+        {"type": "objective", "text": "Die Ladeliste am Eingang."}
+      ]
+    },
+    {
+      "id": "schiff_ladeliste_gelesen",
+      "on": "inspect",
+      "target": "schiff_ladeliste",
+      "actions": [
+        {"type": "wait", "value": 6},
+        {"type": "thought", "text": "„Eingestuft von: Platz 4.“ Das sind meine Vermerke.", "value": 5},
+        {"type": "wait", "value": 5.5},
+        {"type": "thought", "text": "Strandfoto. Rechnung. Geburtstag. Ich habe ein Häkchen gesetzt, und jetzt sitzen sie hier.", "value": 6},
+        {"type": "objective", "text": "Die Boxen öffnen."}
+      ]
+    },
+    {
+      "id": "schiff_box_a",
+      "on": "flag",
+      "target": "schiffA",
+      "actions": [
+        {"type": "checkpoint"},
+        {"type": "wait", "value": 1.6},
+        {"type": "thought", "text": "Sie sieht mich lange an. „Sie waren das. Sie haben mich angesehen.“", "value": 6}
+      ]
+    },
+    {
+      "id": "schiff_box_b",
+      "on": "flag",
+      "target": "schiffB",
+      "actions": [
+        {"type": "checkpoint"},
+        {"type": "wait", "value": 1.6},
+        {"type": "thought", "text": "Er steht auf und fragt nur, wie spät es ist.", "value": 5}
+      ]
+    },
+    {
+      "id": "schiff_box_c",
+      "on": "flag",
+      "target": "schiffC",
+      "actions": [
+        {"type": "checkpoint"},
+        {"type": "wait", "value": 1.6},
+        {"type": "thought", "text": "Unter ihrem Kinn spannt noch das Gummiband der Papierkrone.", "value": 6}
+      ]
+    },
+    {
+      "id": "schiff_frei_a",
+      "on": "flag",
+      "target": "schiffA",
+      "conditions": ["schiffB", "schiffC"],
+      "actions": [
+        {"type": "setFlag", "id": "schiffBefreit"}
+      ]
+    },
+    {
+      "id": "schiff_frei_b",
+      "on": "flag",
+      "target": "schiffB",
+      "conditions": ["schiffA", "schiffC"],
+      "actions": [
+        {"type": "setFlag", "id": "schiffBefreit"}
+      ]
+    },
+    {
+      "id": "schiff_frei_c",
+      "on": "flag",
+      "target": "schiffC",
+      "conditions": ["schiffA", "schiffB"],
+      "actions": [
+        {"type": "setFlag", "id": "schiffBefreit"}
+      ]
+    },
+    {
+      "id": "schiff_alle_frei",
+      "on": "flag",
+      "target": "schiffBefreit",
+      "actions": [
+        {"type": "wait", "value": 8},
+        {"type": "thought", "text": "Alle drei stehen. Keiner fragt, wie es weitergeht. Sie warten, dass ich es sage.", "value": 6},
+        {"type": "checkpoint"},
+        {"type": "objective", "text": "Das Schiff darf nicht ankommen. Zum Maschinenraum."}
+      ]
+    },
+    {
+      "id": "schiff_zur_maschine",
+      "on": "flag",
+      "target": "schiffMaschine",
+      "actions": [
+        {"type": "lock", "id": "on"},
+        {"type": "fade", "id": "out", "value": 1},
+        {"type": "wait", "value": 1.3},
+        {"type": "setFlag", "id": "inMaschine"},
+        {"type": "warp", "id": "maschine"},
+        {"type": "loop", "id": "drone", "value": 0.6},
+        {"type": "wait", "value": 0.6},
+        {"type": "checkpoint"},
+        {"type": "fade", "id": "in", "value": 2},
+        {"type": "lock", "id": "off"},
+        {"type": "wait", "value": 1},
+        {"type": "thought", "text": "Der Motor läuft. Solange er läuft, kommt dieses Schiff irgendwo an.", "value": 5},
+        {"type": "objective", "text": "Die Maschine abstellen."}
+      ]
+    },
+    {
+      "id": "schiff_maschine_steht",
+      "on": "flag",
+      "target": "maschineAus",
+      "actions": [
+        {"type": "sound", "id": "drop"},
+        {"type": "loop", "id": "drone", "value": 0},
+        {"type": "music", "id": "off"},
+        {"type": "checkpoint"},
+        {"type": "wait", "value": 2},
+        {"type": "thought", "text": "Das Stampfen hört auf. Zum ersten Mal hört man nur noch den Regen.", "value": 5},
+        {"type": "objective", "text": "Nach oben. Zur Brücke."}
+      ]
+    },
+    {
+      "id": "schiff_zur_bruecke",
+      "on": "flag",
+      "target": "schiffBruecke",
+      "actions": [
+        {"type": "lock", "id": "on"},
+        {"type": "fade", "id": "out", "value": 1},
+        {"type": "wait", "value": 1.3},
+        {"type": "setFlag", "id": "inBruecke"},
+        {"type": "warp", "id": "bruecke"},
+        {"type": "loop", "id": "rain", "value": 0.3},
+        {"type": "loop", "id": "wind", "value": 0.25},
+        {"type": "wait", "value": 0.6},
+        {"type": "checkpoint"},
+        {"type": "fade", "id": "in", "value": 2},
+        {"type": "lock", "id": "off"},
+        {"type": "wait", "value": 1},
+        {"type": "thought", "text": "Die Brücke ist leer. Der Kaffee ist noch warm.", "value": 5},
+        {"type": "objective", "text": "Jemanden rufen."}
+      ]
+    },
+    {
+      "id": "schiff_funk",
+      "on": "flag",
+      "target": "funkRaus",
+      "actions": [
+        {"type": "checkpoint"},
+        {"type": "sound", "id": "rauschen"},
+        {"type": "wait", "value": 1.5},
+        {"type": "thought", "text": "„… Küstenwache. Wir haben Sie. Standort bestätigt.“", "value": 5},
+        {"type": "wait", "value": 5.5},
+        {"type": "thought", "text": "„Gehen Sie ins Boot. Wir holen Sie ab.“", "value": 4},
+        {"type": "objective", "text": "Ins Rettungsboot."}
+      ]
+    },
+    {
+      "id": "schiff_gesprungen",
+      "on": "flag",
+      "target": "schiffSprung",
+      "actions": [
+        {"type": "lock", "id": "on"},
+        {"type": "music", "id": "off"},
+        {"type": "fade", "id": "out", "value": 0.6},
+        {"type": "wait", "value": 1},
+        {"type": "loop", "id": "wind", "value": 0.6},
+        {"type": "loop", "id": "rain", "value": 0.45},
+        {"type": "setFlag", "id": "imWasser"},
+        {"type": "warp", "id": "boot"},
+        {"type": "wait", "value": 1},
+        {"type": "thought", "text": "Das Wasser nimmt mir die Luft. Dann habe ich den Rand des Bootes.", "value": 4.5},
+        {"type": "wait", "value": 4},
+        {"type": "fade", "id": "in", "value": 3},
+        {"type": "lock", "id": "off"},
+        {"type": "wait", "value": 5},
+        {"type": "thought", "text": "Ein Leuchtturm. Und dort eine Laterne auf dem Wasser.", "value": 5},
+        {"type": "setFlag", "id": "bootKommt"},
+        {"type": "wait", "value": 12},
+        {"type": "thought", "text": "„Da sind Sie ja.“", "value": 3},
+        {"type": "wait", "value": 5},
+        {"type": "thought", "text": "Er legt mir eine Decke um. Sie ist vorgewärmt.", "value": 4.5},
+        {"type": "wait", "value": 6},
+        {"type": "lock", "id": "on"},
+        {"type": "fade", "id": "out", "value": 3},
+        {"type": "wait", "value": 3.5},
         {"type": "ending", "id": "wald_ueberfahrt"}
       ]
     },
@@ -1826,9 +2145,13 @@
     {
       "id": "wald_ueberfahrt",
       "lines": [
-        {"text": "Meine Schlüssel passen. Die Straße nach Hause ist leer."},
-        {"text": "Ende 2: Die Überfahrt"},
-        {"text": "Dieses Kapitel wird gerade gebaut."}
+        {"text": "Der Mann mit der Decke sieht auf sein Klemmbrett."},
+        {"text": "„Platz 4? Sie sind früh. Zustellung war erst für vier Uhr angesetzt.“"},
+        {"text": "Er ist nicht von der Küstenwache."},
+        {"text": "Auf seinem Unterarm, frisch gestochen: Los 704."},
+        {"text": "Deine Nummer. Er hat für dich bezahlt."},
+        {"text": "Drei Menschen stehen auf einem stillen Schiff und warten. Sie sehen dir nach."},
+        {"text": "Ende 2: Die Überfahrt"}
       ]
     },
     {

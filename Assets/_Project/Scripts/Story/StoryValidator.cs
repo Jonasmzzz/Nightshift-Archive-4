@@ -31,6 +31,9 @@ namespace Nachtschicht
             "turmSeil", "turmSpuren", "turmAmTor", "turmTor", "tankVoll", "turmStrom", "band188Gehoert", "band199Gehoert",
             "band212Gehoert", "spindOffen", "mast1", "mast2", "mast3", "imStudio", "studioZu", "turmEnde",
             "hat_brecheisen", "hat_kanister1", "hat_kanister2", "hat_band188", "hat_band199", "hat_band212",
+            // Überfahrt (ApartmentBuilder.Schiff)
+            "schiffFenster", "schiffTuer", "schiffDeck", "schiffLuke", "schiffA", "schiffB", "schiffC", "schiffMaschine",
+            "maschineAus", "schiffBruecke", "funkRaus", "schiffSprung", "hat_handrad",
             "hat_bolzenschneider", "hat_taschenlampe", "hat_kellerschluessel", "hat_kassette", "hat_zimmerschluessel"
         };
 

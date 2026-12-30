@@ -17,20 +17,28 @@ namespace Nachtschicht
         public Renderer lamp;
         public Material lampOff, lampOn;
 
-        const float Low = 85f, High = 108f, Target = 87.4f;
+        public float low = 85f, high = 108f, target = 87.4f, start = 96.3f;
+        [Tooltip("Meldet \"use:...\", sobald der Sender steht.")]
+        public string signal = "radio";
 
-        float frequency = 96.3f, locked87, lastMouse;
+        float frequency, locked87, lastMouse;
         bool tuning;
 
         protected override bool Finished => Story != null && Story.HasFlag(flag);
 
         protected override string HelpText => "Knopf oder Skala ziehen     Mausrad für Feinheiten";
 
+        protected override void Start()
+        {
+            frequency = start;
+            base.Start();
+        }
+
         protected override void Update()
         {
-            if (Finished && Active != this) frequency = Target;
-            needle.localPosition = Vector3.Lerp(needleFrom, needleTo, Mathf.InverseLerp(Low, High, frequency));
-            knob.localRotation = Quaternion.Euler(0, 0, -(frequency - Low) * 60f);
+            if (Finished && Active != this) frequency = target;
+            needle.localPosition = Vector3.Lerp(needleFrom, needleTo, Mathf.InverseLerp(low, high, frequency));
+            knob.localRotation = Quaternion.Euler(0, 0, -(frequency - low) * 60f);
             readout.text = (Mathf.Round(frequency * 10f) / 10f).ToString("0.0").Replace('.', ',');
             lamp.sharedMaterial = Finished ? lampOn : lampOff;
             base.Update();
@@ -53,7 +61,7 @@ namespace Nachtschicht
                 var plane = new Plane(parent.forward, from);
                 if (!plane.Raycast(ray, out float distance)) return;
                 var span = to - from;
-                Set(Mathf.Lerp(Low, High, Vector3.Dot(ray.GetPoint(distance) - from, span) / span.sqrMagnitude));
+                Set(Mathf.Lerp(low, high, Vector3.Dot(ray.GetPoint(distance) - from, span) / span.sqrMagnitude));
                 return;
             }
             float x = Mouse.current.position.ReadValue().x;
@@ -63,7 +71,7 @@ namespace Nachtschicht
 
         protected override void Released(PuzzlePart part) => tuning = false;
 
-        void Set(float value) => frequency = Mathf.Clamp(value, Low, High);
+        void Set(float value) => frequency = Mathf.Clamp(value, low, high);
 
         protected override void Tick(Mouse mouse)
         {
@@ -73,19 +81,19 @@ namespace Nachtschicht
             if (KeyBinds.Down(KeyBinds.Bind.Left)) Set(Mathf.Round(frequency * 10f - 1) / 10f);
             if (KeyBinds.Down(KeyBinds.Bind.Right)) Set(Mathf.Round(frequency * 10f + 1) / 10f);
 
-            float near = Mathf.Clamp01(1f - Mathf.Abs(frequency - Target) / 2.5f);
+            float near = Mathf.Clamp01(1f - Mathf.Abs(frequency - target) / 2.5f);
             var audio = AudioManager.Instance;
             audio.SetLoop("rauschen", 0.08f + 0.45f * (1f - near), 0.15f);
             audio.SetLoop("traeger", near * near * 0.55f, 0.15f);
 
             // Erst wenn der Sender eine Weile steht, reagiert der Spiegel.
-            bool on = Mathf.Abs(frequency - Target) < 0.06f;
+            bool on = Mathf.Abs(frequency - target) < 0.06f;
             locked87 = on && !tuning ? locked87 + Time.deltaTime : 0;
             if (locked87 < 0.9f) return;
-            frequency = Target;
+            frequency = target;
             AudioManager.PlayAt("coin", transform.position, 0.7f);
             Story.SetFlag(flag);
-            GameEvents.Raise("use", "radio");
+            GameEvents.Raise("use", signal);
             CloseSoon(2f);
         }
 

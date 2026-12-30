@@ -32,7 +32,12 @@ namespace Nachtschicht
             "Waldruh · Abriegelung",
             "Sendeturm · Ankunft",
             "Sendeturm · Strom läuft",
-            "Sendeturm · Die Jagd"
+            "Sendeturm · Die Jagd",
+            "Überfahrt · Aufwachen",
+            "Überfahrt · An Deck",
+            "Überfahrt · Laderaum",
+            "Überfahrt · Maschinenraum",
+            "Überfahrt · Brücke"
         };
 
         /// <summary>null = ganz normaler Schichtbeginn.</summary>
@@ -152,6 +157,12 @@ namespace Nachtschicht
             run.Stand(800f, 3.22f, 3.25f, -90);
             if (index == 14) return run.Live("waldruh_abriegelung");
 
+            if (index >= 18)
+            {
+                run.Event("waldruh_abriegelung");
+                return Ship(run, index - 18);
+            }
+
             // Sendeturm: Standorte relativ zu ApartmentBuilder.TowerOrigin (1600, 0, 0).
             run.Event("waldruh_abriegelung");
             run.Flag("ausgang_sendeturm", true);
@@ -172,6 +183,37 @@ namespace Nachtschicht
                 run.Flag(flag, true);
             run.Stand(1591.8f, 0.03f, 97.6f, 0);
             return run.Live("turm_band3");
+        }
+
+        /// <summary>Die Überfahrt; Standorte relativ zu ApartmentBuilder.ShipOrigin (3200, 0, 0).</summary>
+        static SaveData Ship(Run run, int step)
+        {
+            void Flags(params string[] flags)
+            {
+                foreach (var flag in flags) run.Flag(flag, true);
+            }
+
+            Flags("ausgang_ueberfahrt");
+            run.Event("waldruh_raus_ueberfahrt");
+            run.Stand(3200f, 0.03f, 2.7f, 180);
+            if (step == 0) return run.Live("schiff_ankunft");
+
+            run.Event("schiff_ankunft");
+            Flags("schiffTasse", "schiffFenster", "schiffTuer");
+            run.Stand(3200.8f, 0.03f, 4.4f, 0);
+            if (step == 1) return run.Live("schiff_tuer_offen");
+
+            run.Event("schiff_tuer_offen");
+            Flags("schiffDeck", "hat_handrad", "schiffLuke");
+            if (step == 2) return run.Live("schiff_luke_offen");
+
+            run.Event("schiff_luke_offen");
+            Flags("schiffA", "schiffB", "schiffC", "schiffBefreit", "schiffMaschine");
+            if (step == 3) return run.Live("schiff_zur_maschine");
+
+            run.Event("schiff_zur_maschine");
+            Flags("maschineAus", "schiffBruecke");
+            return run.Live("schiff_zur_bruecke");
         }
 
         /// <summary>Der nachgespielte Durchlauf.</summary>

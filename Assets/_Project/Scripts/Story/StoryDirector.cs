@@ -47,7 +47,9 @@ namespace Nachtschicht
             ("act2Door", "Akt 1"), ("act3", "Akt 2"), ("fahrtStart", "Akt 3, Darknet"), ("warImHaus", "Aufbruch und Fahrt"),
             ("hausStrom", "Waldruh, Ankunft und Keller"), ("regieOffen", "Waldruh, Band und Zimmer"),
             ("ausgang", "Waldruh, Auktion und Ausgang"),
-            ("turmStrom", "Sendeturm, Aufstieg und Strom"), ("jagd", "Sendeturm, Bunker"), ("turmEnde", "Sendeturm, Mast und Regie")
+            ("turmStrom", "Sendeturm, Aufstieg und Strom"), ("jagd", "Sendeturm, Bunker"), ("turmEnde", "Sendeturm, Mast und Regie"),
+            ("schiffTuer", "Überfahrt, Kabine"), ("schiffUnten", "Überfahrt, Deck"), ("inMaschine", "Überfahrt, Laderaum"),
+            ("inBruecke", "Überfahrt, Maschinenraum"), ("imWasser", "Überfahrt, Brücke")
         };
 
         float chapterStart;

@@ -1634,3 +1634,149 @@ Verdammt. Die Absperrung.	Damn. The barrier.
 Scheiße. Der hat mich gestreift.	Shit. He clipped me.
 Aufgefahren. Mehr Abstand.	Ran into him. Keep your distance.
 Ein weißer Transporter. Ohne Licht.	A white van. No lights.
+1 NEUE NACHRICHT	1 NEW MESSAGE
+KABINE NACH VORLAGE	CABIN AS PER TEMPLATE
+LADERAUM	CARGO HOLD
+WACHE	WATCH
+BRÜCKE	BRIDGE
+RETTUNGSBOOT	LIFEBOAT
+BOX A	BOX A
+BOX D	BOX D
+BOX E	BOX E
+BOX B	BOX B
+BOX C	BOX C
+BOX F	BOX F
+MASCHINE	ENGINE ROOM
+BRENNSTOFF	FUEL
+ANLASSLUFT	STARTING AIR
+SCHMIERÖL	LUBE OIL
+KÜHLWASSER	COOLING WATER
+Die Tür zum Flur. Sie bewegt sich keinen Millimeter. Verriegelt, von außen.	The door to the hall. It doesn't move a millimetre. Bolted, from outside.
+Mail lesen	Read mail
+Von:	From:
+Gute erste Schicht.	Good first shift.
+Alles eingestuft, nichts gespeichert. So soll es sein.	Everything rated, nothing saved. Just as it should be.
+Bleib sitzen, bis du abgeholt wirst.	Stay seated until you are collected.
+Tasse ansehen	Look at the mug
+Neben dem Untersetzer. Genau so habe ich sie in Waldruh abgestellt.	Next to the coaster. That's exactly how I left it at Waldruh.
+Untersetzer anheben	Lift the coaster
+Unter dem Untersetzer	Under the coaster
+FRACHTZETTEL	FREIGHT SLIP
+Los 704	Lot 704
+Kabine nach Vorlage	Cabin as per template
+Zustellung: 04:00	Delivery: 04:00
+Fenster einschlagen	Smash the window
+Regen. Ganz normal.	Rain. Perfectly normal.
+Schloss bedienen	Use the lock
+Im Spind verstecken	Hide in the locker
+Luke öffnen	Open the hatch
+Die Ladeluke. Das Handrad fehlt, jemand hat es abgeschraubt.	The cargo hatch. The handwheel is missing, someone unscrewed it.
+Ein Handrad. Das gehört auf die Luke.	A handwheel. That belongs on the hatch.
+Wache Deck	Deck watch
+Runden ohne Pause.	Rounds without breaks.
+Das Handrad bleibt hier drin. Keiner geht nach unten, bevor der Käufer da ist.	The handwheel stays in here. Nobody goes below before the buyer is here.
+704 schläft noch.	704 is still asleep.
+Tür ansehen	Look at the door
+Verriegelt. Oben brennt Licht, dort sitzt jemand.	Locked. There's light upstairs, someone is sitting up there.
+Funkgerät bedienen	Use the radio
+Aushang lesen	Read the notice
+Notruf auf See	Distress at sea
+Notruf und Anruf:	Distress and calling:
+Kanal 16	Channel 16
+156,8 MHz	156.8 MHz
+Standort nennen. Ruhig sprechen.	State your position. Speak calmly.
+Logbuch lesen	Read the logbook
+Logbuch	Logbook
+Ladung vollzählig.	Cargo complete.
+704 in Kabine gebracht.	704 taken to the cabin.
+Empfänger wartet im Boot. Übergabe auf See.	Recipient waiting in the boat. Handover at sea.
+Kein Funk, bis er da ist.	No radio until he is here.
+Ins Wasser springen	Jump into the water
+Unter mir das schwarze Wasser. Noch weiß niemand, dass ich hier bin.	Black water below me. Nobody knows I'm here yet.
+Schloss öffnen	Open the lock
+Ladeliste lesen	Read the loading list
+Ladeliste	Loading list
+Box A	Box A
+„Strandfoto. Lacht viel, war allein dort.“	"Beach photo. Laughs a lot, was there alone."
+Box B	Box B
+„Rechnung. Handwerker, zahlt pünktlich.“	"Invoice. Tradesman, pays on time."
+Box C	Box C
+„Geburtstag. Papierkrone, kaum Besuch.“	"Birthday. Paper crown, hardly any visitors."
+Schlösser: die Losnummern.	Locks: the lot numbers.
+Eingestuft von: Platz 4	Rated by: Seat 4
+Katalog, Ausdruck	Catalogue, printout
+Los 117	Lot 117
+Angler, 61. Steht früh auf.	Angler, 61. Early riser.
+Los 212	Lot 212
+Urlaub am Meer, 34. Lacht viel. Allein gereist.	Seaside holiday, 34. Laughs a lot. Travelled alone.
+Los 298	Lot 298
+Kellnerin, 29. Spätschicht.	Waitress, 29. Late shift.
+Los 356	Lot 356
+Handwerker, 47. Zahlt pünktlich. Lebt allein.	Tradesman, 47. Pays on time. Lives alone.
+Los 402	Lot 402
+Student, 23. Selten zu Hause.	Student, 23. Rarely at home.
+Los 481	Lot 481
+Wird 40. Keine Gäste.	Turning 40. No guests.
+Los 530	Lot 530
+Rentnerin, 68. Offenes Fenster.	Pensioner, 68. Window left open.
+Zum Maschinenraum	To the engine room
+Erst die Boxen. Ich lasse sie nicht hier.	The boxes first. I'm not leaving them here.
+Ventil schließen	Close the valve
+Schaltbild lesen	Read the diagram
+Maschine stoppen	Stopping the engine
+Brennstoff vor allem anderen.	Fuel before everything else.
+Kühlwasser immer zuletzt.	Cooling water always last.
+Die Anlassluft nie direkt vor dem Wasser.	Never the starting air right before the water.
+Falsche Folge: Druckschlag, alles von vorn.	Wrong order: pressure surge, start over.
+Zur Brücke hinauf	Up to the bridge
+Solange die Maschine läuft, sitzt oben jemand. Ich käme nicht weit.	As long as the engine is running, someone sits upstairs. I wouldn't get far.
+Auf dem Beifahrersitz liegt eine Flasche Wasser. Es schmeckt bitter.	There's a bottle of water on the passenger seat. It tastes bitter.
+Die Mittellinie wird doppelt.	The centre line splits in two.
+Mein Schreibtisch. Meine Lampe. Mein Bett. Auf dem Bildschirm ist es Mitternacht.	My desk. My lamp. My bed. On the screen it's midnight.
+Alles nur geträumt?	Was it all a dream?
+Neue Post.	New mail.
+„Gute erste Schicht.“ Dann wäre alles wie vorher.	"Good first shift." Then everything would be like before.
+Ist das wirklich mein Zimmer?	Is this really my room?
+Das Fenster.	The window.
+Los 704. Platz 4. Das bin ich.	Lot 704. Seat 4. That's me.
+Hinter dem Fenster ist Wellblech.	Behind the window there is corrugated metal.
+Und ein Tastenschloss. Auf meiner Seite.	And a keypad lock. On my side.
+Raus hier.	Get out of here.
+Draußen fällt ein Riegel. Kalte Luft drückt herein. Sie schmeckt nach Salz.	Outside a bolt drops. Cold air pushes in. It tastes of salt.
+Durch die Tür.	Through the door.
+Kein Flur. Stahl, Regen, Container. Ein Schiff.	No hallway. Steel, rain, containers. A ship.
+Männer mit Lampen. Leise, und raus aus dem Licht.	Men with lamps. Quietly, and out of the light.
+Unter Deck.	Below deck.
+Zur Luke am Bug.	To the hatch at the bow.
+Hier unten riecht es nach Diesel und nach Menschen.	Down here it smells of diesel and people.
+Die Ladeliste am Eingang.	The loading list by the entrance.
+„Eingestuft von: Platz 4.“ Das sind meine Vermerke.	"Rated by: Seat 4." Those are my notes.
+Strandfoto. Rechnung. Geburtstag. Ich habe ein Häkchen gesetzt, und jetzt sitzen sie hier.	Beach photo. Invoice. Birthday. I ticked a box, and now they are sitting here.
+Die Boxen öffnen.	Open the boxes.
+Sie sieht mich lange an. „Sie waren das. Sie haben mich angesehen.“	She looks at me for a long time. "It was you. You looked at me."
+Er steht auf und fragt nur, wie spät es ist.	He gets up and only asks what time it is.
+Unter ihrem Kinn spannt noch das Gummiband der Papierkrone.	Under her chin the elastic of the paper crown is still stretched.
+Alle drei stehen. Keiner fragt, wie es weitergeht. Sie warten, dass ich es sage.	All three are standing. Nobody asks what happens next. They wait for me to say it.
+Das Schiff darf nicht ankommen. Zum Maschinenraum.	The ship must not arrive. To the engine room.
+Der Motor läuft. Solange er läuft, kommt dieses Schiff irgendwo an.	The engine is running. As long as it runs, this ship will arrive somewhere.
+Die Maschine abstellen.	Shut down the engine.
+Das Stampfen hört auf. Zum ersten Mal hört man nur noch den Regen.	The pounding stops. For the first time you can only hear the rain.
+Nach oben. Zur Brücke.	Upstairs. To the bridge.
+Die Brücke ist leer. Der Kaffee ist noch warm.	The bridge is empty. The coffee is still warm.
+Jemanden rufen.	Call someone.
+„… Küstenwache. Wir haben Sie. Standort bestätigt.“	"... coast guard. We have you. Position confirmed."
+„Gehen Sie ins Boot. Wir holen Sie ab.“	"Get into the boat. We'll pick you up."
+Ins Rettungsboot.	Into the lifeboat.
+Die Wache hat dich gesehen. Raus aus dem Lampenlicht, Deckung nutzen, nicht rennen.	The guard saw you. Stay out of the lamplight, use cover, don't run.
+Der Druck schlägt zurück. Alle Ventile springen wieder auf.	The pressure surges back. All valves spring open again.
+Handrad	Handwheel
+Der Mann mit der Decke sieht auf sein Klemmbrett.	The man with the blanket looks at his clipboard.
+„Platz 4? Sie sind früh. Zustellung war erst für vier Uhr angesetzt.“	"Seat 4? You're early. Delivery wasn't scheduled until four."
+Er ist nicht von der Küstenwache.	He is not from the coast guard.
+Auf seinem Unterarm, frisch gestochen: Los 704.	On his forearm, freshly tattooed: Lot 704.
+Deine Nummer. Er hat für dich bezahlt.	Your number. He paid for you.
+Drei Menschen stehen auf einem stillen Schiff und warten. Sie sehen dir nach.	Three people stand on a silent ship, waiting. They watch you go.
+Das Wasser nimmt mir die Luft. Dann habe ich den Rand des Bootes.	The water knocks the air out of me. Then I have the edge of the boat.
+Ein Leuchtturm. Und dort eine Laterne auf dem Wasser.	A lighthouse. And there, a lantern on the water.
+„Da sind Sie ja.“	"There you are."
+Er legt mir eine Decke um. Sie ist vorgewärmt.	He puts a blanket around me. It has been warmed in advance.
